@@ -14,6 +14,7 @@ actions with CONSTANT interpolation (= choppy, low frame rate):
     warm  6 fps, hands out to the fire
     guard 4 fps, fists lowered, calming down after the fight pose
     peer  4 fps, bent over looking down at the ground
+    jump  2 held poses (pushed off the left foot / the right foot)
 Glb keys come out as baked linear pairs; the game sets them to NEAREST and trims
 the extra end frame (see CharacterModel._setup_anims).
 Joint positions are measured from the character's own parts, so the same
@@ -279,6 +280,29 @@ def peer(i):
         "arm_R": ((D(-30), 0, D(-12)), (0, 0, 0)),
     }
 
+# jump: the in-the-air pose, held (not looped) while airborne. 2 frames:
+# 0 = pushed off the LEFT foot (left leg trails down, right knee drives up),
+# 1 = pushed off the RIGHT foot. Opposite arm swings forward, body tips a
+# touch toward the trailing leg; the head stays level.
+def jump(i):
+    sgn = 1 if i == 0 else -1          # +1: left foot pushed off
+    up_leg, down_leg = ("leg_R", "leg_L") if i == 0 else ("leg_L", "leg_R")
+    up_foot, down_foot = ("foot_R", "foot_L") if i == 0 else ("foot_L", "foot_R")
+    fwd_arm, back_arm = ("arm_L", "arm_R") if i == 0 else ("arm_R", "arm_L")
+    side = {"arm_L": -1, "arm_R": 1}
+    return {
+        "root":  ((0, 0, 0), (0, 0, 0), (0.97, 1.05, 0.97)),
+        "hips":  ((D(4), 0, D(5) * sgn), (0, 0, 0)),
+        "spine": ((D(-3), 0, D(3) * sgn), (0, 0, 0)),
+        "head":  ((D(2), 0, D(-6) * sgn), (0, 0, 0)),
+        up_leg:   ((D(-48), 0, 0), (0, 0, 0)),
+        up_foot:  ((D(34), 0, 0), (0, 0, 0)),
+        down_leg: ((D(14), 0, 0), (0, 0, 0)),
+        down_foot: ((D(-12), 0, 0), (0, 0, 0)),
+        fwd_arm:  ((D(-48), 0, D(-24) * side[fwd_arm] * -1), (0, 0, 0)),
+        back_arm: ((D(30), 0, D(-24) * side[back_arm] * -1), (0, 0, 0)),
+    }
+
 FPS = 24
 S.render.fps = FPS
 make_action("idle", 12, FPS // 6, idle)
@@ -287,6 +311,7 @@ make_action("fight", 4, FPS // 8, fight)
 make_action("warm", 8, FPS // 6, warm)
 make_action("guard", 4, FPS // 4, guard)
 make_action("peer", 2, FPS // 4, peer)
+make_action("jump", 2, FPS // 4, jump)
 
 bpy.ops.object.select_all(action='DESELECT')
 for o in S.objects:

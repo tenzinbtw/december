@@ -54,7 +54,7 @@ func closeup(label: String, eye: Vector3, at: Vector3) -> void:
 	c.look_at(at)
 	var prev := get_viewport().get_camera_3d()
 	c.make_current()
-	await wait(0.1)
+	await get_tree().create_timer(0.1, true, false, true).timeout
 	await shot(label)
 	prev.make_current()
 	c.queue_free()
@@ -251,7 +251,41 @@ func _step_test() -> void:
 	get_tree().quit()
 
 
+func _jump_test() -> void:
+	# dev: frame-by-frame look at a running jump and a standing jump
+	await wait(1.0)
+	var pl: Player = game.player
+	pl.global_position = Vector3(0, 0.5, -20)
+	await wait(0.6)
+	Input.action_press("move_forward")
+	await wait(0.7)
+	await tap("jump")
+	for i in 18:
+		await shot("run_jump")
+		await wait(0.05)
+	Input.action_release("move_forward")
+	await wait(0.8)
+	await tap("jump")
+	for i in 14:
+		await shot("stand_jump")
+		await wait(0.05)
+	await wait(0.8)
+	for k in 2:
+		await tap("jump")
+		await wait(0.22)
+		Engine.time_scale = 0.0
+		var c: Vector3 = game.rig.global_basis.x
+		await closeup("jump_side_%d" % k, pl.global_position + c * 2.2 + Vector3(0, 0.5, 0), pl.global_position + Vector3(0, 0.45, 0))
+		await closeup("jump_back_%d" % k, pl.global_position + game.rig.global_basis.z * 2.2 + Vector3(0, 0.6, 0), pl.global_position + Vector3(0, 0.45, 0))
+		Engine.time_scale = 1.0
+		await wait(1.0)
+	get_tree().quit()
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--jump-test"):
+		await _jump_test()
+		return
 	if OS.get_cmdline_user_args().has("--step-test"):
 		await _step_test()
 		return
