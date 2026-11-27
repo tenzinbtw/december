@@ -8,6 +8,7 @@ const AREAS := [
 	["The Beach", "res://scenes/main.tscn", "from_city"],
 	["The Overgrown Quarter", "res://scenes/overgrown_1.tscn", "from_beach"],
 	["The Dune Bazaar", "res://scenes/dune_bazaar_1.tscn", "from_highkeep"],
+	["The Rust Yards", "res://scenes/rust_yards_1.tscn", "from_city"],
 ]
 
 var _layer: CanvasLayer
