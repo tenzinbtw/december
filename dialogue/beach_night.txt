@@ -32,7 +32,7 @@
 #   -> block_name | needs: flag       jump only if the flags match, otherwise carry on
 #   + flag_name                       switch a flag on
 #   - flag_name                       switch a flag off
-#   Flags are on/off words you make up (has_phone, trusted_tinturong...).
+#   Flags are on/off words you make up (has_phone, trusted_tenturong...).
 #   Picking up an item sets its flag (see the item's pickup block).
 #
 #   Special blocks the game calls by name: intro, and the item pickup
@@ -50,41 +50,41 @@ You found a phone half-buried in the sand.
 Joshpyn [surprised]: (PLACEHOLDER) My phone! It must have come with me.
 Joshpyn [sad]: (PLACEHOLDER) ...No signal. Of course.
 
-# --- Tinturong, sitting by the bonfire (who's on the beach is a guess) ---
+# --- Tenturong, sitting by the bonfire (who's on the beach is a guess) ---
 
-=== tinturong_after_phone | talk: tinturong | needs: showed_phone
-Tinturong [happy]: (PLACEHOLDER) Try the city. Someone there knows more than me.
+=== tenturong_after_phone | talk: tenturong | needs: showed_phone
+Tenturong [happy]: (PLACEHOLDER) Try the city. Someone there knows more than me.
 
-=== tinturong_again | talk: tinturong | needs: met_tinturong
-Tinturong [neutral]: (PLACEHOLDER) Still here? Fire's warm. Take your time.
--> tinturong_again_helper | needs: asked_for_help
-Tinturong [inquisitive]: (PLACEHOLDER) Thought you were figuring it out on your own?
-? (PLACEHOLDER) Show the phone. -> tinturong_phone | needs: has_phone
+=== tenturong_again | talk: tenturong | needs: met_tenturong
+Tenturong [neutral]: (PLACEHOLDER) Still here? Fire's warm. Take your time.
+-> tenturong_again_helper | needs: asked_for_help
+Tenturong [inquisitive]: (PLACEHOLDER) Thought you were figuring it out on your own?
+? (PLACEHOLDER) Show the phone. -> tenturong_phone | needs: has_phone
 ? (PLACEHOLDER) Never mind. -> end
 
-=== tinturong_again_helper
-Tinturong [happy]: (PLACEHOLDER) Found anything? Stuff washes up here all the time.
-? (PLACEHOLDER) Show the phone. -> tinturong_phone | needs: has_phone
+=== tenturong_again_helper
+Tenturong [happy]: (PLACEHOLDER) Found anything? Stuff washes up here all the time.
+? (PLACEHOLDER) Show the phone. -> tenturong_phone | needs: has_phone
 ? (PLACEHOLDER) Not yet. -> end
 
-=== tinturong_phone | sets: showed_phone
+=== tenturong_phone | sets: showed_phone
 Joshpyn [inquisitive]: (PLACEHOLDER) Do you know what this is? It's from where I live.
-Tinturong [surprised]: (PLACEHOLDER) Whoa. A glowing rectangle. Never seen one of those.
-Tinturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, someone might know more.
+Tenturong [surprised]: (PLACEHOLDER) Whoa. A glowing rectangle. Never seen one of those.
+Tenturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, someone might know more.
 -> end
 
-=== tinturong_first | talk: tinturong | sets: met_tinturong
-Tinturong [surprised]: (PLACEHOLDER) Oh! You're up. You were out cold by the water.
+=== tenturong_first | talk: tenturong | sets: met_tenturong
+Tenturong [surprised]: (PLACEHOLDER) Oh! You're up. You were out cold by the water.
 Joshpyn [inquisitive]: (PLACEHOLDER) Where am I? How do I get home?
-Tinturong [inquisitive]: (PLACEHOLDER) Home? This is the beach. Everyone lives here.
+Tenturong [inquisitive]: (PLACEHOLDER) Home? This is the beach. Everyone lives here.
 Joshpyn [angry]: (PLACEHOLDER) No, I mean my world. The human one.
-Tinturong [sad]: (PLACEHOLDER) Sorry, pal. Never heard of a way out.
-# --- example branch: the player's answer changes what Tinturong says later ---
-? (PLACEHOLDER) Can you help me look? -> tinturong_help | sets: asked_for_help
-? (PLACEHOLDER) I'll figure it out myself. -> tinturong_alone | sets: went_alone
+Tenturong [sad]: (PLACEHOLDER) Sorry, pal. Never heard of a way out.
+# --- example branch: the player's answer changes what Tenturong says later ---
+? (PLACEHOLDER) Can you help me look? -> tenturong_help | sets: asked_for_help
+? (PLACEHOLDER) I'll figure it out myself. -> tenturong_alone | sets: went_alone
 
-=== tinturong_help
-Tinturong [happy]: (PLACEHOLDER) Sure. Look around the sand. Stuff washes up here all the time.
+=== tenturong_help
+Tenturong [happy]: (PLACEHOLDER) Sure. Look around the sand. Stuff washes up here all the time.
 
-=== tinturong_alone
-Tinturong [sad]: (PLACEHOLDER) Suit yourself. I'll be by the fire.
+=== tenturong_alone
+Tenturong [sad]: (PLACEHOLDER) Suit yourself. I'll be by the fire.

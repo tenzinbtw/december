@@ -1,8 +1,8 @@
 # December: night beach prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
-talk to Tinturong by the bonfire, and find his phone in the sand, which changes what
-Tinturong says. **All dialogue is placeholder** (marked `(PLACEHOLDER)`).
+talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
+Tenturong says. **All dialogue is placeholder** (marked `(PLACEHOLDER)`).
 
 ## Open and run it
 1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
@@ -25,9 +25,9 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
   of the file. Edit it in any text editor; no code needed. Lines look like
-  `Tinturong [happy]: Hello!` and the `[happy]` swaps the face on the model and in the portrait.
+  `Tenturong [happy]: Hello!` and the `[happy]` swaps the face on the model and in the portrait.
   Flags (`needs:` / `sets:`) decide which conversation plays, which is how the phone changes the chat.
-- `scenes/main.tscn`: the beach scene. Move Tinturong, the phone, lights etc. in the editor.
+- `scenes/main.tscn`: the beach scene. Move Tenturong, the phone, lights etc. in the editor.
 - `scripts/`: game logic (`game.gd` = flow and flags, `player.gd`, `npc.gd`, `item.gd`,
   `dialogue_box.gd`, `character_model.gd` = faces and walk bob, `ps1_materials.gd` = the PS1 look).
 - `shaders/`: PS1 surface shader (nearest-neighbour texels, vertex snapping) and the night sky.
@@ -43,14 +43,25 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 - Bonfire embers are a particle effect. No rain on this beach yet (it would also be particles).
 
 ## Guesses and shortcuts to review
-- **Tinturong is the one on the beach**: a guess. Any character can stand in (swap the model and faces).
+- **Tenturong is the one on the beach**: a guess. Any character can stand in (swap the model and faces).
 - **The item is Joshpyn's phone** (no signal): a guess that fits "he's from the human world".
-- **Walking is a bob + sway**, because the characters aren't rigged yet. Same for "waking up": he
-  tips up from lying on his back.
+- **Joshpyn is rigged** with a simple shared skeleton (`tools/rig.py`, also in the project's
+  `characters/rig/`): rigid parts, PS1-style. He has a choppy 12 fps walk and a 6 fps idle.
+  Tenturong isn't rigged yet; run the same script on `binturong.glb` to give him the same clips.
+  "Waking up" is still a simple tip up from lying on his back.
 - During a conversation the camera swings side-on to both characters; the portrait in the dialogue box
   is a live close-up of the speaker's 3D face.
 - The moon is painted in the sky shader. No moon-path reflection on the sea yet.
 - Invisible walls keep you out of the sea and off the far ends of the beach.
+
+## Rigging another character
+```
+pip install bpy
+python3 tools/rig.py path/to/samoyed.glb assets/characters/samoyed/samoyed.glb
+```
+The script reads the parts' names (Sleeve, Shoe, Head...) to decide which bone moves them, and
+measures the hips, shoulders and neck from the model itself. A model with an AnimationPlayer
+that has `walk` and `idle` plays them automatically; one without just bobs.
 
 ## Rebuilding the Windows .exe
 Editor: **Project > Export > Windows Desktop > Export Project** (install export templates when it asks).

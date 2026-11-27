@@ -44,7 +44,7 @@ func _ready() -> void:
 	# drop everyone onto the sand once collision exists
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	for n: Node3D in [player, $Tinturong, $Phone]:
+	for n: Node3D in [player, $Tenturong, $Phone]:
 		_snap_to_ground(n)
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	for a in OS.get_cmdline_user_args():
@@ -117,7 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- story flow
 
 func _speakers() -> Dictionary:
-	return {"joshpyn": player.model, "tinturong": $Tinturong.model}
+	return {"joshpyn": player.model, "tenturong": $Tenturong.model}
 
 
 ## Plays a block and follows its choices and jumps until the conversation ends.

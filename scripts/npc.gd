@@ -3,8 +3,8 @@ extends Node3D
 ## A character you can walk up to and talk to. Which dialogue block plays is
 ## picked from the dialogue file by `talk:` = npc_id and the flags.
 
-@export var npc_id := "tinturong"
-@export var display_name := "Tinturong"
+@export var npc_id := "tenturong"
+@export var display_name := "Tenturong"
 @export var prompt := "Talk"
 
 @onready var model: CharacterModel = $Model

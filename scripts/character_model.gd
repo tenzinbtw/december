@@ -12,6 +12,7 @@ var _face_mat: ShaderMaterial
 var _model: Node3D
 var _bob_t := 0.0
 var _faces: Dictionary = {}
+var _anim: AnimationPlayer   # set when the .glb is rigged (has idle / walk)
 
 
 func _ready() -> void:
@@ -27,6 +28,44 @@ func _ready() -> void:
 		if ResourceLoader.exists(p):
 			_faces[e] = load(p)
 	set_expression(expression)
+	_anim = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if _anim:
+		_setup_anims()
+		if _anim.has_animation("idle"):
+			_anim.play("idle")
+
+
+## The rig's clips are stepped (walk 12 fps, idle 6 fps; see characters/rig/rig.py).
+## glTF stores the steps as baked linear keys, so rebuild each track with one
+## NEAREST key per frame, sampled in the middle of the frame. Truly choppy.
+const CLIP_FPS := {"walk": 12.0, "idle": 6.0}
+
+static func make_stepped(a: Animation, fps: float) -> void:
+	var frames := int(round((a.length - 1.0 / 24.0) * fps))
+	a.loop_mode = Animation.LOOP_LINEAR
+	for t in a.get_track_count():
+		var type := a.track_get_type(t)
+		var vals: Array = []
+		for i in frames:
+			var time := (i + 0.5) / fps
+			match type:
+				Animation.TYPE_POSITION_3D: vals.append(a.position_track_interpolate(t, time))
+				Animation.TYPE_ROTATION_3D: vals.append(a.rotation_track_interpolate(t, time))
+				Animation.TYPE_SCALE_3D: vals.append(a.scale_track_interpolate(t, time))
+				_: vals.append(null)
+		if vals.is_empty() or vals[0] == null:
+			continue
+		while a.track_get_key_count(t) > 0:
+			a.track_remove_key(t, 0)
+		for i in frames:
+			a.track_insert_key(t, i / fps, vals[i])
+		a.track_set_interpolation_type(t, Animation.INTERPOLATION_NEAREST)
+	a.length = frames / fps
+
+
+func _setup_anims() -> void:
+	for an in _anim.get_animation_list():
+		make_stepped(_anim.get_animation(an), CLIP_FPS.get(an, 12.0))
 
 
 func set_expression(e: String) -> void:
@@ -63,6 +102,13 @@ var hold_pose := false
 
 func animate_walk(delta: float, amount: float) -> void:
 	if hold_pose:
+		return
+	if _anim and _anim.has_animation("walk"):
+		# rigged: stepped walk / idle clips from characters/rig/rig.py
+		var want := "walk" if amount > 0.05 else "idle"
+		if _anim.current_animation != want:
+			_anim.play(want)
+		_anim.speed_scale = clamp(amount, 0.6, 1.0) if want == "walk" else 1.0
 		return
 	if amount > 0.05:
 		_bob_t += delta * 11.0
