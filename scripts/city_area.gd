@@ -1,5 +1,5 @@
 extends Game
-## Overgrown city, area 1 (the Old Quarter entrance). Golden afternoon:
+## The Green District, area 1 (the Old Quarter entrance). Golden afternoon:
 ## collision for the buildings and streets, grass and vines swaying in the
 ## breeze, leaves drifting down around Joshpyn, and the fog back to the beach.
 
@@ -57,20 +57,20 @@ func _on_beach_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/main.tscn", "from_city", "The Beach")
+	GameState.change_area("res://scenes/main.tscn", "from_city", "Lone Cove")
 
 
-## The fog at the west end of the cross street leads to the Rust Yards.
+## The fog at the west end of the cross street leads to Industry Island.
 func _on_yards_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/rust_yards_1.tscn", "from_city", "The Rust Yards")
+	GameState.change_area("res://scenes/rust_yards_1.tscn", "from_city", "Industry Island")
 
 
-## The fog at the north end of the main street leads on to the Neon District.
+## The fog at the north end of the main street leads on to Downtown Vancouver.
 func _on_neon_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/neon_1.tscn", "from_city", "The Neon District")
+	GameState.change_area("res://scenes/neon_1.tscn", "from_city", "Downtown Vancouver")

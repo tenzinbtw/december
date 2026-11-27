@@ -188,7 +188,7 @@ func _tour() -> void:
 
 
 func _city_trip() -> void:
-	# dev: beach fog -> loading screen -> overgrown city tour -> back to the beach
+	# dev: beach fog -> loading screen -> Green District tour -> back to the beach
 	await wait(1.0)
 	var pl: Player = game.player
 	if game.scene_file_path.ends_with("main.tscn"):
@@ -230,7 +230,7 @@ func _city_trip() -> void:
 
 
 func _neon_trip() -> void:
-	# dev: overgrown north fog -> loading screen -> Neon District walk -> back to the city
+	# dev: overgrown north fog -> loading screen -> Downtown Vancouver walk -> back to the city
 	await wait(1.0)
 	var pl: Player = game.player
 	if game.scene_file_path.ends_with("overgrown_1.tscn"):
@@ -245,7 +245,7 @@ func _neon_trip() -> void:
 		await walk_to(Vector3(0, 0, -106), 4.0)
 		await shot("loading_to_neon")
 		return
-	# in the Neon District
+	# in Downtown Vancouver
 	await wait(1.0)
 	print("arrived in neon at ", pl.global_position)
 	await shot("neon_arrive")
