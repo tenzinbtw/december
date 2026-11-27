@@ -1,4 +1,4 @@
-# December: night beach prototype (Godot 4.7)
+# December: night beach + overgrown city prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
@@ -32,7 +32,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Bigger beach with a rocky cliff at the back; the wooden stairs between the two tiki torches go
   up to the cliff top (an invisible ramp in the .glb, `stair_ramp`, is what you actually walk on).
 - You can wade into the shallows; an invisible wall stops you where the water gets deeper than
-  `MAX_WADE_DEPTH` in `scripts/game.gd`.
+  `MAX_WADE_DEPTH` in `scripts/beach_area.gd`.
 - A fog wall (`FogWall` node in `scenes/main.tscn`, `scripts/fog_wall.gd`) sits on the cliff top
   just past the stairs: it's the edge of this area, with an invisible wall inside it. Move it, or
   add more FogWall nodes, to separate other areas later.
@@ -40,13 +40,29 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Rebuild the beach: `NORENDER=1 python3 beach.py night` in `environments/source/`, then copy
   `beach-night.glb` to `assets/env/`.
 
+## The overgrown city (area 1)
+- Walk into the fog on the cliff top (past the stairs) to go to the city. A loading screen
+  (`scripts/game_state.gd`) covers the trip; the fog at the city's south end takes you back.
+- Golden afternoon (the city opens after Joshpyn sleeps; that sleep scene isn't written yet, so the
+  fog is open for testing). Grass, leaves and vines sway in the breeze, leaves fall around Joshpyn
+  (`FallingLeaves` in `scenes/overgrown_1.tscn`) and a soft breeze loop plays.
+- Layout: a long main street north from the beach, a cross street with a plaza in the middle (a dry
+  fountain with a big tree growing out of it). The fog at the north, west and east street ends is
+  where the next city areas will join (neon hub, slums, lantern valley), each its own scene so the
+  game only loads one area at a time.
+- Rebuild it: `NORENDER=1 python3 overgrown_1.py` in `environments/source/`, then copy
+  `overgrown-1/overgrown-1.glb` to `assets/env/overgrown-1/`. Meshes named `col_*` get collision.
+- Story flags and items carry between areas (`GameState`).
+
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
   of the file. Edit it in any text editor; no code needed. Lines look like
   `Tenturong [happy]: Hello!` and the `[happy]` swaps the face on the model and in the portrait.
   Flags (`needs:` / `sets:`) decide which conversation plays, which is how the phone changes the chat.
 - `scenes/main.tscn`: the beach scene. Move Tenturong, the phone, lights etc. in the editor.
-- `scripts/`: game logic (`game.gd` = flow and flags, `player.gd`, `npc.gd`, `item.gd`,
+  `scenes/overgrown_1.tscn`: the first city area.
+- `scripts/`: game logic (`game.gd` = shared by every area: talking, items, camera, spawning;
+  `beach_area.gd` / `city_area.gd` = each area's own setup; `game_state.gd` = flags, items, loading screen; `player.gd`, `npc.gd`, `item.gd`,
   `dialogue_box.gd`, `character_model.gd` = faces and walk bob, `ps1_materials.gd` = the PS1 look).
 - `shaders/`: PS1 surface shader (nearest-neighbour texels, vertex snapping) and the night sky.
 - `assets/`: copies of the beach and character .glb files and face textures from the project folders.

@@ -14,6 +14,7 @@ func _ready() -> void:
 		if a.begins_with("--capture="):
 			out_dir = a.trim_prefix("--capture=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	n = DirAccess.get_files_at(out_dir).size()   # keep numbering across area changes
 	_run()
 
 
@@ -163,7 +164,7 @@ func _tour() -> void:
 	await walk_to(Vector3(-3.5, 0, -3.0), 6.0)
 	await walk_to(Vector3(-3.5, 0, 6.0), 6.0)
 	await walk_to(Vector3(-5, 0, 10.8), 6.0)
-	await walk_to(Vector3(-5, 0, 26.0), 8.0)
+	await walk_to(Vector3(-5, 0, 19.6), 8.0)
 	print("after stairs ", pl.global_position)
 	await shot("cliff_top")
 	await closeup("fog_close", pl.global_position + Vector3(4, 1.5, -3), pl.global_position + Vector3(0, 1, 4))
@@ -182,7 +183,52 @@ func _tour() -> void:
 	get_tree().quit()
 
 
+func _city_trip() -> void:
+	# dev: beach fog -> loading screen -> overgrown city tour -> back to the beach
+	await wait(1.0)
+	var pl: Player = game.player
+	if game.scene_file_path.ends_with("main.tscn"):
+		if GameState.flags.get("_toured_city", false):
+			await wait(1.0)
+			await shot("back_on_beach")
+			get_tree().quit()
+			return
+		pl.global_position = Vector3(-5, 4.2, 17.5)
+		await wait(0.5)
+		await walk_to(Vector3(-5, 0, 23.0), 1.6)
+		await shot("loading_to_city")
+		return
+	# in the city
+	await wait(1.0)
+	await shot("arrive")
+	await closeup("entrance", Vector3(0, 2.2, 4), Vector3(0, 3.5, -30))
+	await closeup("street", Vector3(-3, 1.7, -18), Vector3(2, 4.5, -48))
+	await closeup("plaza", Vector3(9, 2.2, -36), Vector3(0, 5, -52))
+	await closeup("cross_west", Vector3(-11, 2.0, -54), Vector3(-40, 4, -50))
+	await closeup("cross_east", Vector3(11, 2.0, -50), Vector3(40, 4, -54))
+	await closeup("north", Vector3(0, 2.0, -70), Vector3(0, 9, -120))
+	await closeup("overview", Vector3(30, 34, 18), Vector3(0, 0, -48))
+	await closeup("leaves_close", pl.global_position + Vector3(2, 1.5, 2), pl.global_position + Vector3(0, 2.5, -3))
+	await closeup("fog_south", Vector3(0, 2.0, -12), Vector3(0, 2.0, 10))
+	await walk_to(Vector3(0, 0, -20), 8.0)
+	await shot("walked_in")
+	for i in 8:
+		game.rig.rotation.y += deg_to_rad(45)
+		await wait(0.2)
+		await shot("look_%d" % i)
+	await walk_to(Vector3(-6.5, 0, -30), 6.0)
+	print("west pavement ", pl.global_position)
+	GameState.flags["_toured_city"] = true
+	await walk_to(Vector3(1.5, 0, -20), 6.0)
+	await walk_to(Vector3(1.5, 0, -6), 8.0)
+	print("near south fog ", pl.global_position)
+	await walk_to(Vector3(0, 0, 9), 4.5)
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--city-trip"):
+		await _city_trip()
+		return
 	if OS.get_cmdline_user_args().has("--tour"):
 		await _tour()
 		return

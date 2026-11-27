@@ -1,19 +1,22 @@
+class_name Game
 extends Node3D
-## Night beach: sets up the imported beach (PS1 materials, collision, lights),
-## runs the intro, conversations, item pickups and the story flags.
+## Shared by every walkable area: Joshpyn, the camera, the UI (dialogue box,
+## items, volume), conversations, pickups and where you appear. Each area's
+## own script extends this (beach_area.gd, city_area.gd) and fills in the
+## _area_* hooks. Story flags and items live in GameState so they carry over.
 
-const DIALOGUE_FILE := "res://dialogue/beach_night.txt"
+@export_file("*.txt") var dialogue_file := ""
 
 ## Flags the dialogue file checks with needs:/sets: (e.g. has_phone).
-var flags: Dictionary = {}
-var inventory: Array[Dictionary] = []   # {name, description, icon}
+var flags: Dictionary:
+	get: return GameState.flags
+var inventory: Array[Dictionary]:
+	get: return GameState.inventory
 var dialogue: DialogueScript
 var busy := false
 
-@onready var beach: Node3D = $Beach
 @onready var player: Player = $Player
 @onready var rig: Node3D = $CameraRig
-@onready var fire_light: OmniLight3D = $FireLight
 @onready var box: DialogueBox = $UI/DialogueBox
 @onready var prompt_label: Label = $UI/Prompt
 @onready var items_label: Label = $UI/Items
@@ -23,34 +26,18 @@ var volume_panel: VolumePanel
 @onready var fade: ColorRect = $UI/Fade
 @onready var cues: Cues = $Cues
 @onready var inv_screen: InventoryScreen = $UI/Inventory
-@onready var footprints: Footprints = $Footprints
+@onready var footprints: Footprints = get_node_or_null("Footprints")
 
-var _fire_base := 0.0
-var _foam: Array[Node3D] = []
-var _foam_z: Array[float] = []
-var _t := 0.0
-
-# Which parts of the beach .glb get collision.
-const TRIMESH := ["sand", "wet_sand", "merged_rock", "merged_rock_moss", "merged_palm_trunk",
-		"merged_cliff", "merged_cliff_grass", "stair_ramp", "merged_lifeguard_paint", "merged_torchwood"]
-const CONVEX := ["castle_base", "castle_keep", "castle_tower", "chair_frame", "chair_sling",
-		"umbrella_pole", "driftwood", "rowboat", "lifeguard_deck", "lifeguard_hut",
-		"cooler", "cooler_lid", "sign_post", "sign_board"]
 ## Invisible walls (their own layer, so the camera ignores them)
 const WALL_LAYER := 8
-## Sea surface height, and how deep Joshpyn may wade before an invisible wall stops him
-const SEA_Y := -0.35
-const MAX_WADE_DEPTH := 0.45
 
 
 func _ready() -> void:
-	dialogue = DialogueScript.load_file(DIALOGUE_FILE)
-	# moonlight comes from the moon in the sky shader (low over the sea, -Z)
-	$Moon.basis = Basis.looking_at(Vector3(-0.25, -0.35, 1.0))
-	_setup_beach()
+	dialogue = DialogueScript.load_file(dialogue_file) if dialogue_file != "" else DialogueScript.new()
+	_area_setup()
 	player.camera_rig = rig
-	player.stepped.connect(footprints.add_print)
-	_fire_base = fire_light.light_energy
+	if footprints:
+		player.stepped.connect(footprints.add_print)
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
 	_update_items()
@@ -59,111 +46,68 @@ func _ready() -> void:
 	volume_panel = VolumePanel.new()
 	$UI.add_child(volume_panel)
 	box.voices = dialogue.voices
-	player.stepped.connect(func(p: Vector3, _n, _y, _l, _c):
-		if p.y < SEA_Y - 0.03:
-			Sound.play("step_water_%d" % randi_range(1, 2), 0.15, -3.0)   # wading
-		else:
-			Sound.step())
+	player.stepped.connect(func(p: Vector3, _n, _y, _l, _c): _step_sound(p))
 	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
 	player.landed.connect(func(): Sound.play("land", 0.1))
-	# beach ambience (CC0 recordings, see README): waves everywhere,
-	# the bonfire gets louder as you walk up to it
-	Sound.ambience("res://assets/audio/ambience/waves_loop.ogg", -4.0)
-	Sound.ambience("res://assets/audio/ambience/fire_loop.ogg", 0.0, $FireBlocker, 1.5)
-	# drop everyone onto the sand once collision exists
+	_area_ambience()
+	# drop everyone onto the ground once collision exists
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	for n: Node3D in [player, $Tenturong, $Phone]:
-		_snap_to_ground(n)
-	$Tenturong.rest()
-	_build_walls()
+	_place_at_spawn()
+	_snap_to_ground(player)
+	_area_after_ground()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # mouse looks around
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture="):
 			var c: Node = load("res://scripts/capture.gd").new()
 			add_child(c)
-	if OS.get_cmdline_user_args().has("--skip-intro"):
-		fade.color.a = 0.0
-		flags["woke_up"] = true
-		player.frozen = false
-	else:
-		_intro()
+	_start()
 
 
-func _setup_beach() -> void:
-	PS1Materials.apply(beach)
-	for n in beach.find_children("*", "Light3D", true, false):
-		n.queue_free()   # our own lights below are tuned for Godot
-	for mi: MeshInstance3D in beach.find_children("*", "MeshInstance3D", true, false):
-		var base := mi.name.get_slice(".", 0)
-		if base in TRIMESH:
-			mi.create_trimesh_collision()
-		elif base in CONVEX:
-			mi.create_convex_collision(true, true)
-		if base == "stair_ramp":
-			mi.visible = false   # only there so you can walk up the stairs
-		if base == "beach_ball":
-			_make_ball.call_deferred(mi)
-		if base.begins_with("foam_"):
-			_foam.append(mi)
-			_foam_z.append(mi.position.z)
+# ------------------------------------------------------------ area hooks
+
+## Before anything else: materials, collision for the area's model.
+func _area_setup() -> void:
+	pass
+
+## Ambience loops for this area.
+func _area_ambience() -> void:
+	pass
+
+## After collision exists and Joshpyn stands on the ground.
+func _area_after_ground() -> void:
+	pass
+
+## Last: start the area (an intro, or just let Joshpyn walk).
+func _start() -> void:
+	fade.color.a = 0.0
+	player.frozen = false
+
+## Every frame.
+func _area_process(_delta: float) -> void:
+	pass
+
+func _step_sound(_at: Vector3) -> void:
+	Sound.step()
 
 
-## The beach ball becomes a physics ball you can kick (see beach_ball.gd).
-func _make_ball(mi: MeshInstance3D) -> void:
-	var ball := BeachBall.new()
-	var at := mi.global_position
-	add_child(ball)
-	ball.global_position = at
-	mi.get_parent().remove_child(mi)
-	ball.add_child(mi)
-	mi.transform = Transform3D.IDENTITY
-	ball.setup(mi)
+# ------------------------------------------------------------ moving between areas
 
-
-## Walls you can't see: the deep-water line (found by feeling along the sea
-## floor), the two ends of the beach and the back of the cliff top.
-func _build_walls() -> void:
-	var space := get_world_3d().direct_space_state
-	var walls := StaticBody3D.new()
-	walls.name = "InvisibleWalls"
-	walls.collision_layer = WALL_LAYER
-	walls.collision_mask = 0
-	add_child(walls)
-	var add := func(center: Vector3, size: Vector3) -> void:
-		var c := CollisionShape3D.new()
-		var b := BoxShape3D.new()
-		b.size = size
-		c.shape = b
-		c.position = center
-		walls.add_child(c)
-	# deep water: walk out from the beach until the water would be too deep
-	for i in 68:
-		var x := -33.5 + i
-		var z := -3.0
-		while z > -16.0:
-			var q := PhysicsRayQueryParameters3D.create(Vector3(x, 10, z), Vector3(x, -10, z), 1)
-			var hit := space.intersect_ray(q)
-			if hit and hit.position.y < SEA_Y - MAX_WADE_DEPTH:
-				break
-			z -= 0.1
-		add.call(Vector3(x, 0.5, z - 0.3), Vector3(1.05, 6.0, 0.6))
-	add.call(Vector3(-34.5, 2.0, 12.0), Vector3(1.0, 12.0, 70.0))   # left end
-	add.call(Vector3(34.5, 2.0, 12.0), Vector3(1.0, 12.0, 70.0))    # right end
-	add.call(Vector3(0.0, 6.0, 44.0), Vector3(70.0, 12.0, 1.0))     # back of the cliff top
-	# warm light from the tiki torches at the bottom of the stairs
-	for x in [-6.6, -3.4]:
-		var q := PhysicsRayQueryParameters3D.create(Vector3(x, 10, 11.5), Vector3(x, -10, 11.5), 1)
-		var hit := space.intersect_ray(q)
-		var l := OmniLight3D.new()
-		l.light_color = Color(1, 0.62, 0.3)
-		l.light_energy = 1.3
-		l.omni_range = 5.0
-		l.position = Vector3(x, (hit.position.y if hit else 0.0) + 1.7, 11.5)
-		add_child(l)
-
+## Puts Joshpyn at the Marker3D under "Spawns" named by GameState.next_spawn
+## (if there is one), facing the way the marker faces.
+func _place_at_spawn() -> void:
+	if GameState.next_spawn == "":
+		return
+	var m := get_node_or_null("Spawns/" + GameState.next_spawn) as Node3D
+	GameState.next_spawn = ""
+	if m == null:
+		return
+	player.global_position = m.global_position + Vector3.UP * 0.5
+	var fwd := -m.global_basis.z
+	player.face_towards(player.global_position + fwd)
+	rig.rotation.y = atan2(-fwd.x, -fwd.z)
 
 func _snap_to_ground(n: Node3D) -> void:
 	var from := Vector3(n.global_position.x, 20, n.global_position.z)
@@ -178,16 +122,10 @@ func _snap_to_ground(n: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	# bonfire flicker, stepped so it feels low-framerate
-	var step := floorf(_t * 12.0)
-	fire_light.light_energy = _fire_base * (0.85 + 0.15 * sin(step * 1.7) * sin(step * 0.63 + 1.0))
-	# foam lines lap in and out
-	for i in _foam.size():
-		_foam[i].position.z = _foam_z[i] + sin(_t * 0.8 + i * 1.3) * 0.25
+	_area_process(delta)
 	# interaction prompt
 	var n := player.nearest
-	if n and not busy:
+	if n and not busy and not GameState.changing:
 		prompt_label.text = "[E] %s" % (("Talk to " + n.display_name) if n is NPC else n.prompt)
 		prompt_label.show()
 	else:
@@ -241,7 +179,10 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- story flow
 
 func _speakers() -> Dictionary:
-	return {"joshpyn": player.model, "tenturong": $Tenturong.model}
+	var s := {"joshpyn": player.model}
+	for n in get_tree().get_nodes_in_group("npc"):
+		s[n.npc_id] = n.model
+	return s
 
 
 ## Plays a block and follows its choices and jumps until the conversation ends.
@@ -253,7 +194,7 @@ func play_block(block_name: String) -> void:
 	var current := block_name
 	while current != "" and current != "end":
 		if not dialogue.blocks.has(current):
-			push_error("No dialogue block '%s' in %s" % [current, DIALOGUE_FILE])
+			push_error("No dialogue block '%s' in %s" % [current, dialogue_file])
 			break
 		var blk: Dictionary = dialogue.blocks[current]
 		for f: String in blk.sets:
@@ -331,12 +272,3 @@ func pick_up(item: PickupItem, _who: Node3D) -> void:
 func _update_items() -> void:
 	items_label.text = "[I] Items: %d" % inventory.size()
 
-
-func _intro() -> void:
-	# first-person opening; everything it does is driven by the "intro" block
-	# in the dialogue file (its @ lines are handled in scripts/cues.gd)
-	items_label.hide()
-	cues.begin_first_person()
-	await play_block("intro")
-	cues.end_first_person()   # safety net if the block forgot "@ stand_up"
-	items_label.show()

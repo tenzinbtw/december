@@ -97,6 +97,10 @@ func ambience(path: String, vol_db := 0.0, at: Node3D = null, unit_size := 3.0) 
 	var s: AudioStream = load(path)
 	if s is AudioStreamOggVorbis:
 		s.loop = true
+	elif s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		s.loop_end = int(s.get_length() * s.mix_rate)
 	var p: Node
 	if at:
 		var p3 := AudioStreamPlayer3D.new()
@@ -117,6 +121,14 @@ func ambience(path: String, vol_db := 0.0, at: Node3D = null, unit_size := 3.0) 
 		p2.play(randf() * s.get_length())
 		p = p2
 	_ambience.append(p)
+
+
+## Stops every ambience loop (used when moving to another area).
+func clear_ambience() -> void:
+	for p in _ambience:
+		if is_instance_valid(p):
+			p.queue_free()
+	_ambience.clear()
 
 
 # ------------------------------------------------------------ volume

@@ -170,4 +170,34 @@ for name, (src, secs, fs) in TIMBRES.items():
         xs = [(a[i] + 0.6 * b[i] + 0.15 * xs[i]) * env(i, total, attack=0.006, release=1.2) for i in range(total)]
         write(f"voice/{name}_{v}", xs, peak=0.6)
 
+# --- breeze: soft, slowly swelling wind with the odd leaf rustle (overgrown city).
+# 16 s, made seamless by cross-fading the extra tail into the start.
+random.seed(31)
+L = n(16.0); X = n(2.0)
+white = [random.uniform(-1, 1) for _ in range(L + X)]
+low = lowpass(lowpass(white, 0.025), 0.05)        # deep, soft rush
+mid = lowpass(white, 0.12)
+hiss = [w - m for w, m in zip(white, mid)]          # leafy high end
+xs = []
+for i in range(L + X):
+    t = i / SR
+    swell = 0.55 + 0.25 * math.sin(2 * math.pi * t / 16.0) + 0.2 * math.sin(2 * math.pi * t / 5.333 + 1.0)
+    xs.append(low[i] * 3.0 * swell + mid[i] * 0.25 * swell * swell)
+# rustles: short soft bursts of the high end
+k = n(0.4)
+while k < L - n(0.6):
+    dur = n(random.uniform(0.15, 0.4)); amp = random.uniform(0.04, 0.09)
+    for j in range(dur):
+        xs[k + j] += hiss[k + j] * amp * math.sin(math.pi * j / dur)
+    k += n(random.uniform(0.8, 2.2))
+for i in range(X):
+    a = i / X
+    xs[i] = xs[i] * a + xs[L + i] * (1 - a)
+xs = xs[:L]
+path = os.path.join(ROOT, "ambience", "breeze_loop.wav")
+m = max(abs(x) for x in xs)
+with wave.open(path, "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes(b"".join(struct.pack("<h", int(x / m * 0.6 * 32767)) for x in xs))
+
 print("done")

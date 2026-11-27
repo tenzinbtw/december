@@ -15,6 +15,7 @@ extends Node3D
 
 func _ready() -> void:
 	add_to_group("interactable")
+	add_to_group("npc")
 
 
 func interact(player: Node3D) -> void:

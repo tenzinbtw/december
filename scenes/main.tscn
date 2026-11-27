@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/beach_area.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://assets/env/beach-night.glb" id="2_beach"]
 [ext_resource type="PackedScene" path="res://assets/characters/hedgehog/hedgehog.glb" id="3_hedgehog"]
 [ext_resource type="PackedScene" path="res://assets/characters/binturong/binturong.glb" id="4_binturong"]
@@ -38,6 +38,9 @@ fog_light_color = Color(0.07, 0.09, 0.2, 1)
 fog_density = 0.012
 fog_sky_affect = 0.0
 
+[sub_resource type="BoxShape3D" id="CityExitShape"]
+size = Vector3(34, 3, 0.9)
+
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.3
 height = 1.2
@@ -66,6 +69,7 @@ offsets = PackedFloat32Array(0, 0.5, 1)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_game")
+dialogue_file = "res://dialogue/beach_night.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -201,6 +205,19 @@ width = 8.5
 height = 4.3
 layers = 4
 clip_min_z = 12.6
+
+[node name="CityExit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, 20.75)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CityExit"]
+shape = SubResource("CityExitShape")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="from_city" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.8, 18.6)
 
 [node name="Footprints" type="Node3D" parent="."]
 script = ExtResource("16_prints")
