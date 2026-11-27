@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 Sound="*res://scripts/sound.gd"
 GameState="*res://scripts/game_state.gd"
+DevWarp="*res://scripts/dev_warp.gd"
 
 [display]
 
