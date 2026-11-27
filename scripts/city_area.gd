@@ -33,6 +33,7 @@ func _area_setup() -> void:
 				m.set_shader_parameter("sway", SWAY[m.resource_name][0])
 				m.set_shader_parameter("sway_anchor", SWAY[m.resource_name][1])
 	$BeachExit.body_entered.connect(_on_beach_exit)
+	$YardsExit.body_entered.connect(_on_yards_exit)
 
 
 func _area_ambience() -> void:
@@ -56,3 +57,11 @@ func _on_beach_exit(body: Node3D) -> void:
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/main.tscn", "from_city", "The Beach")
+
+
+## The fog at the west end of the cross street leads to the Rust Yards.
+func _on_yards_exit(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/rust_yards_1.tscn", "from_city", "The Rust Yards")

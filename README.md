@@ -1,4 +1,4 @@
-# December: night beach + overgrown city prototype (Godot 4.7)
+# December: night beach + overgrown city + Rust Yards prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
@@ -53,6 +53,35 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Rebuild it: `NORENDER=1 python3 overgrown_1.py` in `environments/source/`, then copy
   `overgrown-1/overgrown-1.glb` to `assets/env/overgrown-1/`. Meshes named `col_*` get collision.
 - Story flags and items carry between areas (`GameState`).
+
+## The Rust Yards (area 1, "the Stilts")
+- **How to get there for now:** in the overgrown city, walk west along the cross street into the
+  fog at its west end. The fog on the Rust Yards quay (east end) takes you back.
+- Industrial slums west of the neon district: a stilt-shack village over dirty water, smoggy dusk.
+  You arrive on an old concrete quay (rail line from the city, containers, a crane). The main
+  boardwalk runs west to a little market deck with red lanterns; branch walkways (wood and steel
+  grating) loop north and south between the shacks.
+- **Rooftop route:** some rows of shacks have flat tar roofs at 3 m. Wooden stairs go up from the
+  walkways (step onto the landing at the bottom), planks join the roofs, and steel catwalks with
+  railings cross over the walkways and the junctions. The longest stretch runs about 20 m along the
+  main boardwalk.
+- **Falling in:** jump or walk off an edge and you splash into the water; the screen fades and puts
+  you back on the last walkway you stood on (`scripts/rust_yards_area.gd`).
+- **The raccoon tinkerer's workshop** is on the concrete pier to the north, across the steel bridge:
+  a brick workshop with a FIX-IT sign, three smokestacks, a half-built little plane and a scrap
+  yard. The `WorkshopSpot` marker in front of the shutter door is where he'll stand.
+- Smog: fog plus slow dithered smog puffs drifting around Joshpyn; smoke columns from every
+  chimney (empties named `smoke_*` in the .glb); a burning oil drum on the market deck. Dithered
+  fades come from `shaders/smoke_puff.gdshader`; the water slowly drifts (`shaders/murky_water.gdshader`).
+- Sound: `yards_loop.wav` (rumble, distant machine hum, water lapping at the stilts, far-off clanks)
+  and `splash.wav`, both made by `tools/make_yards_sfx.py`.
+- Beyond the fog: the neon district's lit towers to the east, more stilt shacks, cranes and
+  smokestacks, and a rusted cargo ship run aground in the south with people living on its deck.
+- The fog at the west end of the market walkway is where the deeper yards (a later area) will join.
+- Rebuild it: `NORENDER=1 python3 rust_yards_1.py` in the project's `environments/source/`
+  (textures in `rytex.py`), then copy `rust-yards-1/rust-yards-1.glb` and `smoke_puff.png` to
+  `assets/env/rust-yards-1/`. Meshes named `col_*` get collision, `inv_*` get invisible collision
+  (stair ramps, railing walls), `deco_*`/`far_*` none.
 
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
