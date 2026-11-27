@@ -31,7 +31,7 @@ func _ready() -> void:
 	panel.add_child(title)
 	for i in SLOTS:
 		var slot := Panel.new()
-		slot.position = Vector2(10 + (i % 3) * 44, 26 + (i / 3) * 44)
+		slot.position = Vector2(10 + (i % 3) * 44, 26 + floori(i / 3.0) * 44)
 		slot.size = Vector2(40, 40)
 		panel.add_child(slot)
 		var ic := TextureRect.new()
@@ -62,11 +62,11 @@ func _ready() -> void:
 	hide()
 
 
-func _label(t: String, f: Font, size: int, c: Color) -> Label:
+func _label(t: String, f: Font, font_size: int, c: Color) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.add_theme_font_override("font", f)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", c)
 	return l
 

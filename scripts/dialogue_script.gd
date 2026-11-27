@@ -40,7 +40,10 @@ static func load_file(path: String) -> DialogueScript:
 				if kv.size() == 2:
 					var k := kv[0].strip_edges().to_lower()
 					var val := kv[1].strip_edges()
-					v[k] = val if k == "timbre" else float(val)
+					if k == "timbre":
+						v[k] = val
+					else:
+						v[k] = float(val)
 			d.voices[vp[0].strip_edges()] = v
 			continue
 		if s.begins_with("==="):
