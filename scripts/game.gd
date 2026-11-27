@@ -18,6 +18,7 @@ var busy := false
 @onready var prompt_label: Label = $UI/Prompt
 @onready var items_label: Label = $UI/Items
 @onready var help_label: Label = $UI/Help
+var showcase: ItemShowcase
 @onready var fade: ColorRect = $UI/Fade
 @onready var cues: Cues = $Cues
 @onready var inv_screen: InventoryScreen = $UI/Inventory
@@ -45,11 +46,15 @@ func _ready() -> void:
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
 	_update_items()
+	showcase = ItemShowcase.new()
+	$UI.add_child(showcase)
 	# drop everyone onto the sand once collision exists
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	for n: Node3D in [player, $Tenturong, $Phone]:
 		_snap_to_ground(n)
+	$Tenturong.rest()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # mouse looks around
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capture="):
@@ -126,7 +131,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.frozen = true
 			busy = true
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		get_tree().quit()
+		# first Esc frees the mouse, a second one quits
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			get_tree().quit()
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # click back into the game
 
 
 # ---------------------------------------------------------------- story flow
@@ -197,21 +208,24 @@ func talk_to(npc: NPC, who: Node3D) -> void:
 	var b := dialogue.pick_talk(npc.npc_id, flags)
 	if b == "":
 		return
-	npc.face_towards(who.global_position)
+	npc.attend(who)
 	player.face_towards(npc.global_position)
 	rig.frame_conversation(player, npc)
 	await play_block(b)
 	rig.end_conversation()
+	npc.rest()
 
 
 func pick_up(item: PickupItem, _who: Node3D) -> void:
 	if busy:
 		return
 	item.remove_from_group("interactable")
+	showcase.show_item(item.get_node("Model"), item.showcase_rotation * PI / 180.0)
 	item.hide()
 	inventory.append({"name": item.item_name, "description": item.description, "icon": item.icon})
 	_update_items()
 	await play_block(item.pickup_block)
+	showcase.hide()
 
 
 func _update_items() -> void:

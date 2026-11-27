@@ -6,6 +6,9 @@ extends Node3D
 @export var npc_id := "tenturong"
 @export var display_name := "Tenturong"
 @export var prompt := "Talk"
+## What they do when nobody is talking to them, and what they face while doing it.
+@export var rest_anim := "idle"
+@export var rest_facing: NodePath
 
 @onready var model: CharacterModel = $Model
 
@@ -24,3 +27,17 @@ func face_towards(p: Vector3) -> void:
 	if d.length() > 0.01:
 		var t := create_tween()
 		t.tween_property(model, "rotation:y", atan2(d.x, d.z) - rotation.y, 0.25)
+
+
+## Back to their own business (e.g. Tenturong warming his hands at the fire).
+func rest() -> void:
+	var t := get_node_or_null(rest_facing) as Node3D
+	if t:
+		face_towards(t.global_position)
+	model.play_anim(rest_anim)
+
+
+## Turn to someone who wants to talk.
+func attend(who: Node3D) -> void:
+	face_towards(who.global_position)
+	model.play_anim("idle")

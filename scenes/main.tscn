@@ -143,8 +143,10 @@ near = 0.1
 far = 200.0
 
 [node name="Tenturong" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1, 1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1, 1.15)
 script = ExtResource("8_npc")
+rest_anim = "warm"
+rest_facing = NodePath("../FireBlocker")
 
 [node name="Model" type="Node3D" parent="Tenturong"]
 transform = Transform3D(-0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, -0.80902, 0, 0, 0)
@@ -203,7 +205,7 @@ offset_bottom = 268.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.9, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 11
-text = "WASD move  Space jump  E talk/pick up  I items  Q/R camera  V wobble"
+text = "WASD move  Space jump  E talk/pick up  I items  Mouse camera  Esc free mouse  V wobble"
 
 [node name="Prompt" type="Label" parent="UI"]
 offset_left = 140.0

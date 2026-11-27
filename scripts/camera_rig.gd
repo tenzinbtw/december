@@ -1,17 +1,27 @@
 extends Node3D
 ## Third-person follow camera with a fixed, slightly high PS1-style angle.
-## Q / E (or the right stick) swing it around Joshpyn. A SpringArm keeps it
-## from going through rocks and palms.
+## The mouse (or the right stick, or the arrow keys) swings it around Joshpyn
+## and tilts it up/down a little. A SpringArm keeps it from going through rocks
+## and palms.
 
 @export var target: Node3D
 @export var follow_speed := 6.0
 @export var turn_speed := 2.2
 @export var height_offset := 0.9
+@export var mouse_sensitivity := 0.004
+## how far the mouse may tilt the camera from its normal angle (degrees)
+@export var pitch_up_limit := 10.0
+@export var pitch_down_limit := 30.0
 
 @onready var arm: SpringArm3D = $SpringArm3D
 
 
+var _base_pitch := 0.0
+var _pitch := 0.0   # offset from the normal angle, radians (+ = looking more down)
+
+
 func _ready() -> void:
+	_base_pitch = arm.rotation.x
 	_base_length = arm.spring_length
 	if target is CollisionObject3D:
 		arm.add_excluded_object(target.get_rid())
@@ -45,6 +55,19 @@ func frame_conversation(a: Node3D, b: Node3D) -> void:
 func end_conversation() -> void:
 	_talk_a = null
 	_talk_b = null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _talk_a:
+		if get_tree().current_scene.get("busy"):
+			return
+		var m: Vector2 = event.screen_relative
+		rotation.y -= m.x * mouse_sensitivity
+		_pitch = clampf(_pitch + m.y * mouse_sensitivity, -deg_to_rad(pitch_up_limit), deg_to_rad(pitch_down_limit))
+		arm.rotation.x = _base_pitch + PITCH_SIGN * _pitch
+
+
+const PITCH_SIGN := -1.0
 
 
 func _process(delta: float) -> void:

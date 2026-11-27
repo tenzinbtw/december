@@ -22,10 +22,13 @@ func _ready() -> void:
 	cam.size = 1.5
 	add_child(cam)
 	var views := {"side": Vector3(3, 0.65, 0), "front": Vector3(0, 0.65, 3), "back34": Vector3(-2, 0.9, -2), "front34": Vector3(2, 0.9, 2)}
-	for anim in ["walk", "idle"]:
+	var only := ["walk", "idle"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--anims="): only = Array(a.trim_prefix("--anims=").split(","))
+	for anim in only:
 		ap.play(anim)
 		ap.pause()
-		var n := 8 if anim == "walk" else 4
+		var n := 8 if anim in ["walk", "warm"] else (4 if anim != "peer" else 2)
 		var length := ap.get_animation(anim).length
 		for v in views:
 			cam.position = views[v]

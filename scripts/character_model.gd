@@ -38,7 +38,7 @@ func _ready() -> void:
 ## The rig's clips are stepped (walk 12 fps, idle 6 fps; see characters/rig/rig.py).
 ## glTF stores the steps as baked linear keys, so rebuild each track with one
 ## NEAREST key per frame, sampled in the middle of the frame. Truly choppy.
-const CLIP_FPS := {"walk": 12.0, "idle": 6.0}
+const CLIP_FPS := {"walk": 12.0, "idle": 6.0, "fight": 8.0, "warm": 6.0, "peer": 4.0}
 
 static func make_stepped(a: Animation, fps: float) -> void:
 	var frames := int(round((a.length - 1.0 / 24.0) * fps))
@@ -94,12 +94,34 @@ func play_anim(a: String) -> void:
 
 
 ## Centre of the face in world space (used to aim the portrait camera).
+## Follows the head bone, so it stays right when the head bends (peer, fight).
 func face_point() -> Vector3:
 	var face := find_child("Face", true, false) as MeshInstance3D
 	if face == null:
 		return global_position + Vector3.UP
 	var box := face.get_aabb()
-	return face.global_transform * box.get_center()
+	var p := face.global_transform * box.get_center()
+	var h := _head_delta()
+	return h * p
+
+
+## Which way the face is pointing right now (world space).
+func face_forward() -> Vector3:
+	var h := _head_delta()
+	return (h.basis * global_basis.z).normalized()
+
+
+## World-space transform that takes a point from the head's rest pose to where
+## the head is in the current animation frame.
+func _head_delta() -> Transform3D:
+	var skel := find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return Transform3D.IDENTITY
+	var i := skel.find_bone("head")
+	if i < 0:
+		return Transform3D.IDENTITY
+	var d := skel.get_bone_global_pose(i) * skel.get_bone_global_rest(i).affine_inverse()
+	return skel.global_transform * d * skel.global_transform.affine_inverse()
 
 
 ## Call every frame with the current walk speed (0..1).

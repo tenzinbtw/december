@@ -9,7 +9,7 @@ extends Node
 ##   @ blink
 ##   @ look_around         first person: look down from the sky to the sea and moon
 ##   @ tenturong_leans_in  Tenturong comes over and leans into view
-##   @ startle             both jump: camera jolts, Joshpyn sits up, Tenturong hops back
+##   @ startle             both jump: camera jolts, Joshpyn sits up, Tenturong hops back fists up
 ##   @ stand_up            fade out, switch to the normal third-person game, fade in
 
 @onready var game: Node3D = get_parent()
@@ -162,7 +162,7 @@ func _tenturong_leans_in() -> void:
 	var tent: NPC = game.get_node("Tenturong")
 	var me: Vector3 = game.player.global_position
 	# he walks up from the fire side (+Z) and stands just past Joshpyn's head
-	var spot := me + Vector3(0.1, 0, 1.1)
+	var spot := me + Vector3(0.05, 0, 1.25)
 	spot.y = _ground(spot)
 	tent.global_position = spot + Vector3(0, 0, 1.6)
 	tent.global_position.y = _ground(tent.global_position)
@@ -176,10 +176,10 @@ func _tenturong_leans_in() -> void:
 		p.y = _ground(p) + (0.04 if i % 2 else 0.0)
 		tent.global_position = p
 		await _wait(0.12)
-	tent.model.play_anim("idle")
-	# lean over him
+	# bend right over him and peer down into his face
+	tent.model.play_anim("peer")
 	var body: Node3D = tent.model.get_child(0)
-	for a in [12.0, 24.0, 35.0]:
+	for a in [10.0, 20.0, 28.0]:
 		body.rotation.x = deg_to_rad(a)
 		await _wait(0.1)
 	# Joshpyn's eyes swing over to the face looming above
@@ -199,16 +199,17 @@ func _startle() -> void:
 	var tent_from := tent.global_position
 	var tent_to := tent_from + Vector3(0, 0, 0.35)
 	tent_to.y = _ground(tent_to)
+	tent.model.play_anim("fight")   # fists up!
 	for i in range(1, 7):
 		var k := i / 6.0
 		var shake := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.06 * (1.0 - k)
 		fp_cam.global_position = start.lerp(sit, k) + shake
 		var hop := sin(k * PI) * 0.35
 		tent.global_position = tent_from.lerp(tent_to, k) + Vector3(0, hop, 0)
-		body.rotation.x = deg_to_rad(lerp(35.0, -14.0, min(k * 2.0, 1.0)))
+		body.rotation.x = deg_to_rad(lerp(28.0, -14.0, min(k * 2.0, 1.0)))
 		await _wait(1.0 / 15.0)
 	# settle: both stare at each other, camera roughly level
-	body.rotation.x = deg_to_rad(-6)
+	body.rotation.x = 0.0
 	var face: Vector3 = tent.model.face_point()
 	var look := Transform3D(Basis(), fp_cam.global_position).looking_at(face, Vector3.UP)
 	# a hard snap + two little aftershocks
@@ -229,7 +230,7 @@ func _stand_up() -> void:
 	game.player.face_towards(tent.global_position)
 	game.rig.rotation.y = game.player.model.rotation.y + PI
 	game.rig.global_position = game.player.global_position + Vector3(0, game.rig.height_offset, 0)
-	tent.face_towards(game.player.global_position)
+	tent.rest()   # back to warming his hands at the fire
 	await _wait(0.3)
 	await _fade(0.0, 1.0)
 

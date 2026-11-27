@@ -9,7 +9,10 @@ This script imports a character .glb, adds one shared skeleton
 part 100% to one bone (rigid segments, like PS1 games), and keys two looping
 actions with CONSTANT interpolation (= choppy, low frame rate):
     idle  6 fps, 2 s breathing/settle loop
-    walk 12 fps, 8-frame cycle (two steps)
+    walk 12 fps, 8-frame cycle (two hops)
+    fight 8 fps, fists-up boxer bounce
+    warm  6 fps, hands out to the fire
+    peer  4 fps, bent over looking down at the ground
 Glb keys come out as baked linear pairs; the game sets them to NEAREST and trims
 the extra end frame (see CharacterModel._setup_anims).
 Joint positions are measured from the character's own parts, so the same
@@ -222,10 +225,51 @@ def idle(i):
         "arm_R": ((D(2) * s, 0, D(4) + D(2) * s), (0, 0, 0)),
     }
 
+# fight: fists up, wide stance, small boxer bounce. 4 frames at 8 fps.
+def fight(i):
+    up = i % 2          # 0 low, 1 high
+    return {
+        "root":  ((0, 0, 0), (0, -0.03 + 0.03 * up, 0), (1.03 - 0.03 * up, 0.95 + 0.05 * up, 1.03 - 0.03 * up)),
+        "hips":  ((D(8), 0, D(4) if i < 2 else D(-4)), (0, 0, 0)),
+        "spine": ((D(10), 0, 0), (0, 0, 0)),
+        "head":  ((D(-6), 0, 0), (0, 0, 0)),
+        "arm_L": ((D(-120), D(-8), D(-34)), (0, 0, 0)),
+        "arm_R": ((D(-104), D(8), D(34)), (0, 0, 0)),
+        "leg_L": ((D(-14), 0, D(-12)), (0, 0, 0)),
+        "leg_R": ((D(16), 0, D(12)), (0, 0, 0)),
+        "foot_L": ((D(14), 0, D(12)), (0, 0, 0)),
+        "foot_R": ((D(-16), 0, D(-12)), (0, 0, 0)),
+    }
+
+# warm: hands held out to a fire, rubbing them together now and then. 8 frames at 6 fps.
+def warm(i):
+    rub = [0, 1, -1, 1, 0, 0, 0, 0][i]   # quick rub, then hold
+    lean = [0, 0, 0, 0, 1, 1, 0, 0][i]
+    return {
+        "root":  ((0, 0, 0), (0, -0.006 * lean, 0)),
+        "spine": ((D(8 + 2 * lean), 0, 0), (0, 0, 0)),
+        "head":  ((D(4), 0, 0), (0, 0, 0)),
+        "arm_L": ((D(-72), D(4) * rub, D(-16) + D(6) * rub), (0, 0, 0)),
+        "arm_R": ((D(-72), D(4) * rub, D(16) + D(6) * rub), (0, 0, 0)),
+    }
+
+# peer: bent over looking down at something on the ground (hands toward knees). 2 frames at 4 fps.
+def peer(i):
+    return {
+        "hips":  ((D(12), 0, 0), (0, 0, 0)),
+        "spine": ((D(28 + 2 * i), 0, 0), (0, 0, 0)),
+        "head":  ((D(30), 0, D(6)), (0, 0, 0)),
+        "arm_L": ((D(-30), 0, D(12)), (0, 0, 0)),
+        "arm_R": ((D(-30), 0, D(-12)), (0, 0, 0)),
+    }
+
 FPS = 24
 S.render.fps = FPS
 make_action("idle", 12, FPS // 6, idle)
 make_action("walk", 8, FPS // 12, walk)
+make_action("fight", 4, FPS // 8, fight)
+make_action("warm", 8, FPS // 6, warm)
+make_action("peer", 2, FPS // 4, peer)
 
 bpy.ops.object.select_all(action='DESELECT')
 for o in S.objects:

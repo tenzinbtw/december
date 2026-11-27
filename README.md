@@ -20,10 +20,10 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 | Talk / pick up | E or Enter | X |
 | Next line / pick a choice | Space, E, Enter or left click (W/S or arrows to move between choices) | A |
 | Items | I or Tab (Esc closes) | Y |
-| Swing camera | Q / R or left/right arrows | right stick |
+| Look around (camera) | mouse (left/right arrows also swing it) | right stick |
 | PS1 vertex wobble on/off | V | |
 | Fullscreen | F11 | |
-| Quit | Esc | |
+| Free the mouse / quit | Esc once frees the mouse (click to grab it again), Esc again quits | |
 
 Space used to be "talk"; it's jump now, so talking moved to E (standard for walk-around games).
 

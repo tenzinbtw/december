@@ -9,6 +9,8 @@ extends Node3D
 ## Shown in the inventory (I).
 @export_multiline var description := ""
 @export var icon: Texture2D
+## How to stand the model up for the close-up when it's picked up (degrees).
+@export var showcase_rotation := Vector3(90, 0, 0)
 
 var _t := 0.0
 @onready var sparkle: Node3D = $Sparkle

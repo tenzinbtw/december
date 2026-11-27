@@ -130,6 +130,26 @@ func _run() -> void:
 	await wait(0.5)
 	await shot("beach_start")
 	var npc: Node3D = game.get_node("Tenturong")
+	await wait(0.4)
+	await closeup("tent_warm", npc.global_position + Vector3(1.3, 0.9, 1.0), npc.global_position + Vector3(0, 0.45, 0))
+	await closeup("tent_warm_side", npc.global_position + Vector3(-1.4, 0.8, 0.3), npc.global_position + Vector3(0.3, 0.45, -0.3))
+	# mouse look: swing right and tilt down a bit
+	for i in 10:
+		var m := InputEventMouseMotion.new()
+		m.relative = Vector2(14, 5)
+		m.screen_relative = Vector2(14, 5)
+		Input.parse_input_event(m)
+		await get_tree().process_frame
+	await wait(0.2)
+	await shot("mouse_look")
+	for i in 10:
+		var m := InputEventMouseMotion.new()
+		m.relative = Vector2(-14, -12)
+		m.screen_relative = Vector2(-14, -12)
+		Input.parse_input_event(m)
+		await get_tree().process_frame
+	await wait(0.2)
+	await shot("mouse_look_up")
 	await walk_to(Vector3(-0.6, 0, -2.6))
 	await tap("jump")
 	await wait(0.22)

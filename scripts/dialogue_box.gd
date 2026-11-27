@@ -205,7 +205,7 @@ func _paint_options() -> void:
 
 func _aim_portrait(model: CharacterModel) -> void:
 	var face := model.face_point()
-	var fwd := model.global_basis.z.normalized()
+	var fwd := model.face_forward()
 	_portrait_cam.global_position = face + fwd * 0.95 + Vector3(0, 0.03, 0)
 	_portrait_cam.look_at(face + Vector3(0, -0.02, 0), Vector3.UP)
 
