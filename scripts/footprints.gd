@@ -23,7 +23,7 @@ func _ready() -> void:
 	_mat.roughness = 1.0
 	_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.14, 0.24)
+	quad.size = Vector2(0.2, 0.34)
 	quad.orientation = PlaneMesh.FACE_Y
 	for i in max_prints:
 		var mi := MeshInstance3D.new()

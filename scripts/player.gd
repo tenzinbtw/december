@@ -6,7 +6,7 @@ extends CharacterBody3D
 @export var speed := 3.0
 @export var turn_speed := 12.0
 @export var interact_range := 1.7
-@export var jump_speed := 4.3
+@export var jump_speed := 3.4
 ## Seconds between footprints while walking (about one per hop of the walk cycle).
 @export var step_time := 0.333
 

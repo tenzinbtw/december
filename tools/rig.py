@@ -11,7 +11,7 @@ actions with CONSTANT interpolation (= choppy, low frame rate):
     idle  6 fps, 2 s breathing/settle loop
     walk 12 fps, 8-frame cycle (two hops)
     fight 8 fps, fists-up boxer bounce
-    warm  6 fps, hands out to the fire
+    warm  4 fps, hands out to the fire, a small slow rub
     peer  4 fps, bent over looking down at the ground
 Glb keys come out as baked linear pairs; the game sets them to NEAREST and trims
 the extra end frame (see CharacterModel._setup_anims).
@@ -243,14 +243,13 @@ def fight(i):
 
 # warm: hands held out to a fire, rubbing them together now and then. 8 frames at 6 fps.
 def warm(i):
-    rub = [0, 1, -1, 1, 0, 0, 0, 0][i]   # quick rub, then hold
-    lean = [0, 0, 0, 0, 1, 1, 0, 0][i]
+    # mostly still; one slow, small rub of the hands every couple of seconds
+    rub = [0, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0][i]
     return {
-        "root":  ((0, 0, 0), (0, -0.006 * lean, 0)),
-        "spine": ((D(8 + 2 * lean), 0, 0), (0, 0, 0)),
+        "spine": ((D(9), 0, 0), (0, 0, 0)),
         "head":  ((D(4), 0, 0), (0, 0, 0)),
-        "arm_L": ((D(-72), D(4) * rub, D(-16) + D(6) * rub), (0, 0, 0)),
-        "arm_R": ((D(-72), D(4) * rub, D(16) + D(6) * rub), (0, 0, 0)),
+        "arm_L": ((D(-72), D(2) * rub, D(-16) + D(3) * rub), (0, 0, 0)),
+        "arm_R": ((D(-72), D(2) * rub, D(16) + D(3) * rub), (0, 0, 0)),
     }
 
 # peer: bent over looking down at something on the ground (hands toward knees). 2 frames at 4 fps.
@@ -268,7 +267,7 @@ S.render.fps = FPS
 make_action("idle", 12, FPS // 6, idle)
 make_action("walk", 8, FPS // 12, walk)
 make_action("fight", 4, FPS // 8, fight)
-make_action("warm", 8, FPS // 6, warm)
+make_action("warm", 12, FPS // 4, warm)
 make_action("peer", 2, FPS // 4, peer)
 
 bpy.ops.object.select_all(action='DESELECT')

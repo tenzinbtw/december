@@ -38,7 +38,7 @@ func _ready() -> void:
 ## The rig's clips are stepped (walk 12 fps, idle 6 fps; see characters/rig/rig.py).
 ## glTF stores the steps as baked linear keys, so rebuild each track with one
 ## NEAREST key per frame, sampled in the middle of the frame. Truly choppy.
-const CLIP_FPS := {"walk": 12.0, "idle": 6.0, "fight": 8.0, "warm": 6.0, "peer": 4.0}
+const CLIP_FPS := {"walk": 12.0, "idle": 6.0, "fight": 8.0, "warm": 4.0, "peer": 4.0}
 
 static func make_stepped(a: Animation, fps: float) -> void:
 	var frames := int(round((a.length - 1.0 / 24.0) * fps))
