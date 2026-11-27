@@ -63,7 +63,9 @@ Tenturong [inquisitive]: (PLACEHOLDER) Hey... you awake down there?
 @ startle
 Me: (PLACEHOLDER) AAAAH! WHAT- YOU- YOU TALKED!
 Tenturong [surprised]: (PLACEHOLDER) WAAAH! Don't scream like that!
+@ tenturong_calms 1
 Me: (PLACEHOLDER) Animals don't talk! Animals don't TALK!
+@ tenturong_calms 2
 Tenturong [angry]: (PLACEHOLDER) You nearly gave me a heart attack!
 @ stand_up
 

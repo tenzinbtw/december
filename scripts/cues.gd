@@ -10,7 +10,12 @@ extends Node
 ##   @ look_around         first person: look down from the sky to the sea and moon
 ##   @ tenturong_leans_in  Tenturong comes over and leans into view
 ##   @ startle             both jump: camera jolts, Joshpyn sits up, Tenturong hops back fists up
+##   @ tenturong_calms 1  fists come down a bit, stops bouncing
+##   @ tenturong_calms 2  arms down, back to a normal stance
 ##   @ stand_up            fade out, switch to the normal third-person game, fade in
+
+## Cues that happen instantly between lines; the dialogue box stays open for them.
+const INSTANT := ["tenturong_calms"]
 
 @onready var game: Node3D = get_parent()
 
@@ -58,6 +63,7 @@ func run(cue: String, args: Array) -> void:
 		"tenturong_leans_in": await _tenturong_leans_in()
 		"startle": await _startle()
 		"stand_up": await _stand_up()
+		"tenturong_calms": _tenturong_calms(int(args[0]) if args.size() else 2)
 		_: push_warning("Unknown cue '@ %s' in dialogue file" % cue)
 
 
@@ -219,6 +225,11 @@ func _startle() -> void:
 		await _wait(0.06)
 	fp_cam.rotation.z = 0
 	await _wait(0.2)
+
+
+func _tenturong_calms(stage: int) -> void:
+	var tent: NPC = game.get_node("Tenturong")
+	tent.model.play_anim("guard" if stage <= 1 else "idle")
 
 
 func _stand_up() -> void:

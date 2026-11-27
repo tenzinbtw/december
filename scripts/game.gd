@@ -180,7 +180,8 @@ func _run_steps(steps: Array) -> String:
 				box.say(st)
 				await box.line_done
 			"cue":
-				box.close()   # stage directions play without the dialogue box
+				if not st.name in Cues.INSTANT:
+					box.close()   # stage directions play without the dialogue box
 				await cues.run(st.name, st.args)
 			"flag":
 				flags[st.flag] = st.on
