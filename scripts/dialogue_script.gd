@@ -8,6 +8,7 @@ extends RefCounted
 ##   {type="choice", options=[{text, target, needs, sets}]}
 ##   {type="jump", target, needs}
 ##   {type="flag", flag, on}
+##   {type="cue", name, args}   (stage directions, run by scripts/cues.gd)
 
 var blocks: Dictionary = {}   # name -> {talk, needs, sets, steps}
 var order: Array[String] = []  # block names in file order
@@ -53,6 +54,12 @@ static func load_file(path: String) -> DialogueScript:
 		if s.begins_with("->"):
 			var j := _read_arrow(s, path, n)
 			steps.append({"type": "jump", "target": j.target, "needs": j.needs})
+			continue
+		if s.begins_with("@"):
+			# stage direction: "@ name arg arg" (camera moves, fades, characters acting)
+			var words := s.substr(1).strip_edges().split(" ", false)
+			if words.size() > 0:
+				steps.append({"type": "cue", "name": words[0], "args": words.slice(1)})
 			continue
 		var fm := _flag_re.search(s)
 		if fm:

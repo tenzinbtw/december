@@ -6,6 +6,9 @@ extends Node3D
 @export var item_name := "Phone"
 @export var pickup_block := "pickup_phone"
 @export var prompt := "Pick up"
+## Shown in the inventory (I).
+@export_multiline var description := ""
+@export var icon: Texture2D
 
 var _t := 0.0
 @onready var sparkle: Node3D = $Sparkle

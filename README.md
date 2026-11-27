@@ -15,12 +15,17 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 ## Controls
 | | Keyboard | Gamepad |
 |---|---|---|
-| Walk | WASD / arrow keys | left stick |
-| Swing camera | Q / E | right stick |
-| Talk / pick up / next line | Space or Enter | A |
+| Walk | WASD | left stick |
+| Jump | Space | A |
+| Talk / pick up | E or Enter | X |
+| Next line / pick a choice | Space, E, Enter or left click (W/S or arrows to move between choices) | A |
+| Items | I or Tab (Esc closes) | Y |
+| Swing camera | Q / R or left/right arrows | right stick |
 | PS1 vertex wobble on/off | V | |
 | Fullscreen | F11 | |
 | Quit | Esc | |
+
+Space used to be "talk"; it's jump now, so talking moved to E (standard for walk-around games).
 
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
@@ -47,10 +52,14 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 - **The item is Joshpyn's phone** (no signal): a guess that fits "he's from the human world".
 - **Joshpyn is rigged** with a simple shared skeleton (`tools/rig.py`, also in the project's
   `characters/rig/`): rigid parts, PS1-style. He has a choppy 12 fps skippy hop-walk (squash on landing, stretch on take-off) and a 6 fps idle.
-  Tenturong isn't rigged yet; run the same script on `binturong.glb` to give him the same clips.
+  Tenturong is rigged the same way (idle at the fire, hop-walks over in the opening).
   "Waking up" is still a simple tip up from lying on his back.
 - During a conversation the camera swings side-on to both characters; the portrait in the dialogue box
   is a live close-up of the speaker's 3D face.
+- Footprints: small pixel prints on the sand and wet sand that fade after 30 s (`scripts/footprints.gd`).
+- Inventory: items keep a picture and description (set on the item in the scene). The phone is a real
+  little model now (`assets/props/phone/`, built by the project's `props/phone/source/build.py`).
+- The deck chair was rebuilt as a proper folding chair (wood frame + striped sling) in the beach source.
 - The moon is painted in the sky shader. No moon-path reflection on the sea yet.
 - Invisible walls keep you out of the sea and off the far ends of the beach.
 

@@ -6,7 +6,7 @@ const DIALOGUE_FILE := "res://dialogue/beach_night.txt"
 
 ## Flags the dialogue file checks with needs:/sets: (e.g. has_phone).
 var flags: Dictionary = {}
-var inventory: Array[String] = []
+var inventory: Array[Dictionary] = []   # {name, description, icon}
 var dialogue: DialogueScript
 var busy := false
 
@@ -19,6 +19,9 @@ var busy := false
 @onready var items_label: Label = $UI/Items
 @onready var help_label: Label = $UI/Help
 @onready var fade: ColorRect = $UI/Fade
+@onready var cues: Cues = $Cues
+@onready var inv_screen: InventoryScreen = $UI/Inventory
+@onready var footprints: Footprints = $Footprints
 
 var _fire_base := 0.0
 var _foam: Array[Node3D] = []
@@ -27,7 +30,7 @@ var _t := 0.0
 
 # Which parts of the beach .glb get collision.
 const TRIMESH := ["sand", "wet_sand", "merged_rock", "merged_rock_moss", "merged_palm_trunk"]
-const CONVEX := ["castle_base", "castle_keep", "castle_tower", "chair_back", "chair_seat",
+const CONVEX := ["castle_base", "castle_keep", "castle_tower", "chair_frame", "chair_sling",
 		"umbrella_pole", "driftwood", "beach_ball"]
 
 
@@ -37,6 +40,7 @@ func _ready() -> void:
 	$Moon.basis = Basis.looking_at(Vector3(-0.25, -0.35, 1.0))
 	_setup_beach()
 	player.camera_rig = rig
+	player.stepped.connect(footprints.add_print)
 	_fire_base = fire_light.light_energy
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
@@ -97,7 +101,7 @@ func _process(delta: float) -> void:
 	# interaction prompt
 	var n := player.nearest
 	if n and not busy:
-		prompt_label.text = "[Space] %s" % (("Talk to " + n.display_name) if n is NPC else n.prompt)
+		prompt_label.text = "[E] %s" % (("Talk to " + n.display_name) if n is NPC else n.prompt)
 		prompt_label.show()
 	else:
 		prompt_label.hide()
@@ -110,6 +114,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	elif event.is_action_pressed("inventory") or (inv_screen.visible and event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		if inv_screen.visible:
+			inv_screen.close()
+			player.frozen = false
+			busy = false
+		elif not busy:
+			inv_screen.items = inventory
+			inv_screen.open()
+			player.frozen = true
+			busy = true
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		get_tree().quit()
 
@@ -149,8 +164,13 @@ func _run_steps(steps: Array) -> String:
 	for st: Dictionary in steps:
 		match st.type:
 			"line":
+				if not box.visible:
+					box.open(_speakers())
 				box.say(st)
 				await box.line_done
+			"cue":
+				box.close()   # stage directions play without the dialogue box
+				await cues.run(st.name, st.args)
 			"flag":
 				flags[st.flag] = st.on
 			"jump":
@@ -189,34 +209,20 @@ func pick_up(item: PickupItem, _who: Node3D) -> void:
 		return
 	item.remove_from_group("interactable")
 	item.hide()
-	inventory.append(item.item_name)
+	inventory.append({"name": item.item_name, "description": item.description, "icon": item.icon})
 	_update_items()
 	await play_block(item.pickup_block)
 
 
 func _update_items() -> void:
-	items_label.text = "Items: " + (", ".join(inventory) if inventory.size() else "-")
+	items_label.text = "[I] Items: %d" % inventory.size()
 
 
 func _intro() -> void:
-	busy = true
-	player.frozen = true
-	help_label.hide()
-	# Joshpyn starts lying on his back in the sand
-	var body: Node3D = player.model.get_child(0)
-	player.model.hold_pose = true
-	body.rotation.x = -PI / 2
-	body.position.y = 0.25
-	player.model.set_expression("sad")
-	fade.color.a = 1.0
-	var t := create_tween()
-	t.tween_property(fade, "color:a", 0.0, 2.0)
-	await t.finished
-	await get_tree().create_timer(0.6).timeout
-	player.model.set_expression("surprised")
-	t = create_tween().set_parallel()
-	t.tween_property(body, "rotation:x", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(body, "position:y", 0.0, 0.5)
-	await t.finished
-	player.model.hold_pose = false
+	# first-person opening; everything it does is driven by the "intro" block
+	# in the dialogue file (its @ lines are handled in scripts/cues.gd)
+	items_label.hide()
+	cues.begin_first_person()
 	await play_block("intro")
+	cues.end_first_person()   # safety net if the block forgot "@ stand_up"
+	items_label.show()

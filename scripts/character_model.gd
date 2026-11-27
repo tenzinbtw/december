@@ -87,6 +87,12 @@ func set_in_portrait(on: bool) -> void:
 		mi.set_layer_mask_value(PORTRAIT_LAYER, on)
 
 
+## Play "walk" / "idle" (used by cutscenes for NPCs).
+func play_anim(a: String) -> void:
+	if _anim and _anim.has_animation(a):
+		_anim.play(a)
+
+
 ## Centre of the face in world space (used to aim the portrait camera).
 func face_point() -> Vector3:
 	var face := find_child("Face", true, false) as MeshInstance3D
@@ -98,6 +104,7 @@ func face_point() -> Vector3:
 
 ## Call every frame with the current walk speed (0..1).
 var hold_pose := false
+var airborne := false   # mid-jump: freeze on the walk's in-the-air frame
 
 
 func animate_walk(delta: float, amount: float) -> void:
@@ -105,8 +112,14 @@ func animate_walk(delta: float, amount: float) -> void:
 		return
 	if _anim and _anim.has_animation("walk"):
 		# rigged: stepped walk / idle clips from characters/rig/rig.py
+		if airborne:
+			if _anim.current_animation != "walk" or _anim.is_playing():
+				_anim.play("walk")
+				_anim.seek(2.0 / 12.0, true)   # frame 2 of the hop = airtime pose
+				_anim.pause()
+			return
 		var want := "walk" if amount > 0.05 else "idle"
-		if _anim.current_animation != want:
+		if _anim.current_animation != want or not _anim.is_playing():
 			_anim.play(want)
 		_anim.speed_scale = clamp(amount, 0.6, 1.0) if want == "walk" else 1.0
 		return

@@ -6,6 +6,11 @@ extends CharacterBody3D
 @export var speed := 3.0
 @export var turn_speed := 12.0
 @export var interact_range := 1.7
+@export var jump_speed := 4.3
+## Seconds between footprints while walking (about one per hop of the walk cycle).
+@export var step_time := 0.333
+
+signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
 
 var frozen := true   # the intro unfreezes him
 var camera_rig: Node3D
@@ -14,6 +19,14 @@ var nearest: Node3D   # closest interactable in range, or null
 @onready var model: CharacterModel = $Model
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _step_t := 0.0
+var _left_foot := true
+var _was_on_floor := true
+var _air_t := 0.0
+
+
+func _ready() -> void:
+	floor_snap_length = 0.3   # stick to the bumpy sand when walking downhill
 
 
 func _physics_process(delta: float) -> void:
@@ -28,15 +41,43 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * speed
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	elif not frozen and Input.is_action_just_pressed("jump"):
+		velocity.y = jump_speed
 	else:
 		velocity.y = -0.5
 	move_and_slide()
+	var on_floor := is_on_floor()
+	if on_floor and not _was_on_floor:
+		_footprint(true)   # landing: both feet
+		_footprint(true)
+	_was_on_floor = on_floor
+	_air_t = 0.0 if on_floor else _air_t + delta
+	model.airborne = _air_t > 0.12   # ignore tiny bumps
 
 	if dir.length() > 0.1:
 		face_towards(global_position + dir, delta)
 	var moving: float = clamp(Vector2(velocity.x, velocity.z).length() / speed, 0.0, 1.0)
 	model.animate_walk(delta, moving)
+	if on_floor and moving > 0.3:
+		_step_t += delta
+		if _step_t >= step_time:
+			_step_t = 0.0
+			_footprint(false)
+	else:
+		_step_t = step_time * 0.5
 	_find_nearest()
+
+
+func _footprint(_landing: bool) -> void:
+	var side := -0.09 if _left_foot else 0.09
+	_left_foot = not _left_foot
+	var yaw := model.rotation.y
+	var offset := Basis(Vector3.UP, yaw) * Vector3(side, 0, 0)
+	var from := global_position + offset + Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.2, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit:
+		stepped.emit(hit.position, hit.normal, yaw, side < 0, hit.collider)
 
 
 func face_towards(p: Vector3, delta := -1.0) -> void:

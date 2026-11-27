@@ -148,9 +148,10 @@ func say(l: Dictionary) -> void:
 		_name_panel.show()
 		_name_label.text = who
 		_name_panel.reset_size()
-		_text.position = Vector2(68, 5)
-		_text.size = Vector2(390, 56)
 		_portrait_box.visible = model != null
+		# no character model (e.g. "Me") = no portrait, text uses the full width
+		_text.position = Vector2(68, 5) if model else Vector2(8, 5)
+		_text.size = Vector2(390, 56) if model else Vector2(450, 56)
 		for m: CharacterModel in _speakers.values():
 			m.set_in_portrait(m == model)
 		if model:
@@ -234,20 +235,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _choosing:
 		var n := _option_labels.size()
-		if event.is_action_pressed("move_forward"):
+		if event.is_action_pressed("move_forward") or event.is_action_pressed("ui_up"):
 			_sel = (_sel - 1 + n) % n
 			_paint_options()
-		elif event.is_action_pressed("move_back"):
+		elif event.is_action_pressed("move_back") or event.is_action_pressed("ui_down"):
 			_sel = (_sel + 1) % n
 			_paint_options()
 		elif event is InputEventKey and event.pressed and event.keycode >= KEY_1 and event.keycode < KEY_1 + n:
 			_sel = event.keycode - KEY_1
 			_confirm_choice()
-		elif event.is_action_pressed("interact"):
+		elif event.is_action_pressed("advance"):
 			_confirm_choice()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("advance"):
 		get_viewport().set_input_as_handled()
 		if _typing:
 			_typing = false

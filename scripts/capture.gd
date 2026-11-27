@@ -29,14 +29,49 @@ func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 
-func press_interact() -> void:
+func tap(action: String) -> void:
 	var e := InputEventAction.new()
-	e.action = "interact"
+	e.action = action
+	e.pressed = true
+	Input.parse_input_event(e)
+	Input.action_press(action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(action)
+	var r := InputEventAction.new()
+	r.action = action
+	r.pressed = false
+	Input.parse_input_event(r)
+	await get_tree().process_frame
+
+
+func closeup(label: String, eye: Vector3, at: Vector3) -> void:
+	var c := Camera3D.new()
+	c.fov = 50
+	game.add_child(c)
+	c.global_position = eye
+	c.look_at(at)
+	var prev := get_viewport().get_camera_3d()
+	c.make_current()
+	await wait(0.1)
+	await shot(label)
+	prev.make_current()
+	c.queue_free()
+
+
+func box_open() -> bool:
+	return game.box.visible and not game.box._typing
+
+
+func press_interact() -> void:
+	var act := "advance" if game.busy else "interact"
+	var e := InputEventAction.new()
+	e.action = act
 	e.pressed = true
 	Input.parse_input_event(e)
 	await get_tree().process_frame
 	var r := InputEventAction.new()
-	r.action = "interact"
+	r.action = act
 	r.pressed = false
 	Input.parse_input_event(r)
 	await get_tree().process_frame
@@ -45,7 +80,7 @@ func press_interact() -> void:
 func finish_dialogue(shot_at := -1, label := "") -> void:
 	var box: DialogueBox = game.box
 	var i := 0
-	while box.visible:
+	while game.busy:
 		await wait(1.1)
 		if i == shot_at:
 			await shot(label)
@@ -83,12 +118,24 @@ func walk_to(p: Vector3, max_time := 8.0) -> void:
 
 
 func _run() -> void:
-	await wait(4.2)
-	await shot("wake_intro")
-	await finish_dialogue()
+	await wait(0.5)
+	var k := 0
+	while game.busy:
+		if box_open():
+			await wait(1.0)
+			k += 1
+			await shot("intro_%02d" % k)
+			await press_interact()
+		await wait(0.2)
 	await wait(0.5)
 	await shot("beach_start")
 	var npc: Node3D = game.get_node("Tenturong")
+	await walk_to(Vector3(-0.6, 0, -2.6))
+	await tap("jump")
+	await wait(0.22)
+	await shot("jump")
+	await wait(0.6)
+	await shot("footprints")
 	await walk_to(Vector3(-1.6, 0, -1.6))
 	await walk_to(Vector3(-2.3, 0, 0.5))
 	await shot("near_tenturong")
@@ -98,8 +145,16 @@ func _run() -> void:
 	var phone: Node3D = game.get_node("Phone")
 	await walk_to(phone.global_position + Vector3(0.7, 0, 0.4))
 	await shot("found_phone")
+	await closeup("phone_close", phone.global_position + Vector3(0.5, 0.6, 0.5), phone.global_position)
+	await closeup("chair_close", Vector3(7.2, 1.6, 3.6), Vector3(5.4, 0.7, 2.0))
+	await closeup("prints_close", game.player.global_position + Vector3(1.2, 1.4, 1.6), game.player.global_position + Vector3(0.6, 0, 1.0))
 	await press_interact()
 	await finish_dialogue(1, "pickup_phone")
+	await tap("inventory")
+	await wait(0.5)
+	await shot("inventory")
+	await tap("inventory")
+	await wait(0.3)
 	await walk_to(Vector3(-2.3, 0, 0.4))
 	await press_interact()
 	await finish_dialogue(2, "show_phone")

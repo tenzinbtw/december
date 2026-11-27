@@ -44,7 +44,7 @@ def side(o):
 
 # --- which bone each part follows (first matching keyword wins) ---
 RULES = [
-    ("foot", ["shoe", "boot", "pulltab", "sock", "foot", "feet", "sole"]),
+    ("foot", ["shoe", "boot", "sneaker", "oxford", "trainer", "pulltab", "sock", "foot", "feet", "sole"]),
     ("leg",  ["leg", "jeans", "pants", "cargo", "trouser"]),
     ("arm",  ["sleeve", "paw", "claw", "glove", "cuff", "hand", "ring", "finger"]),
     ("head", ["head", "face", "ear", "muzzle", "nose", "quill", "glasses", "eye", "brow", "beanie",

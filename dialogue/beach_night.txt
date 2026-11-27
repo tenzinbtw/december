@@ -18,6 +18,14 @@
 #       expression = neutral, happy, sad, angry, surprised or inquisitive.
 #       Leave out [expression] to keep the speaker's current face.
 #       A line with no "Name:" is narration (no name plate, no portrait).
+#       A name that isn't a character in the scene shows its name plate with no
+#       portrait. "Me:" is Joshpyn before he knows what he looks like.
+#
+# STAGE DIRECTIONS
+#   @ cue_name            camera moves, fades and acting between lines:
+#       @ wait 1.5   @ fade_in 2   @ fade_out 1   @ open_eyes   @ blink
+#       @ look_around   @ tenturong_leans_in   @ startle   @ stand_up
+#       (new ones are added in scripts/cues.gd; ask Claude for more)
 #
 # CHOICES (branching)
 #   ? What the player picks -> block_name
@@ -40,10 +48,24 @@
 # ============================================================================
 
 === intro | sets: woke_up
-The sound of waves. Firelight somewhere behind you.
-Joshpyn [surprised]: (PLACEHOLDER) ...Huh? Sand?
-Joshpyn [inquisitive]: (PLACEHOLDER) This isn't my room. Where am I?
-Joshpyn [sad]: (PLACEHOLDER) I need to find a way back home.
+# First-person opening. Joshpyn speaks as "Me" (no portrait: he doesn't know
+# he's a hedgehog yet). The @ lines are stage directions (see the top of this file).
+@ open_eyes
+Me: (PLACEHOLDER) ...Stars?
+Me: (PLACEHOLDER) So many stars. Where's my ceiling?
+@ look_around
+Me: (PLACEHOLDER) Waves. Sand. Why am I outside?
+Me: (PLACEHOLDER) I can't remember how I got here.
+@ blink
+Me: (PLACEHOLDER) Okay. Breathe. This is a dream. It has to be.
+@ tenturong_leans_in
+Tenturong [inquisitive]: (PLACEHOLDER) Hey... you awake down there?
+@ startle
+Me: (PLACEHOLDER) AAAAH! WHAT- YOU- YOU TALKED!
+Tenturong [surprised]: (PLACEHOLDER) WAAAH! Don't scream like that!
+Me: (PLACEHOLDER) Animals don't talk! Animals don't TALK!
+Tenturong [angry]: (PLACEHOLDER) You nearly gave me a heart attack!
+@ stand_up
 
 === pickup_phone | sets: has_phone
 You found a phone half-buried in the sand.
@@ -74,7 +96,7 @@ Tenturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, so
 -> end
 
 === tenturong_first | talk: tenturong | sets: met_tenturong
-Tenturong [surprised]: (PLACEHOLDER) Oh! You're up. You were out cold by the water.
+Tenturong [sad]: (PLACEHOLDER) Sorry I scared you. You were out cold by the water.
 Joshpyn [inquisitive]: (PLACEHOLDER) Where am I? How do I get home?
 Tenturong [inquisitive]: (PLACEHOLDER) Home? This is the beach. Everyone lives here.
 Joshpyn [angry]: (PLACEHOLDER) No, I mean my world. The human one.
