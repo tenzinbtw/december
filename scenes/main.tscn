@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/phone/icon_phone.png" id="15_phoneicon"]
 [ext_resource type="Script" path="res://scripts/footprints.gd" id="16_prints"]
 [ext_resource type="Script" path="res://scripts/inventory.gd" id="17_inv"]
+[ext_resource type="Script" path="res://scripts/fog_wall.gd" id="18_fog"]
 
 [sub_resource type="ShaderMaterial" id="SkyMat"]
 shader = ExtResource("11_sky")
@@ -178,6 +179,11 @@ billboard = 1
 shaded = false
 texture_filter = 0
 texture = ExtResource("12_sparkle")
+
+[node name="FogWall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 20)
+script = ExtResource("18_fog")
+width = 70.0
 
 [node name="Footprints" type="Node3D" parent="."]
 script = ExtResource("16_prints")

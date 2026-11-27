@@ -33,6 +33,9 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   up to the cliff top (an invisible ramp in the .glb, `stair_ramp`, is what you actually walk on).
 - You can wade into the shallows; an invisible wall stops you where the water gets deeper than
   `MAX_WADE_DEPTH` in `scripts/game.gd`.
+- A fog wall (`FogWall` node in `scenes/main.tscn`, `scripts/fog_wall.gd`) sits on the cliff top
+  just past the stairs: it's the edge of this area, with an invisible wall inside it. Move it, or
+  add more FogWall nodes, to separate other areas later.
 - Walk into the beach ball to kick it (`scripts/beach_ball.gd`; it bounces and floats).
 - Rebuild the beach: `NORENDER=1 python3 beach.py night` in `environments/source/`, then copy
   `beach-night.glb` to `assets/env/`.
