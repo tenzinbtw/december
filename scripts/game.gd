@@ -33,6 +33,11 @@ const WALL_LAYER := 8
 
 
 func _ready() -> void:
+	# the overlays first: input handling uses them from the very first event
+	showcase = ItemShowcase.new()
+	$UI.add_child(showcase)
+	volume_panel = VolumePanel.new()
+	$UI.add_child(volume_panel)
 	dialogue = DialogueScript.load_file(dialogue_file) if dialogue_file != "" else DialogueScript.new()
 	_area_setup()
 	player.camera_rig = rig
@@ -41,10 +46,6 @@ func _ready() -> void:
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	_update_items()
-	showcase = ItemShowcase.new()
-	$UI.add_child(showcase)
-	volume_panel = VolumePanel.new()
-	$UI.add_child(volume_panel)
 	box.voices = dialogue.voices
 	player.stepped.connect(func(p: Vector3, _n, _y, _l, _c): _step_sound(p))
 	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
@@ -133,6 +134,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if volume_panel == null or GameState.changing:
+		return
 	if event.is_action_pressed("toggle_wobble"):
 		var v: float = 0.0 if RenderingServer.global_shader_parameter_get("ps1_snap") > 0.0 else 1.0
 		RenderingServer.global_shader_parameter_set("ps1_snap", v)
