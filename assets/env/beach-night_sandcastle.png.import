@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dj1onmgn1whq5"
-path="res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.ctex"
+path.s3tc="res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.s3tc.ctex"
+path.etc2="res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b1ac7539e4214435f9702a29be367906"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/beach-night_sandcastle.png"
-dest_files=["res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.ctex"]
+dest_files=["res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.s3tc.ctex", "res://.godot/imported/beach-night_sandcastle.png-74963476c893b2354fc2c9e80515cc5a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
