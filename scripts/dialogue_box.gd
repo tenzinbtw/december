@@ -17,6 +17,9 @@ var _sel := 0
 var _option_labels: Array[Label] = []
 var _speakers: Dictionary = {}
 var _typing := false
+## speaker name -> voice settings (from the dialogue file's "voice:" lines)
+var voices: Dictionary = {}
+var _voiced := 0
 var _shown := 0.0
 
 var _panel: Panel
@@ -161,6 +164,7 @@ func say(l: Dictionary) -> void:
 	_text.show()
 	_text.text = l.text
 	_text.visible_characters = 0
+	_voiced = 0
 	_shown = 0.0
 	_typing = true
 	_next.hide()
@@ -222,6 +226,7 @@ func _process(delta: float) -> void:
 	if _typing:
 		_shown += delta * CHARS_PER_SEC
 		_text.visible_characters = int(_shown)
+		_babble(int(_shown))
 		if _shown >= _text.get_total_character_count():
 			_typing = false
 			_text.visible_characters = -1
@@ -238,9 +243,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("move_forward") or event.is_action_pressed("ui_up"):
 			_sel = (_sel - 1 + n) % n
 			_paint_options()
+			Sound.play("ui_move")
 		elif event.is_action_pressed("move_back") or event.is_action_pressed("ui_down"):
 			_sel = (_sel + 1) % n
 			_paint_options()
+			Sound.play("ui_move")
 		elif event is InputEventKey and event.pressed and event.keycode >= KEY_1 and event.keycode < KEY_1 + n:
 			_sel = event.keycode - KEY_1
 			_confirm_choice()
@@ -254,10 +261,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			_typing = false
 			_text.visible_characters = -1
 		else:
+			Sound.play("advance")
 			line_done.emit()
 
 
+## One voice blip for every other letter that has just appeared.
+func _babble(upto: int) -> void:
+	var v: Dictionary = voices.get(_line.get("speaker", ""), {})
+	var txt: String = _text.text
+	upto = mini(upto, txt.length())
+	while _voiced < upto:
+		var ch := txt[_voiced]
+		_voiced += 1
+		if v.is_empty() or not ch.to_lower() in "abcdefghijklmnopqrstuvwxyz":
+			continue
+		if _voiced % 2 == 0:
+			var rising := txt.strip_edges().ends_with("?") and _voiced > txt.length() - 6
+			Sound.babble(ch, v, rising)
+
+
 func _confirm_choice() -> void:
+	Sound.play("ui_select")
 	var i := _sel
 	_clear_options()
 	chosen.emit(i)

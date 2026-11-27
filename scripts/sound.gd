@@ -1,0 +1,153 @@
+extends Node
+## Autoload "Sound": sound effects, beach ambience and babble voices, each on
+## its own audio bus with its own volume (O opens the volume panel; levels are
+## saved to user://settings.cfg).
+##
+## Sound effects are made by tools/make_sfx.py; ambience is CC0 (see README).
+
+const BUSES := ["Effects", "Ambience", "Voices"]
+const DEFAULT_VOLUME := {"Effects": 0.8, "Ambience": 0.7, "Voices": 0.8}
+const SETTINGS := "user://settings.cfg"
+
+var volume := DEFAULT_VOLUME.duplicate()
+
+var _sfx: Dictionary = {}
+var _voice: Dictionary = {}
+var _pool: Array[AudioStreamPlayer] = []
+var _next := 0
+var _voice_player: AudioStreamPlayer
+var _ambience: Array[Node] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b in BUSES:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, b)
+			AudioServer.set_bus_send(i, "Master")
+	_load_settings()
+	for f in DirAccess.get_files_at("res://assets/audio/sfx"):
+		if f.ends_with(".wav") or f.ends_with(".wav.import"):
+			var key := f.get_basename().trim_suffix(".wav")
+			_sfx[key] = load("res://assets/audio/sfx/%s.wav" % key)
+	for f in DirAccess.get_files_at("res://assets/audio/voice"):
+		if f.ends_with(".wav") or f.ends_with(".wav.import"):
+			var key := f.get_basename().trim_suffix(".wav")
+			_voice[key] = load("res://assets/audio/voice/%s.wav" % key)
+	for i in 8:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Effects"
+		add_child(p)
+		_pool.append(p)
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.bus = "Voices"
+	add_child(_voice_player)
+
+
+# ------------------------------------------------------------ effects
+
+## Play a sound effect by file name (without .wav). `vary` randomises pitch a little.
+func play(sfx: String, vary := 0.0, vol_db := 0.0) -> void:
+	var s: AudioStream = _sfx.get(sfx)
+	if s == null:
+		push_warning("No sound effect '%s'" % sfx)
+		return
+	var p := _pool[_next]
+	_next = (_next + 1) % _pool.size()
+	p.stream = s
+	p.pitch_scale = 1.0 + randf_range(-vary, vary)
+	p.volume_db = vol_db
+	p.play()
+
+
+func step() -> void:
+	play("step_sand_%d" % randi_range(1, 3), 0.12, -4.0)
+
+
+# ------------------------------------------------------------ voices
+
+## One babble syllable for `letter` in a character's voice.
+## voice = {pitch, timbre, volume} from the dialogue file's "voice:" lines.
+func babble(letter: String, voice: Dictionary, rising := false) -> void:
+	var l := letter.to_lower()
+	var vowel := "a"
+	if l in ["a", "e", "i", "o", "u"]:
+		vowel = l
+	else:
+		vowel = ["a", "e", "i", "o", "u"][l.unicode_at(0) % 5]
+	var s: AudioStream = _voice.get("%s_%s" % [voice.get("timbre", "soft"), vowel])
+	if s == null:
+		return
+	_voice_player.stream = s
+	var pitch: float = voice.get("pitch", 1.0) * randf_range(0.93, 1.08)
+	if rising:
+		pitch *= 1.18
+	_voice_player.pitch_scale = pitch
+	_voice_player.volume_db = linear_to_db(voice.get("volume", 1.0))
+	_voice_player.play()
+
+
+# ------------------------------------------------------------ ambience
+
+## Start a looping ambience track. With `at` (a Node3D) it is positional and
+## gets louder as you walk closer (the bonfire); otherwise it plays everywhere.
+func ambience(path: String, vol_db := 0.0, at: Node3D = null, unit_size := 3.0) -> void:
+	var s: AudioStream = load(path)
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	var p: Node
+	if at:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.stream = s
+		p3.volume_db = vol_db
+		p3.unit_size = unit_size
+		p3.max_db = 3.0
+		p3.bus = "Ambience"
+		at.add_child(p3)
+		p3.play(randf() * s.get_length())
+		p = p3
+	else:
+		var p2 := AudioStreamPlayer.new()
+		p2.stream = s
+		p2.volume_db = vol_db
+		p2.bus = "Ambience"
+		add_child(p2)
+		p2.play(randf() * s.get_length())
+		p = p2
+	_ambience.append(p)
+
+
+# ------------------------------------------------------------ volume
+
+func set_volume(bus: String, v: float) -> void:
+	volume[bus] = clampf(v, 0.0, 1.0)
+	_apply(bus)
+	_save_settings()
+
+
+func _apply(bus: String) -> void:
+	var i := AudioServer.get_bus_index(bus)
+	if i < 0:
+		return
+	var v: float = volume[bus]
+	AudioServer.set_bus_mute(i, v <= 0.001)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
+
+
+func _load_settings() -> void:
+	var c := ConfigFile.new()
+	if c.load(SETTINGS) == OK:
+		for b in BUSES:
+			volume[b] = float(c.get_value("volume", b, volume[b]))
+	for b in BUSES:
+		_apply(b)
+
+
+func _save_settings() -> void:
+	var c := ConfigFile.new()
+	c.load(SETTINGS)
+	for b in BUSES:
+		c.set_value("volume", b, volume[b])
+	c.save(SETTINGS)

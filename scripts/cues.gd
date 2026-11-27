@@ -198,6 +198,7 @@ func _tenturong_leans_in() -> void:
 func _startle() -> void:
 	var tent: NPC = game.get_node("Tenturong")
 	tent.model.set_expression("surprised")
+	Sound.play("startle_hit")
 	var body: Node3D = tent.model.get_child(0)
 	var start: Vector3 = fp_cam.global_position
 	# Joshpyn jerks up to sitting and scoots back, Tenturong hops away

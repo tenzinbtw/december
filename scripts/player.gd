@@ -10,6 +10,8 @@ extends CharacterBody3D
 ## Seconds between footprints while walking (about one per hop of the walk cycle).
 @export var step_time := 0.333
 
+signal jumped
+signal landed
 signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
 
 var frozen := true   # the intro unfreezes him
@@ -43,11 +45,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	elif not frozen and Input.is_action_just_pressed("jump"):
 		velocity.y = jump_speed
+		jumped.emit()
 	else:
 		velocity.y = -0.5
 	move_and_slide()
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
+		if _air_t > 0.12:
+			landed.emit()
 		_footprint(true)   # landing: both feet
 		_footprint(true)
 	_was_on_floor = on_floor

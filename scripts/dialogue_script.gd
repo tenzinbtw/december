@@ -12,6 +12,7 @@ extends RefCounted
 
 var blocks: Dictionary = {}   # name -> {talk, needs, sets, steps}
 var order: Array[String] = []  # block names in file order
+var voices: Dictionary = {}    # speaker name -> {pitch, timbre, volume}
 
 static var _line_re := RegEx.create_from_string("^([^\\[:]+?)\\s*(?:\\[(\\w+)\\])?\\s*:\\s*(.*)$")
 static var _flag_re := RegEx.create_from_string("^([+-])\\s*(\\w+)$")
@@ -29,6 +30,18 @@ static func load_file(path: String) -> DialogueScript:
 		var s := f.get_line().strip_edges()
 		n += 1
 		if s.is_empty() or s.begins_with("#"):
+			continue
+		if s.to_lower().begins_with("voice:"):
+			# voice: Name | pitch: 0.8 | timbre: buzzy | volume: 1
+			var vp := s.substr(6).split("|")
+			var v := {"pitch": 1.0, "timbre": "soft", "volume": 1.0}
+			for opt in vp.slice(1):
+				var kv := opt.split(":", true, 1)
+				if kv.size() == 2:
+					var k := kv[0].strip_edges().to_lower()
+					var val := kv[1].strip_edges()
+					v[k] = val if k == "timbre" else float(val)
+			d.voices[vp[0].strip_edges()] = v
 			continue
 		if s.begins_with("==="):
 			var parts := s.trim_prefix("===").split("|")

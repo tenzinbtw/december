@@ -47,6 +47,16 @@
 #   blocks named on each item (pickup_phone here).
 # ============================================================================
 
+# --- VOICES (babble, like the little animal voices in cosy games) ---
+# voice: Name | pitch: 1.0 | timbre: soft | volume: 1.0
+#   pitch: 1.0 is normal, lower is deeper (0.7), higher is squeakier (1.4)
+#   timbre: soft, buzzy or chirpy
+#   volume: 1.0 is normal. "Me" (Joshpyn's thoughts) is quieter on purpose.
+# A speaker without a voice line is silent (narration has no voice).
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Me | pitch: 1.1 | timbre: soft | volume: 0.45
+voice: Tenturong | pitch: 0.8 | timbre: buzzy
+
 === intro | sets: woke_up
 # First-person opening. Joshpyn speaks as "Me" (no portrait: he doesn't know
 # he's a hedgehog yet). The @ lines are stage directions (see the top of this file).

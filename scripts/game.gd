@@ -19,6 +19,7 @@ var busy := false
 @onready var items_label: Label = $UI/Items
 @onready var help_label: Label = $UI/Help
 var showcase: ItemShowcase
+var volume_panel: VolumePanel
 @onready var fade: ColorRect = $UI/Fade
 @onready var cues: Cues = $Cues
 @onready var inv_screen: InventoryScreen = $UI/Inventory
@@ -48,6 +49,17 @@ func _ready() -> void:
 	_update_items()
 	showcase = ItemShowcase.new()
 	$UI.add_child(showcase)
+	volume_panel = VolumePanel.new()
+	$UI.add_child(volume_panel)
+	box.voices = dialogue.voices
+	player.stepped.connect(func(_p, _n, _y, _l, _c): Sound.step())
+	player.jumped.connect(func(): Sound.play("jump", 0.05))
+	player.landed.connect(func(): Sound.play("land", 0.1))
+	# beach ambience (CC0 recordings, see README): waves and wind everywhere,
+	# the bonfire gets louder as you walk up to it
+	Sound.ambience("res://assets/audio/ambience/waves_loop.ogg", -4.0)
+	Sound.ambience("res://assets/audio/ambience/wind_loop.ogg", -14.0)
+	Sound.ambience("res://assets/audio/ambience/fire_loop.ogg", 0.0, $FireBlocker, 1.5)
 	# drop everyone onto the sand once collision exists
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -119,15 +131,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	elif event.is_action_pressed("volume_menu") or (volume_panel.visible and event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		if volume_panel.visible:
+			volume_panel.close()
+			Sound.play("inventory_close")
+			player.frozen = false
+			busy = false
+		elif not busy:
+			volume_panel.open()
+			Sound.play("inventory_open")
+			player.frozen = true
+			busy = true
+	elif volume_panel.visible:
+		return
 	elif event.is_action_pressed("inventory") or (inv_screen.visible and event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		if inv_screen.visible:
 			inv_screen.close()
+			Sound.play("inventory_close")
 			player.frozen = false
 			busy = false
 		elif not busy:
 			inv_screen.items = inventory
 			inv_screen.open()
+			Sound.play("inventory_open")
 			player.frozen = true
 			busy = true
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
@@ -222,6 +250,7 @@ func pick_up(item: PickupItem, _who: Node3D) -> void:
 		return
 	item.remove_from_group("interactable")
 	showcase.show_item(item.get_node("Model"), item.showcase_rotation * PI / 180.0)
+	Sound.play("pickup")
 	item.hide()
 	inventory.append({"name": item.item_name, "description": item.description, "icon": item.icon})
 	_update_items()

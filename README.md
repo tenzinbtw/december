@@ -21,6 +21,7 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 | Next line / pick a choice | Space, E, Enter or left click (W/S or arrows to move between choices) | A |
 | Items | I or Tab (Esc closes) | Y |
 | Look around (camera) | mouse (left/right arrows also swing it) | right stick |
+| Volume (effects, ambience, voices) | O | Back |
 | PS1 vertex wobble on/off | V | |
 | Fullscreen | F11 | |
 | Free the mouse / quit | Esc once frees the mouse (click to grab it again), Esc again quits | |
@@ -77,3 +78,22 @@ Editor: **Project > Export > Windows Desktop > Export Project** (install export 
 Command line: `godot --headless --path . --export-release "Windows Desktop" build/December-Beach.exe`
 
 Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in `assets/fonts/`).
+
+## Sound
+- **Effects** (`assets/audio/sfx/`): made from scratch by `tools/make_sfx.py` (square/triangle
+  waves and filtered noise, no samples), so they're ours. Change a function there and run
+  `python3 tools/make_sfx.py` to regenerate.
+- **Voices** (`assets/audio/voice/`): babble syllables, also made by `tools/make_sfx.py` (a buzz
+  shaped into a, e, i, o, u). As text types out, every other letter plays a syllable. Each
+  character's pitch, timbre (soft / buzzy / chirpy) and volume are set with `voice:` lines at the
+  top of `dialogue/beach_night.txt`. "Me" (Joshpyn's thoughts) uses Joshpyn's voice, quieter.
+- **Ambience** (`assets/audio/ambience/`): CC0 recordings from OpenGameArt, cut into seamless
+  loops (waves layered from three one-shots, fire crossfaded at the loop point, wind layered):
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| waves_loop.ogg | https://opengameart.org/content/beach-ocean-waves (jasinski "alkaibeach" waves 1 to 3) | jasinski, uploaded by qubodup | CC0 |
+| fire_loop.ogg | https://opengameart.org/content/fireplace-sound-loop | pagdev | CC0 |
+| wind_loop.ogg | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
+
+- Volume levels are saved in Godot's user folder (`settings.cfg`), so they stick between plays.

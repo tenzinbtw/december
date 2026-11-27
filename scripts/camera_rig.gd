@@ -83,5 +83,5 @@ func _process(delta: float) -> void:
 	arm.spring_length = lerp(arm.spring_length, _base_length, k)
 	var goal := target.global_position + Vector3(0, height_offset, 0)
 	global_position = global_position.lerp(goal, k)
-	var turn := Input.get_axis("cam_left", "cam_right")
+	var turn := 0.0 if get_tree().current_scene.get("busy") else Input.get_axis("cam_left", "cam_right")
 	rotation.y -= turn * turn_speed * delta
