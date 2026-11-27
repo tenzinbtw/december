@@ -184,6 +184,21 @@ texture = ExtResource("12_sparkle")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 20)
 script = ExtResource("18_fog")
 width = 70.0
+height = 5.5
+
+[node name="FogWallWest" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 3.6, 18)
+script = ExtResource("18_fog")
+width = 7.0
+height = 5.5
+layers = 4
+
+[node name="FogWallEast" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 3.6, 18)
+script = ExtResource("18_fog")
+width = 7.0
+height = 5.5
+layers = 4
 
 [node name="Footprints" type="Node3D" parent="."]
 script = ExtResource("16_prints")
