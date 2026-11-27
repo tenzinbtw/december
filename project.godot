@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="December - Beach Prototype"
-config/description="Walk-around and dialogue prototype: Joshpyn wakes up on the night beach."
+config/description="Walk-around and dialogue prototype: Joshpyn wakes up in Lone Cove."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

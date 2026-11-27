@@ -5,11 +5,11 @@ extends Node
 ## New areas: add a line to AREAS (title, scene, spawn marker under that scene's "Spawns").
 
 const AREAS := [
-	["The Beach", "res://scenes/main.tscn", "from_city"],
-	["The Overgrown Quarter", "res://scenes/overgrown_1.tscn", "from_beach"],
-	["The Dune Bazaar", "res://scenes/dune_bazaar_1.tscn", "from_highkeep"],
-	["The Rust Yards", "res://scenes/rust_yards_1.tscn", "from_city"],
-	["The Neon District", "res://scenes/neon_1.tscn", "from_city"],
+	["Lone Cove", "res://scenes/main.tscn", "from_city"],
+	["The Green District", "res://scenes/overgrown_1.tscn", "from_beach"],
+	["Marakkis", "res://scenes/dune_bazaar_1.tscn", "from_highkeep"],
+	["Industry Island", "res://scenes/rust_yards_1.tscn", "from_city"],
+	["Downtown Vancouver", "res://scenes/neon_1.tscn", "from_city"],
 ]
 
 var _layer: CanvasLayer

@@ -1,5 +1,5 @@
 extends Node
-## Dev-only autopilot for the Neon District: walks a short tour and saves screenshots.
+## Dev-only autopilot for Downtown Vancouver: walks a short tour and saves screenshots.
 ## Runs only with  -- --neon-capture=<dir>  (see neon_area.gd). Not used in play.
 
 var out_dir := ""
