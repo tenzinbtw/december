@@ -194,6 +194,18 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 - **Effects** (`assets/audio/sfx/`): made from scratch by `tools/make_sfx.py` (square/triangle
   waves and filtered noise, no samples), so they're ours. Change a function there and run
   `python3 tools/make_sfx.py` to regenerate.
+- **Footsteps** sound different on every kind of ground, and landing after a jump or a drop
+  does too. `tools/make_step_sfx.py` makes three takes of each (`step_<surface>_1..3.wav`) plus
+  a landing (`land_<surface>.wav`): sand, wood, wooden stairs, rock, concrete, asphalt, grass,
+  rubble, metal, steel grating, tin roofs, wet pavement, puddles, mud, rugs and sandstone.
+  Which ground is which is decided in `scripts/surfaces.gd`: collision is made from meshes that
+  are merged per material, so the material name says what you're standing on (`MATERIALS`
+  there; an area can override, e.g. the overgrown city's building material is rubble when you
+  stand on it). Flat decals with no collision (rugs, the casino carpet, manholes, grass
+  patches) get a thin walk-through "patch" the foot ray sees. In the Neon District the step
+  splashes where the road's puddle mask is bright (the same mask the reflections use).
+  Stepping onto a wooden staircase (Rust Yards, beach) creaks once (`stairs_onto.wav`) and
+  then each tread is a hollow knock. Volumes per surface: `STEP_TRIM` in `scripts/sound.gd`.
 - **Voices** (`assets/audio/voice/`): babble syllables, also made by `tools/make_sfx.py` (a buzz
   shaped into a, e, i, o, u). As text types out, every other letter plays a syllable. Each
   character's pitch, timbre (soft / buzzy / chirpy) and volume are set with `voice:` lines at the

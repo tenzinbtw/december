@@ -16,6 +16,8 @@ extends CharacterBody3D
 signal jumped
 signal kicked(ball: RigidBody3D)
 signal landed
+## What the foot ray sees: the world, invisible stair ramps (8) and surface patches.
+const FOOT_MASK := 1 | 8 | Surfaces.PATCH_LAYER
 signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
 
 var frozen := true   # the intro unfreezes him
@@ -127,7 +129,8 @@ func _footprint(_landing: bool) -> void:
 	var yaw := model.rotation.y
 	var offset := Basis(Vector3.UP, yaw) * Vector3(side, 0, 0)
 	var from := global_position + offset + Vector3.UP * 0.5
-	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.2, 1, [get_rid()])
+	# world, invisible ramps (wall layer) and the surface patches (rugs, manholes...)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.2, FOOT_MASK, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
 		stepped.emit(hit.position, hit.normal, yaw, side < 0, hit.collider)

@@ -31,6 +31,12 @@ var volume_panel: VolumePanel
 ## Invisible walls (their own layer, so the camera ignores them)
 const WALL_LAYER := 8
 
+# footsteps: landing flag (set by Player.landed, used by the next step), last step time,
+# and the last surface stepped on (to notice stepping onto stairs)
+var _landing := false
+var _last_step_ms := 0
+var _last_surface := ""
+
 
 func _ready() -> void:
 	# the overlays first: input handling uses them from the very first event
@@ -47,10 +53,10 @@ func _ready() -> void:
 		f.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	_update_items()
 	box.voices = dialogue.voices
-	player.stepped.connect(func(p: Vector3, _n, _y, _l, _c): _step_sound(p))
+	player.stepped.connect(func(p: Vector3, _n, _y, _l, c: Object): _on_step(p, c))
 	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
-	player.landed.connect(func(): Sound.play("land", 0.1))
+	player.landed.connect(func(): _landing = true)
 	_area_ambience()
 	# drop everyone onto the ground once collision exists
 	await get_tree().physics_frame
@@ -90,8 +96,34 @@ func _start() -> void:
 func _area_process(_delta: float) -> void:
 	pass
 
-func _step_sound(_at: Vector3) -> void:
-	Sound.step()
+## What the ground under a foot is made of (see surfaces.gd). Areas can override
+## this for things that aren't collision, like wading in the sea.
+func _surface_at(at: Vector3, collider: Object) -> String:
+	return Surfaces.at(get_world_3d(), at, collider, [player.get_rid()])
+
+
+## One footstep (or a landing) on whatever is underfoot.
+func _on_step(at: Vector3, collider: Object) -> void:
+	var now := Time.get_ticks_msec()
+	if _landing:
+		_landing = false
+		_last_step_ms = now
+		var s := _surface_at(at, collider)
+		_last_surface = s
+		Sound.land(s)
+		return
+	if now - _last_step_ms < 90:
+		return   # the second foot of a landing or a little bump: one sound is enough
+	_last_step_ms = now
+	_step_sound(at, collider)
+
+
+func _step_sound(at: Vector3, collider: Object) -> void:
+	var s := _surface_at(at, collider)
+	if s.begins_with("stairs") and not _last_surface.begins_with("stairs"):
+		Sound.play("stairs_onto", 0.06, -6.0)   # first step onto a staircase: the old boards creak
+	_last_surface = s
+	Sound.step(s)
 
 
 # ------------------------------------------------------------ moving between areas

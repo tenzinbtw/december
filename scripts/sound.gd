@@ -62,8 +62,36 @@ func play(sfx: String, vary := 0.0, vol_db := 0.0) -> void:
 	p.play()
 
 
-func step() -> void:
-	play("step_sand_%d" % randi_range(1, 3), 0.12, -4.0)
+## How loud each kind of footstep is (dB), on top of the usual -4. Hard and
+## ringing surfaces are turned down so walking never gets clattery.
+const STEP_TRIM := {"metal": -3.0, "grate": -3.0, "tin": -4.0, "stairs_wood": -1.0,
+		"rock": -1.0, "puddle": 1.0, "rug": 1.0, "grass": -1.0, "water": 1.0}
+var _last_step_variant := 0
+
+
+## A footstep on `surface` (see surfaces.gd), one of three takes, never the same twice in a row.
+func step(surface := "sand") -> void:
+	if not _sfx.has("step_%s_1" % surface):
+		surface = "sand"
+	var takes := 1
+	while _sfx.has("step_%s_%d" % [surface, takes + 1]):
+		takes += 1
+	var k := randi_range(1, takes)
+	if k == _last_step_variant and takes > 1:
+		k = k % takes + 1
+	_last_step_variant = k
+	play("step_%s_%d" % [surface, k], 0.1, -4.0 + STEP_TRIM.get(surface, 0.0))
+
+
+## Landing from a jump or a drop on `surface`.
+func land(surface := "sand") -> void:
+	var s := "land_" + surface
+	if not _sfx.has(s):
+		if surface != "sand" and _sfx.has("step_%s_1" % surface):
+			play("step_%s_1" % surface, 0.08, 0.0 + STEP_TRIM.get(surface, 0.0))   # e.g. a splash in the shallows
+			return
+		s = "land"   # the original sand landing
+	play(s, 0.08, -1.0 + STEP_TRIM.get(surface, 0.0))
 
 
 # ------------------------------------------------------------ voices

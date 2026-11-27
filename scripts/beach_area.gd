@@ -36,11 +36,10 @@ func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/fire_loop.ogg", 0.0, $FireBlocker, 1.5)
 
 
-func _step_sound(p: Vector3) -> void:
-	if p.y < SEA_Y - 0.03:
-		Sound.play("step_water_%d" % randi_range(1, 2), 0.15, -3.0)   # wading
-	else:
-		Sound.step()
+func _surface_at(at: Vector3, collider: Object) -> String:
+	if at.y < SEA_Y - 0.03:
+		return "water"   # wading in the shallows
+	return super(at, collider)
 
 
 func _area_after_ground() -> void:
@@ -76,8 +75,10 @@ func _setup_beach() -> void:
 		var base := mi.name.get_slice(".", 0)
 		if base in TRIMESH:
 			mi.create_trimesh_collision()
+			Surfaces.tag(mi)
 		elif base in CONVEX:
 			mi.create_convex_collision(true, true)
+			Surfaces.tag(mi)
 		if base == "stair_ramp":
 			mi.visible = false   # only there so you can walk up the stairs
 		if base == "beach_ball":

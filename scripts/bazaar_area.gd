@@ -31,6 +31,9 @@ func _area_setup() -> void:
 		var n := String(mi.name)
 		if n.begins_with("col_"):
 			mi.create_trimesh_collision()
+			Surfaces.tag(mi, {"road": "sandstone"})   # the old stone road, not asphalt
+		if n.begins_with("deco_rug"):
+			Surfaces.add_patch(mi, "rug")   # rugs laid out on the ground (not the hanging ones)
 		if n == "col_ramp_hidden":
 			mi.visible = false   # only there so the steps walk up smoothly
 		if n.begins_with("far_") or n.begins_with("deco_rug") or n.begins_with("deco_lantern") \

@@ -17,6 +17,11 @@ const WET := {
 	"square": ["res://assets/env/neon-1/square_wet.png", 0.8],
 	"alley": ["res://assets/env/neon-1/pavement_wet.png", 0.6],
 }
+## Footsteps (see surfaces.gd): everything on the ground is wet tonight. Where the wet
+## mask is brighter than PUDDLE it's a puddle and the step splashes.
+const SURFACES := {"road": "wet", "pavement": "wet", "square": "wet", "alley": "wet",
+		"curb": "wet", "floor_slab": "wet"}
+const PUDDLE := 0.8
 ## Big surfaces that get the mipmapped PS1 shader (no sparkle in the distance).
 const MIPMAPPED := ["facade_0", "facade_1", "facade_2", "facade_3", "facade_4", "facade_5", "facade_6",
 		"shopwall_0", "shopwall_1", "shopwall_2", "shopwall_3", "shopwall_4", "shopwall_5",
@@ -47,6 +52,14 @@ func _area_setup() -> void:
 	for mi: MeshInstance3D in district.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with("col_"):
 			mi.create_trimesh_collision()
+			Surfaces.tag(mi, SURFACES)
+			var wet: Array = WET.get(Surfaces.material_of(mi), [])
+			if wet.size() > 0:
+				Surfaces.add_puddles(mi, load(wet[0]), PUDDLE)   # splash where the puddles shine
+		if mi.name.begins_with("deco_carpet"):
+			Surfaces.add_patch(mi, "rug")      # the casino's red carpet
+		elif mi.name.begins_with("deco_manhole"):
+			Surfaces.add_patch(mi, "metal")
 		if mi.name.begins_with("far_") or mi.name.begins_with("deco_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():

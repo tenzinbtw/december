@@ -34,6 +34,8 @@ func _area_setup() -> void:
 		var inv := mi.name.begins_with("inv_")
 		if mi.name.begins_with("col_") or inv:
 			mi.create_trimesh_collision()
+			# the invisible deck_dark ramps are the wooden stairs up to the roofs
+			Surfaces.tag(mi, {}, "stairs_wood" if mi.name.begins_with("inv_deck") else "")
 		if inv:
 			# stair ramps and railing walls: walked on / bumped into, never seen,
 			# and on the wall layer so the camera doesn't bump into them

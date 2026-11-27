@@ -11,6 +11,9 @@ const SWAY := {"grass": [0.05, 0.0], "leaves": [0.04, 0.0], "vine": [0.07, 1.0]}
 ## Ground decals drawn this far toward the camera so they never flicker against the
 ## snapped road under them (see depth_pull in ps1.gdshaderinc).
 const DECALS := {"grass_patch": 0.08, "lane_dash": 0.05}
+## Footstep surfaces that differ here (see surfaces.gd): the building materials you can
+## stand on in the quarter are the rubble heaps and broken stubs.
+const SURFACES := {"facade": "rubble"}
 
 
 func _area_setup() -> void:
@@ -20,6 +23,9 @@ func _area_setup() -> void:
 	for mi: MeshInstance3D in city.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with("col_"):
 			mi.create_trimesh_collision()
+			Surfaces.tag(mi, SURFACES)
+		if mi.name == "deco_grass_patch":
+			Surfaces.add_patch(mi, "grass")   # grass breaking through the road
 		if mi.name in ["deco_grass_patch", "deco_lane_dash"]:
 			# flat ground decals: their shadow on the road under them striped and flickered
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
