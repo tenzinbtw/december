@@ -46,7 +46,7 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 - **Tenturong is the one on the beach**: a guess. Any character can stand in (swap the model and faces).
 - **The item is Joshpyn's phone** (no signal): a guess that fits "he's from the human world".
 - **Joshpyn is rigged** with a simple shared skeleton (`tools/rig.py`, also in the project's
-  `characters/rig/`): rigid parts, PS1-style. He has a choppy 12 fps walk and a 6 fps idle.
+  `characters/rig/`): rigid parts, PS1-style. He has a choppy 12 fps skippy hop-walk (squash on landing, stretch on take-off) and a 6 fps idle.
   Tenturong isn't rigged yet; run the same script on `binturong.glb` to give him the same clips.
   "Waking up" is still a simple tip up from lying on his back.
 - During a conversation the camera swings side-on to both characters; the portrait in the dialogue box

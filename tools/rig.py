@@ -141,12 +141,16 @@ def key_pose(action_frame, pose):
     for p in pb:
         p.rotation_euler = (0, 0, 0)
         p.location = (0, 0, 0)
-    for name, (rot, loc) in pose.items():
-        pb[name].rotation_euler = rot
-        pb[name].location = loc
+        p.scale = (1, 1, 1)
+    for name, v in pose.items():
+        pb[name].rotation_euler = v[0]
+        pb[name].location = v[1]
+        if len(v) > 2:
+            pb[name].scale = v[2]
     for p in pb:
         p.keyframe_insert("rotation_euler", frame=action_frame)
         p.keyframe_insert("location", frame=action_frame)
+        p.keyframe_insert("scale", frame=action_frame)
 
 
 def make_action(name, frames, fps_step, pose_fn):
@@ -176,23 +180,34 @@ def _fcurves(act):
     return out
 
 # Blender bone space: rotating a bone about local X swings it forward/back.
-# walk: 8 frames per cycle at 12 fps (two steps), body lowest on contact frames
+# walk: a skippy hop-step. 8 frames per cycle at 12 fps = two hops.
+# Each hop: 0 land (squash), 1 push off (stretch), 2 airtime peak, 3 coming down.
+# root bone sits at the feet, so scaling it squashes the whole body onto the ground.
+HOP = [  # (height m, squash xz, stretch y, lead leg deg, trail leg deg, lead foot, lean deg)
+    (0.000, 1.05, 0.91, 22, -20, -10, 6),
+    (0.060, 0.96, 1.07, 38, -12, -24, 3),
+    (0.115, 1.00, 1.02, 32, -26, -14, 0),
+    (0.050, 1.00, 1.00, 26, -24, -4, 4),
+]
+
 def walk(i):
-    p = i / 8 * 2 * math.pi
-    s = math.sin(p)
-    bob = 0.035 * (1 - abs(s))
+    h, sq, st, lead, trail, lead_foot, lean = HOP[i % 4]
+    left_leads = i < 4               # first hop the left leg leads, then the right
+    sgn = 1 if left_leads else -1
+    leg_L, leg_R = (lead, trail) if left_leads else (trail, lead)
+    foot_L, foot_R = (lead_foot, -trail * 0.6) if left_leads else (-trail * 0.6, lead_foot)
+    arm = 34 if i % 4 in (1, 2) else 22   # arms fling higher in the air
     return {
-        "hips":  ((D(4), 0, D(5) * s), (0, 0, 0)),
-        "root":  ((0, 0, 0), (0, bob, 0)),           # bone local Y = world up
-        "spine": ((D(4), D(-4) * s, 0), (0, 0, 0)),
-        "head":  ((D(-3) + D(2) * abs(s), D(3) * s, 0), (0, 0, 0)),
-        "leg_L": ((D(30) * s, 0, 0), (0, 0, 0)),
-        "leg_R": ((D(-30) * s, 0, 0), (0, 0, 0)),
-        # shoes counter-rotate so they stay nearly flat instead of kicking like skis
-        "foot_L": ((D(-22) * s, 0, 0), (0, 0, 0)),
-        "foot_R": ((D(22) * s, 0, 0), (0, 0, 0)),
-        "arm_L": ((D(-26) * s, 0, D(-6)), (0, 0, 0)),
-        "arm_R": ((D(26) * s, 0, D(6)), (0, 0, 0)),
+        "root":  ((0, 0, 0), (0, h, 0), (sq, st, sq)),     # bone local Y = world up
+        "hips":  ((D(lean * 0.5), 0, D(7) * sgn), (0, 0, 0)),
+        "spine": ((D(lean), D(-6) * sgn, 0), (0, 0, 0)),
+        "head":  ((D(-lean * 0.8) + D(4 if i % 4 == 0 else 0), D(4) * sgn, D(3) * sgn), (0, 0, 0)),
+        "leg_L": ((D(-leg_L), 0, 0), (0, 0, 0)),
+        "leg_R": ((D(-leg_R), 0, 0), (0, 0, 0)),
+        "foot_L": ((D(-foot_L), 0, 0), (0, 0, 0)),
+        "foot_R": ((D(-foot_R), 0, 0), (0, 0, 0)),
+        "arm_L": ((D(arm) * sgn, 0, D(-10)), (0, 0, 0)),
+        "arm_R": ((D(-arm) * sgn, 0, D(10)), (0, 0, 0)),
     }
 
 # idle: 12 frames at 6 fps (2 s): breathe, settle, small head tilt
