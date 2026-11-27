@@ -47,6 +47,10 @@ func _ready() -> void:
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
 	_update_items()
+	# the foam lines float a little higher over the sea so they don't flicker
+	# against it when the camera turns (the PS1 vertex snapping moves both)
+	for f in $Beach.find_children("foam*", "MeshInstance3D", true, false):
+		f.position.y += 0.1
 	showcase = ItemShowcase.new()
 	$UI.add_child(showcase)
 	volume_panel = VolumePanel.new()
@@ -55,10 +59,9 @@ func _ready() -> void:
 	player.stepped.connect(func(_p, _n, _y, _l, _c): Sound.step())
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
 	player.landed.connect(func(): Sound.play("land", 0.1))
-	# beach ambience (CC0 recordings, see README): waves and wind everywhere,
+	# beach ambience (CC0 recordings, see README): waves everywhere,
 	# the bonfire gets louder as you walk up to it
 	Sound.ambience("res://assets/audio/ambience/waves_loop.ogg", -4.0)
-	Sound.ambience("res://assets/audio/ambience/wind_loop.ogg", -14.0)
 	Sound.ambience("res://assets/audio/ambience/fire_loop.ogg", 0.0, $FireBlocker, 1.5)
 	# drop everyone onto the sand once collision exists
 	await get_tree().physics_frame

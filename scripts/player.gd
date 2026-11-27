@@ -15,6 +15,9 @@ signal landed
 signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
 
 var frozen := true   # the intro unfreezes him
+# after dialogue/menus, Space must be let go before it can jump again (the press
+# that closed the last line shouldn't also jump)
+var _jump_lock := true
 var camera_rig: Node3D
 var nearest: Node3D   # closest interactable in range, or null
 
@@ -32,6 +35,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if frozen:
+		_jump_lock = true
+	elif _jump_lock and not Input.is_action_pressed("jump"):
+		_jump_lock = false
 	var input := Vector2.ZERO
 	if not frozen:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -43,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * speed
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif not frozen and Input.is_action_just_pressed("jump"):
+	elif not frozen and not _jump_lock and Input.is_action_just_pressed("jump"):
 		velocity.y = jump_speed
 		jumped.emit()
 	else:

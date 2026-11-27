@@ -94,6 +94,6 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 |---|---|---|---|
 | waves_loop.ogg | https://opengameart.org/content/beach-ocean-waves (jasinski "alkaibeach" waves 1 to 3) | jasinski, uploaded by qubodup | CC0 |
 | fire_loop.ogg | https://opengameart.org/content/fireplace-sound-loop | pagdev | CC0 |
-| wind_loop.ogg | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
+| wind_loop.ogg (not used on the night beach) | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
 
 - Volume levels are saved in Godot's user folder (`settings.cfg`), so they stick between plays.

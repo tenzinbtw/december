@@ -117,7 +117,20 @@ func walk_to(p: Vector3, max_time := 8.0) -> void:
 	await wait(0.3)
 
 
+func _sweep() -> void:
+	# dev: turn the camera in small steps to look for flicker
+	await wait(1.0)
+	for i in 16:
+		game.rig.rotation.y += deg_to_rad(4)
+		await wait(0.15)
+		await shot("sweep")
+	get_tree().quit()
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--sweep"):
+		await _sweep()
+		return
 	await wait(0.5)
 	var k := 0
 	while game.busy:
