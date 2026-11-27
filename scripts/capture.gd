@@ -124,6 +124,10 @@ func _sweep() -> void:
 	var step := 4.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--sweep-step="): step = float(a.trim_prefix("--sweep-step="))
+		if a.begins_with("--at="):   # --at=x,z : start the sweep from there
+			var p := a.trim_prefix("--at=").split(",")
+			game.player.global_position = Vector3(float(p[0]), 1.0, float(p[1]))
+			await wait(1.0)
 	for i in 16:
 		game.rig.rotation.y += deg_to_rad(step)
 		await wait(0.15)

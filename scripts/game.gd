@@ -39,7 +39,7 @@ func _ready() -> void:
 	if footprints:
 		player.stepped.connect(footprints.add_print)
 	for f: Label in [prompt_label, items_label, help_label]:
-		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
+		f.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	_update_items()
 	showcase = ItemShowcase.new()
 	$UI.add_child(showcase)

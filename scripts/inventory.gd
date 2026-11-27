@@ -51,7 +51,7 @@ func _ready() -> void:
 	_name = _label("", DialogueBox.NAME_FONT, 8, Color(1, 0.95, 0.8))
 	_name.position = Vector2(222, 30)
 	panel.add_child(_name)
-	_desc = _label("", DialogueBox.TEXT_FONT, 11, Color(0.92, 0.9, 0.84))
+	_desc = _label("", DialogueBox.HUD_FONT, 11, Color(0.92, 0.9, 0.84))
 	_desc.position = Vector2(150, 96)
 	_desc.size = Vector2(200, 60)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

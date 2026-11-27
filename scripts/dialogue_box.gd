@@ -8,7 +8,22 @@ signal line_done
 signal chosen(index: int)
 
 const NAME_FONT := preload("res://assets/fonts/PressStart2P-Regular.ttf")
-const TEXT_FONT := preload("res://assets/fonts/PixelifySans.ttf")
+const TEXT_FONT_FILE := preload("res://assets/fonts/PixelifySans.ttf")
+## The dialogue/UI text font: Pixelify Sans with its "fi"/"fl" ligatures turned off
+## (they read as one squashed letter at this size) and one extra pixel between letters.
+static var TEXT_FONT: FontVariation = _make_text_font(1)
+## Same without the extra spacing, for the small always-on-screen labels (help line, items)
+static var HUD_FONT: FontVariation = _make_text_font(0)
+
+
+static func _make_text_font(spacing: int) -> FontVariation:
+	var ts := TextServerManager.get_primary_interface()
+	var v := FontVariation.new()
+	v.base_font = TEXT_FONT_FILE
+	v.opentype_features = {ts.name_to_tag("liga"): 0, ts.name_to_tag("clig"): 0, ts.name_to_tag("dlig"): 0}
+	v.spacing_glyph = spacing
+	return v
+
 const CHARS_PER_SEC := 45.0
 
 var _line: Dictionary = {}
@@ -36,7 +51,7 @@ var _blink := 0.0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for f: FontFile in [NAME_FONT, TEXT_FONT]:
+	for f: FontFile in [NAME_FONT, TEXT_FONT_FILE]:
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		f.hinting = TextServer.HINTING_NONE
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED

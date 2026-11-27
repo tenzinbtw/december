@@ -31,7 +31,7 @@ func _ready() -> void:
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_bg)
-	var font: Font = load("res://assets/fonts/PixelifySans.ttf")
+	var font: Font = DialogueBox.TEXT_FONT
 	_title = _label(Vector2(0, 104), 22, Color(0.98, 0.88, 0.62), font)
 	_hint = _label(Vector2(0, 176), 11, Color(0.62, 0.64, 0.75), font)
 	_bar_back = ColorRect.new()
