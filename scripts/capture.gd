@@ -120,14 +120,59 @@ func walk_to(p: Vector3, max_time := 8.0) -> void:
 func _sweep() -> void:
 	# dev: turn the camera in small steps to look for flicker
 	await wait(1.0)
+	var step := 4.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--sweep-step="): step = float(a.trim_prefix("--sweep-step="))
 	for i in 16:
-		game.rig.rotation.y += deg_to_rad(4)
+		game.rig.rotation.y += deg_to_rad(step)
 		await wait(0.15)
 		await shot("sweep")
 	get_tree().quit()
 
 
+func _tour() -> void:
+	# dev: the bigger beach, the cliff stairs, wading and kicking the ball
+	await wait(1.0)
+	var pl: Player = game.player
+	await closeup("overview", Vector3(4, 9, -16), Vector3(-2, 0.5, 6))
+	await closeup("cliff", Vector3(-1, 2.2, 3), Vector3(-5, 2.0, 12.5))
+	await closeup("lifeguard", Vector3(9, 2.2, -5), Vector3(13.5, 1.2, -0.5))
+	await closeup("boat", Vector3(-9, 1.8, -1), Vector3(-13, 0.2, -4.2))
+	await closeup("tidepool", Vector3(9.0, 1.6, -3.4), Vector3(10.5, 0, -5.3))
+	var ball: Node3D = null
+	for c in game.get_children():
+		if c is BeachBall: ball = c
+	print("ball at ", ball.global_position)
+	await walk_to(ball.global_position + Vector3(0, 0, -1.2))
+	await walk_to(ball.global_position + Vector3(0, 0, 1.5), 1.5)
+	await wait(0.25)
+	await shot("kick")
+	await wait(1.2)
+	print("ball after kick ", ball.global_position)
+	await shot("after_kick")
+	# wade out to sea as far as allowed
+	await walk_to(pl.global_position + Vector3(0, 0, -14), 6.0)
+	print("stopped wading at ", pl.global_position)
+	await shot("wading")
+	await closeup("wading_side", pl.global_position + Vector3(2.5, 1.2, 1.5), pl.global_position + Vector3(0, 0.3, 0))
+	# up the stairs
+	await walk_to(Vector3(-3.5, 0, -3.0), 6.0)
+	await walk_to(Vector3(-3.5, 0, 6.0), 6.0)
+	await walk_to(Vector3(-5, 0, 10.8), 6.0)
+	await walk_to(Vector3(-5, 0, 18.0), 6.0)
+	print("after stairs ", pl.global_position)
+	await shot("cliff_top")
+	await walk_to(Vector3(-5, 0, 14.6), 3.0)
+	game.rig.rotation.y = PI
+	await wait(0.5)
+	await shot("view_from_top")
+	get_tree().quit()
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--tour"):
+		await _tour()
+		return
 	if OS.get_cmdline_user_args().has("--sweep"):
 		await _sweep()
 		return

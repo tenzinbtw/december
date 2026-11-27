@@ -11,6 +11,7 @@ extends CharacterBody3D
 @export var step_time := 0.333
 
 signal jumped
+signal kicked(ball: RigidBody3D)
 signal landed
 signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
 
@@ -56,6 +57,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 	move_and_slide()
+	_kick_things()
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
 		if _air_t > 0.12:
@@ -124,3 +126,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		nearest.interact(self)
+
+
+var _kick_cool := 0.0
+
+## Walking into the beach ball kicks it: along your direction, a little up.
+func _kick_things() -> void:
+	_kick_cool = maxf(0.0, _kick_cool - get_physics_process_delta_time())
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var b := c.get_collider() as RigidBody3D
+		if b and b.is_in_group("kickable") and _kick_cool <= 0.0:
+			var flat := Vector3(velocity.x, 0, velocity.z)
+			if flat.length() < 0.5:
+				flat = (b.global_position - global_position) * Vector3(1, 0, 1)
+			var dir := flat.normalized()
+			var power := clampf(flat.length() / speed, 0.4, 1.0)
+			b.apply_central_impulse((dir * 3.2 + Vector3.UP * 1.8) * power * b.mass)
+			_kick_cool = 0.35
+			kicked.emit(b)

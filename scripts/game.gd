@@ -31,9 +31,16 @@ var _foam_z: Array[float] = []
 var _t := 0.0
 
 # Which parts of the beach .glb get collision.
-const TRIMESH := ["sand", "wet_sand", "merged_rock", "merged_rock_moss", "merged_palm_trunk"]
+const TRIMESH := ["sand", "wet_sand", "merged_rock", "merged_rock_moss", "merged_palm_trunk",
+		"merged_cliff", "merged_cliff_grass", "stair_ramp", "merged_lifeguard_paint", "merged_torchwood"]
 const CONVEX := ["castle_base", "castle_keep", "castle_tower", "chair_frame", "chair_sling",
-		"umbrella_pole", "driftwood", "beach_ball"]
+		"umbrella_pole", "driftwood", "rowboat", "lifeguard_deck", "lifeguard_hut",
+		"cooler", "cooler_lid", "sign_post", "sign_board"]
+## Invisible walls (their own layer, so the camera ignores them)
+const WALL_LAYER := 8
+## Sea surface height, and how deep Joshpyn may wade before an invisible wall stops him
+const SEA_Y := -0.35
+const MAX_WADE_DEPTH := 0.45
 
 
 func _ready() -> void:
@@ -47,16 +54,17 @@ func _ready() -> void:
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.TEXT_FONT)
 	_update_items()
-	# the foam lines float a little higher over the sea so they don't flicker
-	# against it when the camera turns (the PS1 vertex snapping moves both)
-	for f in $Beach.find_children("foam*", "MeshInstance3D", true, false):
-		f.position.y += 0.1
 	showcase = ItemShowcase.new()
 	$UI.add_child(showcase)
 	volume_panel = VolumePanel.new()
 	$UI.add_child(volume_panel)
 	box.voices = dialogue.voices
-	player.stepped.connect(func(_p, _n, _y, _l, _c): Sound.step())
+	player.stepped.connect(func(p: Vector3, _n, _y, _l, _c):
+		if p.y < SEA_Y - 0.03:
+			Sound.play("step_water_%d" % randi_range(1, 2), 0.15, -3.0)   # wading
+		else:
+			Sound.step())
+	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
 	player.landed.connect(func(): Sound.play("land", 0.1))
 	# beach ambience (CC0 recordings, see README): waves everywhere,
@@ -69,6 +77,7 @@ func _ready() -> void:
 	for n: Node3D in [player, $Tenturong, $Phone]:
 		_snap_to_ground(n)
 	$Tenturong.rest()
+	_build_walls()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # mouse looks around
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	for a in OS.get_cmdline_user_args():
@@ -93,9 +102,67 @@ func _setup_beach() -> void:
 			mi.create_trimesh_collision()
 		elif base in CONVEX:
 			mi.create_convex_collision(true, true)
+		if base == "stair_ramp":
+			mi.visible = false   # only there so you can walk up the stairs
+		if base == "beach_ball":
+			_make_ball.call_deferred(mi)
 		if base.begins_with("foam_"):
 			_foam.append(mi)
 			_foam_z.append(mi.position.z)
+
+
+## The beach ball becomes a physics ball you can kick (see beach_ball.gd).
+func _make_ball(mi: MeshInstance3D) -> void:
+	var ball := BeachBall.new()
+	var at := mi.global_position
+	add_child(ball)
+	ball.global_position = at
+	mi.get_parent().remove_child(mi)
+	ball.add_child(mi)
+	mi.transform = Transform3D.IDENTITY
+	ball.setup(mi)
+
+
+## Walls you can't see: the deep-water line (found by feeling along the sea
+## floor), the two ends of the beach and the back of the cliff top.
+func _build_walls() -> void:
+	var space := get_world_3d().direct_space_state
+	var walls := StaticBody3D.new()
+	walls.name = "InvisibleWalls"
+	walls.collision_layer = WALL_LAYER
+	walls.collision_mask = 0
+	add_child(walls)
+	var add := func(center: Vector3, size: Vector3) -> void:
+		var c := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = size
+		c.shape = b
+		c.position = center
+		walls.add_child(c)
+	# deep water: walk out from the beach until the water would be too deep
+	for i in 68:
+		var x := -33.5 + i
+		var z := -3.0
+		while z > -16.0:
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x, 10, z), Vector3(x, -10, z), 1)
+			var hit := space.intersect_ray(q)
+			if hit and hit.position.y < SEA_Y - MAX_WADE_DEPTH:
+				break
+			z -= 0.1
+		add.call(Vector3(x, 0.5, z - 0.3), Vector3(1.05, 6.0, 0.6))
+	add.call(Vector3(-34.5, 2.0, 12.0), Vector3(1.0, 12.0, 70.0))   # left end
+	add.call(Vector3(34.5, 2.0, 12.0), Vector3(1.0, 12.0, 70.0))    # right end
+	add.call(Vector3(0.0, 6.0, 44.0), Vector3(70.0, 12.0, 1.0))     # back of the cliff top
+	# warm light from the tiki torches at the bottom of the stairs
+	for x in [-6.6, -3.4]:
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x, 10, 11.5), Vector3(x, -10, 11.5), 1)
+		var hit := space.intersect_ray(q)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1, 0.62, 0.3)
+		l.light_energy = 1.3
+		l.omni_range = 5.0
+		l.position = Vector3(x, (hit.position.y if hit else 0.0) + 1.7, 11.5)
+		add_child(l)
 
 
 func _snap_to_ground(n: Node3D) -> void:

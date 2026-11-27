@@ -115,6 +115,24 @@ boom = [math.sin(2 * math.pi * (70 - 30 * i / total) * i / SR) * env(i, total, a
 write("sfx/startle_hit", mix(burst, [c * 0.5 for c in chord], boom), peak=0.8)
 
 
+# --- wading step: a soft splash (noise, quickly filtered darker) + a little bubble blip
+for k in range(2):
+    total = n(0.16)
+    noise = [random.uniform(-1, 1) for _ in range(total)]
+    a = lowpass(noise, 0.45); b = lowpass(noise, 0.08)
+    xs = [(a[i] if i < total * 0.25 else b[i] * 1.6) * env(i, total, attack=0.003, release=2.2) for i in range(total)]
+    bub = sweep(500 + 120 * k, 900 + 120 * k, 0.05, lambda f, t: math.sin(2 * math.pi * t), release=2)
+    write(f"sfx/step_water_{k + 1}", mix(xs, [0.0] * n(0.05) + [x * 0.25 for x in bub]), peak=0.5)
+
+# --- kicking the beach ball: rubbery "boing" thump
+total = n(0.18)
+boing = [math.sin(2 * math.pi * (180 - 90 * i / total) * i / SR) * env(i, total, attack=0.002, release=2.5) for i in range(total)]
+slap = [x * env(i, n(0.03), attack=0.001) for i, x in enumerate([random.uniform(-1, 1) for _ in range(n(0.03))])]
+write("sfx/kick", mix(boing, [x * 0.6 for x in slap]), peak=0.7)
+# --- ball bouncing on sand: smaller, softer boing
+total = n(0.12)
+write("sfx/ball_bounce", [math.sin(2 * math.pi * (240 - 100 * i / total) * i / SR) * env(i, total, attack=0.002, release=3) for i in range(total)], peak=0.5)
+
 # --- voices: one short sung syllable per vowel per timbre. The game picks a
 # syllable for each letter as the text types out and sets the pitch per
 # character (see "voice:" lines in the dialogue file).

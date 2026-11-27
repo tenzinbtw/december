@@ -4,7 +4,13 @@
 //   strength from the global uniform ps1_snap (0 = off, 1 = 1 px grid, 2 = 2 px grid...)
 global uniform float ps1_snap;
 
+#ifdef PS1_MIPMAP
+// big surfaces seen at a glancing angle (the sea): blend down to smaller copies of
+// the texture in the distance so far-off texels don't sparkle as the camera turns
+uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
+#else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
+#endif
 uniform bool has_albedo_tex = false;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform sampler2D emission_tex : source_color, filter_nearest, repeat_enable;

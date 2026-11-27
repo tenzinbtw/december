@@ -6,6 +6,9 @@ extends RefCounted
 
 const OPAQUE := preload("res://shaders/ps1_opaque.gdshader")
 const CUTOUT := preload("res://shaders/ps1_cutout.gdshader")
+const WATER := preload("res://shaders/ps1_water.gdshader")
+## materials that get the mipmapped water shader (no distant sparkle)
+const WATER_MATERIALS := ["sea", "wet_sand"]
 
 static var _cache: Dictionary = {}
 
@@ -28,7 +31,7 @@ static func to_ps1(m: StandardMaterial3D) -> ShaderMaterial:
 		return _cache[m]
 	var cutout := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 	var s := ShaderMaterial.new()
-	s.shader = CUTOUT if cutout else OPAQUE
+	s.shader = CUTOUT if cutout else (WATER if m.resource_name in WATER_MATERIALS else OPAQUE)
 	s.resource_name = m.resource_name
 	s.set_shader_parameter("albedo_color", m.albedo_color)
 	if m.albedo_texture:

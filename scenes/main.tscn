@@ -112,7 +112,7 @@ initial_velocity_max = 0.9
 color_ramp = SubResource("EmberRamp")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-collision_mask = 3
+collision_mask = 15
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, -4)
 script = ExtResource("5_player")
 

@@ -28,6 +28,15 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 
 Space used to be "talk"; it's jump now, so talking moved to E (standard for walk-around games).
 
+## The beach
+- Bigger beach with a rocky cliff at the back; the wooden stairs between the two tiki torches go
+  up to the cliff top (an invisible ramp in the .glb, `stair_ramp`, is what you actually walk on).
+- You can wade into the shallows; an invisible wall stops you where the water gets deeper than
+  `MAX_WADE_DEPTH` in `scripts/game.gd`.
+- Walk into the beach ball to kick it (`scripts/beach_ball.gd`; it bounces and floats).
+- Rebuild the beach: `NORENDER=1 python3 beach.py night` in `environments/source/`, then copy
+  `beach-night.glb` to `assets/env/`.
+
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
   of the file. Edit it in any text editor; no code needed. Lines look like
