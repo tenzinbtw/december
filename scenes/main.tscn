@@ -78,6 +78,8 @@ environment = SubResource("Env")
 light_color = Color(0.65, 0.75, 1, 1)
 light_energy = 0.45
 shadow_enabled = true
+shadow_bias = 0.4
+shadow_normal_bias = 4.0
 directional_shadow_max_distance = 40.0
 
 [node name="FireLight" type="OmniLight3D" parent="."]

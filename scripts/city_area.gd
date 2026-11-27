@@ -8,6 +8,9 @@ extends Game
 
 ## How much each kind of plant card sways, and which end stays put (see ps1.gdshaderinc).
 const SWAY := {"grass": [0.05, 0.0], "leaves": [0.04, 0.0], "vine": [0.07, 1.0]}
+## Ground decals drawn this far toward the camera so they never flicker against the
+## snapped road under them (see depth_pull in ps1.gdshaderinc).
+const DECALS := {"grass_patch": 0.08, "lane_dash": 0.05}
 
 
 func _area_setup() -> void:
@@ -21,6 +24,8 @@ func _area_setup() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m and DECALS.has(m.resource_name):
+				m.set_shader_parameter("depth_pull", DECALS[m.resource_name])
 			if m and SWAY.has(m.resource_name):
 				m.set_shader_parameter("sway", SWAY[m.resource_name][0])
 				m.set_shader_parameter("sway_anchor", SWAY[m.resource_name][1])

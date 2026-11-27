@@ -7,8 +7,12 @@ extends RefCounted
 const OPAQUE := preload("res://shaders/ps1_opaque.gdshader")
 const CUTOUT := preload("res://shaders/ps1_cutout.gdshader")
 const WATER := preload("res://shaders/ps1_water.gdshader")
-## materials that get the mipmapped water shader (no distant sparkle)
-const WATER_MATERIALS := ["sea", "wet_sand"]
+## materials that get the mipmapped shader: big surfaces seen far away or at a glancing
+## angle (sea, sand, roads, walls). Up close they look the same; in the distance their
+## texels no longer sparkle and crawl as the camera moves.
+const WATER_MATERIALS := ["sea", "wet_sand",
+		"road", "pavement", "plaza", "grass_ground", "roof", "floor_slab", "curb",
+		"facade_0", "facade_1", "facade_2", "facade_3", "facade_4", "facade_5"]
 
 static var _cache: Dictionary = {}
 

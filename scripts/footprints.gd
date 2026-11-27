@@ -11,17 +11,14 @@ const TEX := preload("res://assets/footprint.png")
 var _pool: Array[MeshInstance3D] = []
 var _age: Array[float] = []
 var _next := 0
-var _mat: StandardMaterial3D
+var _mat: ShaderMaterial
 
 
 func _ready() -> void:
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_texture = TEX
-	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mat.roughness = 1.0
-	_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	# decal shader: drawn a little toward the camera so the snapped sand can't flicker over it
+	_mat = ShaderMaterial.new()
+	_mat.shader = preload("res://shaders/decal.gdshader")
+	_mat.set_shader_parameter("albedo_tex", TEX)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.2, 0.34)
 	quad.orientation = PlaneMesh.FACE_Y
@@ -46,8 +43,8 @@ func add_print(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: 
 	var fwd := (Basis(Vector3.UP, yaw) * Vector3.BACK)
 	fwd = (fwd - up * fwd.dot(up)).normalized()
 	var right := up.cross(fwd).normalized()
-	mi.global_transform = Transform3D(Basis(right * (-1.0 if left else 1.0), up, fwd), pos + up * 0.012)
-	(mi.material_override as StandardMaterial3D).albedo_color.a = 1.0
+	mi.global_transform = Transform3D(Basis(right * (-1.0 if left else 1.0), up, fwd), pos + up * 0.005)
+	(mi.material_override as ShaderMaterial).set_shader_parameter("albedo_color", Color(1, 1, 1, 1))
 	mi.show()
 
 
@@ -72,4 +69,4 @@ func _process(delta: float) -> void:
 			mi.hide()
 		else:
 			# fade in a few steps, not smoothly
-			(mi.material_override as StandardMaterial3D).albedo_color.a = ceilf(left * 4.0) / 4.0
+			(mi.material_override as ShaderMaterial).set_shader_parameter("albedo_color", Color(1, 1, 1, ceilf(left * 4.0) / 4.0))

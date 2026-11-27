@@ -23,6 +23,9 @@ uniform vec3 uv_offset = vec3(0.0);
 // bottom of the card stays put (grass), 1 = the top stays put (hanging vines)
 uniform float sway = 0.0;
 uniform float sway_anchor = 0.0;
+// ground decals (grass patches, road paint): drawn this many metres toward the camera so
+// they never flicker against the snapped ground under them
+uniform float depth_pull = 0.0;
 
 void vertex() {
 	if (sway > 0.0) {
@@ -33,7 +36,11 @@ void vertex() {
 		VERTEX += (inverse(MODEL_MATRIX) * vec4(wind_dir * gust * sway * k, 0.0)).xyz;
 	}
 	UV = UV * uv_scale.xy + uv_offset.xy;
-	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (depth_pull > 0.0) {
+		view.xyz *= max(0.0, 1.0 - depth_pull / max(length(view.xyz), 0.001));
+	}
+	vec4 clip = PROJECTION_MATRIX * view;
 	if (ps1_snap > 0.0 && clip.w > 0.0) {
 		vec2 grid = VIEWPORT_SIZE * 0.5 / ps1_snap;
 		clip.xy = floor(clip.xy / clip.w * grid + 0.5) / grid * clip.w;
