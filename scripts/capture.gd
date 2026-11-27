@@ -136,6 +136,8 @@ func _tour() -> void:
 	var pl: Player = game.player
 	await closeup("overview", Vector3(4, 9, -16), Vector3(-2, 0.5, 6))
 	await closeup("cliff", Vector3(-1, 2.2, 3), Vector3(-5, 2.0, 12.5))
+	await closeup("end_right", Vector3(24, 3, -2), Vector3(33, 1, 3))
+	await closeup("end_left_top", Vector3(-22, 7, 20), Vector3(-33, 3.5, 30))
 	await closeup("lifeguard", Vector3(9, 2.2, -5), Vector3(13.5, 1.2, -0.5))
 	await closeup("boat", Vector3(-9, 1.8, -1), Vector3(-13, 0.2, -4.2))
 	await closeup("tidepool", Vector3(9.0, 1.6, -3.4), Vector3(10.5, 0, -5.3))
