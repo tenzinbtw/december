@@ -15,6 +15,8 @@ const SHADER := preload("res://shaders/fog_wall.gdshader")
 ## where the invisible wall sits (which card it's behind)
 @export var block_after_layer := 1
 @export var fog_color := Color(0.55, 0.6, 0.76)
+## no fog where world Z is below this (keeps side walls from hanging out past a cliff edge)
+@export var clip_min_z := -100000.0
 
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 		m.set_shader_parameter("fog_color", fog_color)
 		m.set_shader_parameter("seed", float(i) * 1.7)
 		m.set_shader_parameter("density", 0.45 + 0.4 * float(i) / max(1, layers - 1))
+		m.set_shader_parameter("min_z", clip_min_z)
 		m.set_shader_parameter("speed", 0.03 + 0.015 * (i % 2))
 		m.render_priority = layers - i   # nearest card drawn last
 		mi.material_override = m

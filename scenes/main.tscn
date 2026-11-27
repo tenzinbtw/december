@@ -192,6 +192,7 @@ script = ExtResource("18_fog")
 width = 8.5
 height = 4.3
 layers = 4
+clip_min_z = 12.6
 
 [node name="FogWallEast" type="Node3D" parent="."]
 transform = Transform3D(-0.496, 0, 0.868, 0, 1, 0, -0.868, 0, -0.496, 10, 3.6, 17)
@@ -199,6 +200,7 @@ script = ExtResource("18_fog")
 width = 8.5
 height = 4.3
 layers = 4
+clip_min_z = 12.6
 
 [node name="Footprints" type="Node3D" parent="."]
 script = ExtResource("16_prints")
