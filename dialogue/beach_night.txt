@@ -62,6 +62,7 @@ voice: Tenturong | pitch: 0.8 | timbre: buzzy
 # he's a hedgehog yet). The @ lines are stage directions (see the top of this file).
 @ open_eyes
 Me: Hmmmm... five more minutes...
+Me: ZzzzNzzzzZZ N
 Me: Ughhh.. okay I'm awake...
 @ look_around
 Me: Huh? Is this...
@@ -72,19 +73,19 @@ Me: Why would I be in Hawaii? I was just at..
 Tenturong [inquisitive]: Yoohoo! You awake yet?
 @ startle
 Me: WHAT THE FUCK! ARGHHHHHHHH!!!!
-Tenturong [surprised]: (PLACEHOLDER) WAAAH! Don't scream like that!
+Tenturong [surprised]: ARGHHHHH FUCK! What the hell was that??
 @ tenturong_calms 1
-Me: (PLACEHOLDER) Animals don't talk! Animals don't TALK!
+Me: A talking animal???!!?
 @ tenturong_calms 2
-Tenturong [angry]: (PLACEHOLDER) You nearly gave me a heart attack!
+Tenturong [angry]: Who're you calling an animal? You dirty prick!
 @ stand_up
 
 === pickup_phone | sets: has_phone
-You found a phone half-buried in the sand.
-Joshpyn [surprised]: (PLACEHOLDER) My phone! It must have come with me.
-Joshpyn [sad]: (PLACEHOLDER) ...No signal. Of course.
+You found a phone half-buried in the sand, hope your goonterial is still on here...
+Joshpyn [surprised]: Eureka!! My phone, I knew I wouldn't leave the house without it!
+Joshpyn [sad]: Stupid thing, no signal.
 
-# --- Tenturong, sitting by the bonfire (who's on the beach is a guess) ---
+# --- Tenturong, sitting by the bonfire ---
 
 === tenturong_after_phone | talk: tenturong | needs: showed_phone
 Tenturong [happy]: (PLACEHOLDER) Try the city. Someone there knows more than me.
@@ -108,10 +109,14 @@ Tenturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, so
 -> end
 
 === tenturong_first | talk: tenturong | sets: met_tenturong
-Tenturong [sad]: (PLACEHOLDER) Sorry I scared you. You were out cold by the water.
-Joshpyn [inquisitive]: (PLACEHOLDER) Where am I? How do I get home?
-Tenturong [inquisitive]: (PLACEHOLDER) Home? This is the beach. Everyone lives here.
-Joshpyn [angry]: (PLACEHOLDER) No, I mean my world. The human one.
+Tenturong [sad]: Sorry I called you a prick earlier, I didn't mean to scare you.
+Tenturong [sad]: I came here to hangout and you were just out by the water.
+Joshpyn [inquisitive]: Where am I, who are you? How do I get back home?
+Tenturong [neutral]: My name is Tenturong, you're on the beach past Green District. 
+Tenturong [inquisitive]: Though I don't know where your home is..
+Joshpyn [inquisitive]: Why're you a talking animal?
+Tenturong [angry]: Says you!!
+Joshpyn [sad]: How do I get home?
 Tenturong [sad]: (PLACEHOLDER) Sorry, pal. Never heard of a way out.
 # --- example branch: the player's answer changes what Tenturong says later ---
 ? (PLACEHOLDER) Can you help me look? -> tenturong_help | sets: asked_for_help
