@@ -61,17 +61,17 @@ voice: Tenturong | pitch: 0.8 | timbre: buzzy
 # First-person opening. Joshpyn speaks as "Me" (no portrait: he doesn't know
 # he's a hedgehog yet). The @ lines are stage directions (see the top of this file).
 @ open_eyes
-Me: (PLACEHOLDER) ...Stars?
-Me: (PLACEHOLDER) So many stars. Where's my ceiling?
+Me: Hmmmm... five more minutes...
+Me: Ughhh.. okay I'm awake...
 @ look_around
-Me: (PLACEHOLDER) Waves. Sand. Why am I outside?
-Me: (PLACEHOLDER) I can't remember how I got here.
+Me: Huh? Is this...
+Me: Hawaii!?
 @ blink
-Me: (PLACEHOLDER) Okay. Breathe. This is a dream. It has to be.
+Me: Why would I be in Hawaii? I was just at..
 @ tenturong_leans_in
-Tenturong [inquisitive]: (PLACEHOLDER) Hey... you awake down there?
+Tenturong [inquisitive]: Yoohoo! You awake yet?
 @ startle
-Me: (PLACEHOLDER) AAAAH! WHAT- YOU- YOU TALKED!
+Me: WHAT THE FUCK! ARGHHHHHHHH!!!!
 Tenturong [surprised]: (PLACEHOLDER) WAAAH! Don't scream like that!
 @ tenturong_calms 1
 Me: (PLACEHOLDER) Animals don't talk! Animals don't TALK!
