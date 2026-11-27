@@ -1,5 +1,5 @@
 extends Game
-## The Dune Bazaar, area 1: a sandstone market town on a mesa above a vast dune sea.
+## Marakkis, area 1: a sandstone market town on a mesa above a vast dune sea.
 ## Bright desert day: collision for the town, lantern light in the covered souk, blowing
 ## sand around Joshpyn, heat shimmer on the horizon, and invisible walls at the cliff edges.
 ## The model comes from environments/source/dune_bazaar_1.py (mesh names: col_* = collision,

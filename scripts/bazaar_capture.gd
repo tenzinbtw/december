@@ -1,5 +1,5 @@
 extends Node
-## Dev-only autopilot for the Dune Bazaar: walks a short tour and saves screenshots.
+## Dev-only autopilot for Marakkis: walks a short tour and saves screenshots.
 ## Runs only with  -- --bazaar-capture=<dir>  (see bazaar_area.gd). Not used in play.
 
 var out_dir := ""

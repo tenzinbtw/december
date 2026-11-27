@@ -1,5 +1,5 @@
 extends Game
-## Rust Yards, area 1 ("the Stilts"): stilt shacks over murky water, joined by
+## Industry Island, area 1 ("the Stilts"): stilt shacks over murky water, joined by
 ## wooden and steel walkways on the water and across the roofs. Smoggy dusk:
 ## haze, smoke from the stacks, drifting smog around Joshpyn. Fall in the water
 ## and you're put back on the last walkway you stood on.
@@ -237,9 +237,9 @@ func _start() -> void:
 	player.frozen = false
 
 
-## The fog on the quay's east end leads back to the overgrown city.
+## The fog on the quay's east end leads back to the Green District.
 func _on_city_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/overgrown_1.tscn", "from_yards", "The Overgrown Quarter")
+	GameState.change_area("res://scenes/overgrown_1.tscn", "from_yards", "The Green District")

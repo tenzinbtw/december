@@ -1,5 +1,5 @@
 extends Game
-## Neon District, area 1 ("the Avenue"): the hub north of the overgrown city. Night and
+## Downtown Vancouver, area 1 ("the Avenue"): the hub north of the Green District. Night and
 ## rain. Lit by apartment windows, street lamps and shop signs; the wet streets reflect
 ## them as chunky pixel streaks (a mirrored camera renders into a tiny SubViewport and
 ## shaders/neon_wet.gdshader reads it back). The pink pig's casino is on the avenue
@@ -238,9 +238,9 @@ func _start() -> void:
 			add_child(c)
 
 
-## The fog at the south end of the avenue leads back to the overgrown city.
+## The fog at the south end of the avenue leads back to the Green District.
 func _on_city_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/overgrown_1.tscn", "from_neon", "The Overgrown Quarter")
+	GameState.change_area("res://scenes/overgrown_1.tscn", "from_neon", "The Green District")

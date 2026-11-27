@@ -1,5 +1,5 @@
 extends Game
-## Night beach: sets up the imported beach (PS1 materials, collision, lights),
+## Lone Cove: sets up the imported beach (PS1 materials, collision, lights),
 ## the bonfire, the waves, the kickable ball, the wading limit and the intro.
 
 @onready var beach: Node3D = $Beach
@@ -60,12 +60,12 @@ func _start() -> void:
 		_intro()
 
 
-## The front fog on the cliff top leads on to the overgrown city.
+## The front fog on the cliff top leads on to the Green District.
 func _on_city_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/overgrown_1.tscn", "from_beach", "The Overgrown Quarter")
+	GameState.change_area("res://scenes/overgrown_1.tscn", "from_beach", "The Green District")
 
 func _setup_beach() -> void:
 	PS1Materials.apply(beach)

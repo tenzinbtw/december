@@ -1,8 +1,24 @@
-# December: night beach + overgrown city + Rust Yards + Neon District prototype (Godot 4.7)
+# December: Lone Cove + Green District + Industry Island + Downtown Vancouver prototype (Godot 4.7)
 
-First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
+First walk-around + dialogue test. Joshpyn wakes up in Lone Cove, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
 Tenturong says. **All dialogue is placeholder** (marked `(PLACEHOLDER)`).
+
+## Area names vs file names
+Player-facing names (loading screens, F9 warp menu) use the final area names. Scene and script
+files keep their original working names so nothing else has to move:
+
+| Area | Scenes / scripts | Leader |
+|---|---|---|
+| Lone Cove | `main.tscn`, `beach_area.gd` | goldfish |
+| The Green District | `overgrown_1.tscn`, `city_area.gd` | turtle general |
+| Industry Island | `rust_yards_1.tscn`, `rust_yards_area.gd` | raccoon tinkerer |
+| Downtown Vancouver | `neon_1.tscn`, `neon_area.gd` | pig |
+| Marakkis | `dune_bazaar_1.tscn`, `bazaar_area.gd` | meerkat elder |
+| Bangboo City | (not built) | octopus |
+| Mount Muji | (not built) | snow leopard + panther |
+| Valxendo Keep | (not built; spawn marker `from_highkeep`) | wolf king |
+| Kart Park | (not built) | horse |
 
 ## Open and run it
 1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
@@ -28,7 +44,7 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 
 Space used to be "talk"; it's jump now, so talking moved to E (standard for walk-around games).
 
-## The beach
+## Lone Cove (the beach)
 - Bigger beach with a rocky cliff at the back; the wooden stairs between the two tiki torches go
   up to the cliff top (an invisible ramp in the .glb, `stair_ramp`, is what you actually walk on).
 - You can wade into the shallows; an invisible wall stops you where the water gets deeper than
@@ -40,7 +56,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Rebuild the beach: `NORENDER=1 python3 beach.py night` in `environments/source/`, then copy
   `beach-night.glb` to `assets/env/`.
 
-## The overgrown city (area 1)
+## The Green District (area 1)
 - Walk into the fog on the cliff top (past the stairs) to go to the city. A loading screen
   (`scripts/game_state.gd`) covers the trip; the fog at the city's south end takes you back.
 - Golden afternoon (the city opens after Joshpyn sleeps; that sleep scene isn't written yet, so the
@@ -48,16 +64,16 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   (`FallingLeaves` in `scenes/overgrown_1.tscn`) and a soft breeze loop plays.
 - Layout: a long main street north from the beach, a cross street with a plaza in the middle (a dry
   fountain with a big tree growing out of it). The fog at the north, west and east street ends is
-  where the next city areas join (north = the Neon District; slums, lantern valley later), each its own scene so the
+  where the next city areas join (north = Downtown Vancouver; slums, Bangboo City later), each its own scene so the
   game only loads one area at a time.
 - Rebuild it: `NORENDER=1 python3 overgrown_1.py` in `environments/source/`, then copy
   `overgrown-1/overgrown-1.glb` to `assets/env/overgrown-1/`. Meshes named `col_*` get collision.
 - Story flags and items carry between areas (`GameState`).
 
-## The Rust Yards (area 1, "the Stilts")
-- **How to get there:** F9 (dev warp) and pick The Rust Yards, or in the overgrown city walk west along the cross street into the
-  fog at its west end. The fog on the Rust Yards quay (east end) takes you back.
-- Industrial slums west of the neon district: a stilt-shack village over dirty water, smoggy dusk.
+## Industry Island (area 1, "the Stilts")
+- **How to get there:** F9 (dev warp) and pick Industry Island, or in the Green District walk west along the cross street into the
+  fog at its west end. The fog on the Industry Island quay (east end) takes you back.
+- Industrial slums west of Downtown Vancouver: a stilt-shack village over dirty water, smoggy dusk.
   You arrive on an old concrete quay (rail line from the city, containers, a crane). The main
   boardwalk runs west to a little market deck with red lanterns; branch walkways (wood and steel
   grating) loop north and south between the shacks.
@@ -75,7 +91,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   fades come from `shaders/smoke_puff.gdshader`; the water slowly drifts (`shaders/murky_water.gdshader`).
 - Sound: `yards_loop.wav` (rumble, distant machine hum, water lapping at the stilts, far-off clanks)
   and `splash.wav`, both made by `tools/make_yards_sfx.py`.
-- Beyond the fog: the neon district's lit towers to the east, more stilt shacks, cranes and
+- Beyond the fog: Downtown Vancouver's lit towers to the east, more stilt shacks, cranes and
   smokestacks, and a rusted cargo ship run aground in the south with people living on its deck.
 - The fog at the west end of the market walkway is where the deeper yards (a later area) will join.
 - Rebuild it: `NORENDER=1 python3 rust_yards_1.py` in the project's `environments/source/`
@@ -83,11 +99,11 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   `assets/env/rust-yards-1/`. Meshes named `col_*` get collision, `inv_*` get invisible collision
   (stair ramps, railing walls), `deco_*`/`far_*` none.
 
-## The Neon District (area 1, "the Avenue")
-- **How to get there:** in the overgrown city walk north up the main street into the fog at its
-  north end, or press F9 (dev warp) and pick The Neon District. The fog at the south end of the
-  avenue takes you back to the overgrown city.
-- The hub north of the overgrown city, at night in the rain. Laid out like the overgrown quarter (an
+## Downtown Vancouver (area 1, "the Avenue")
+- **How to get there:** in the Green District walk north up the main street into the fog at its
+  north end, or press F9 (dev warp) and pick Downtown Vancouver. The fog at the south end of the
+  avenue takes you back to the Green District.
+- The hub north of the Green District, at night in the rain. Laid out like the Green District (an
   avenue north, a cross street, a square where they meet) but with thinner streets (6 m road and
   2 m pavements) and lived in: shopfronts with lit windows, neon and lightbox signs (all made-up
   names), shutters with graffiti, vending machines, AC units under the windows, balconies with
@@ -115,7 +131,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Dev: `godot res://scenes/overgrown_1.tscn -- --capture=DIR --neon-trip` walks there and back;
   `godot res://scenes/neon_1.tscn -- --neon-capture=DIR` takes a screenshot tour.
 
-## The Dune Bazaar (area 1)
+## Marakkis (area 1)
 - **Getting there for now (temporary):** press **F9** anywhere in the game and then **3**
   (dev warp, `scripts/dev_warp.gd`, an autoload). Or open `scenes/dune_bazaar_1.tscn` in the
   editor and press Run Current Scene (F6 / Cmd+R). It isn't joined to the map yet: on the world map
@@ -123,10 +139,10 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - A sandstone market town on a mesa above a vast dune sea. Bright desert day, pixel sky with thin
   clouds (`shaders/desert_sky.gdshader`), heat shimmer on the horizon (`shaders/heat_haze.gdshader`,
   a band around Joshpyn that shifts what's behind it by whole pixels), sand grains blowing past.
-- Walk-through: arrive on the road from the east (the fog there blocks for now; Highkeep goes
+- Walk-through: arrive on the road from the east (the fog there blocks for now; Valxendo Keep goes
   behind it) > east gate with lanterns, a striped stall and a palm > the covered, lantern-lit souk >
   the market square (stalls, rugs, obelisk, oasis pool, the closed south gate = future sand road to
-  the Rust Yards) > the domed hall on the north side (closed doors and two meerkat statues: the
+  Industry Island) > the domed hall on the north side (closed doors and two meerkat statues: the
   meerkat elder's spot, marker `Markers/LeaderSpot_MeerkatElder`) > west gate > ruined colonnade >
   temple pylon > the overlook at the cliff edge.
 - Backdrop (looks only): the dune sea 40 m below, an avenue of meerkat statues leading to a giant
@@ -217,6 +233,6 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 |---|---|---|---|
 | waves_loop.ogg | https://opengameart.org/content/beach-ocean-waves (jasinski "alkaibeach" waves 1 to 3) | jasinski, uploaded by qubodup | CC0 |
 | fire_loop.ogg | https://opengameart.org/content/fireplace-sound-loop | pagdev | CC0 |
-| wind_loop.ogg (not used on the night beach) | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
+| wind_loop.ogg (not used in Lone Cove) | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
 
 - Volume levels are saved in Godot's user folder (`settings.cfg`), so they stick between plays.
