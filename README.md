@@ -54,6 +54,28 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   `overgrown-1/overgrown-1.glb` to `assets/env/overgrown-1/`. Meshes named `col_*` get collision.
 - Story flags and items carry between areas (`GameState`).
 
+## The Dune Bazaar (area 1)
+- **Getting there for now (temporary):** press **F9** anywhere in the game and then **3**
+  (dev warp, `scripts/dev_warp.gd`, an autoload). Or open `scenes/dune_bazaar_1.tscn` in the
+  editor and press Run Current Scene (F6 / Cmd+R). It isn't joined to the map yet: on the world map
+  it sits in the far north-west, reached from the castle road.
+- A sandstone market town on a mesa above a vast dune sea. Bright desert day, pixel sky with thin
+  clouds (`shaders/desert_sky.gdshader`), heat shimmer on the horizon (`shaders/heat_haze.gdshader`,
+  a band around Joshpyn that shifts what's behind it by whole pixels), sand grains blowing past.
+- Walk-through: arrive on the road from the east (the fog there blocks for now; Highkeep goes
+  behind it) > east gate with lanterns, a striped stall and a palm > the covered, lantern-lit souk >
+  the market square (stalls, rugs, obelisk, oasis pool, the closed south gate = future sand road to
+  the Rust Yards) > the domed hall on the north side (closed doors and two meerkat statues: the
+  meerkat elder's spot, marker `Markers/LeaderSpot_MeerkatElder`) > west gate > ruined colonnade >
+  temple pylon > the overlook at the cliff edge.
+- Backdrop (looks only): the dune sea 40 m below, an avenue of meerkat statues leading to a giant
+  meerkat sphinx about 1.25 km west (its head ~230 m up, wearing the striped royal headcloth),
+  pyramids, temple ruins and a fallen obelisk.
+- Rebuild it: `NORENDER=1 python3 dune_bazaar_1.py` in `environments/source/` (textures in
+  `dtex.py`), then copy `dune-bazaar-1/dune-bazaar-1.glb` to `assets/env/dune-bazaar-1/`.
+  `col_*` meshes get collision, `far_*` cast no shadows. Invisible walls follow the cliff edges
+  (`scripts/bazaar_area.gd`).
+
 ## Where things are
 - `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
   of the file. Edit it in any text editor; no code needed. Lines look like
