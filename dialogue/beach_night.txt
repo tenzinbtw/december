@@ -1,0 +1,90 @@
+# ============================================================================
+#  PLACEHOLDER DIALOGUE - not the real story. Tenzin is writing the story;
+#  every line below is a stand-in to test the systems. Replace freely.
+# ============================================================================
+#
+# BLOCKS
+#   === block_name | talk: npc_id | needs: flag, !other_flag | sets: flag
+#       Starts a block. Everything after the name is optional.
+#       talk:  which character this block is for when you walk up to them.
+#       needs: flags that must be on (or OFF, with !) for it to play.
+#       sets:  flags switched on as soon as the block starts playing.
+#       When you talk to someone, the FIRST block in this file that matches wins,
+#       so put the special cases above the general ones.
+#       Blocks with no talk: are only reached by a choice or a jump.
+#
+# LINES
+#   Name [expression]: the line of dialogue
+#       expression = neutral, happy, sad, angry, surprised or inquisitive.
+#       Leave out [expression] to keep the speaker's current face.
+#       A line with no "Name:" is narration (no name plate, no portrait).
+#
+# CHOICES (branching)
+#   ? What the player picks -> block_name
+#   ? Another option -> other_block | needs: has_phone | sets: chose_this
+#       Consecutive ? lines make one menu. Picking one jumps to that block.
+#       needs: hides the option unless the flags match (e.g. only if you have an item).
+#       sets:  flags switched on when that option is picked (remember the choice).
+#       "-> end" closes the conversation.
+#
+# JUMPS AND FLAGS
+#   -> block_name                     always jump to another block
+#   -> block_name | needs: flag       jump only if the flags match, otherwise carry on
+#   + flag_name                       switch a flag on
+#   - flag_name                       switch a flag off
+#   Flags are on/off words you make up (has_phone, trusted_tinturong...).
+#   Picking up an item sets its flag (see the item's pickup block).
+#
+#   Special blocks the game calls by name: intro, and the item pickup
+#   blocks named on each item (pickup_phone here).
+# ============================================================================
+
+=== intro | sets: woke_up
+The sound of waves. Firelight somewhere behind you.
+Joshpyn [surprised]: (PLACEHOLDER) ...Huh? Sand?
+Joshpyn [inquisitive]: (PLACEHOLDER) This isn't my room. Where am I?
+Joshpyn [sad]: (PLACEHOLDER) I need to find a way back home.
+
+=== pickup_phone | sets: has_phone
+You found a phone half-buried in the sand.
+Joshpyn [surprised]: (PLACEHOLDER) My phone! It must have come with me.
+Joshpyn [sad]: (PLACEHOLDER) ...No signal. Of course.
+
+# --- Tinturong, sitting by the bonfire (who's on the beach is a guess) ---
+
+=== tinturong_after_phone | talk: tinturong | needs: showed_phone
+Tinturong [happy]: (PLACEHOLDER) Try the city. Someone there knows more than me.
+
+=== tinturong_again | talk: tinturong | needs: met_tinturong
+Tinturong [neutral]: (PLACEHOLDER) Still here? Fire's warm. Take your time.
+-> tinturong_again_helper | needs: asked_for_help
+Tinturong [inquisitive]: (PLACEHOLDER) Thought you were figuring it out on your own?
+? (PLACEHOLDER) Show the phone. -> tinturong_phone | needs: has_phone
+? (PLACEHOLDER) Never mind. -> end
+
+=== tinturong_again_helper
+Tinturong [happy]: (PLACEHOLDER) Found anything? Stuff washes up here all the time.
+? (PLACEHOLDER) Show the phone. -> tinturong_phone | needs: has_phone
+? (PLACEHOLDER) Not yet. -> end
+
+=== tinturong_phone | sets: showed_phone
+Joshpyn [inquisitive]: (PLACEHOLDER) Do you know what this is? It's from where I live.
+Tinturong [surprised]: (PLACEHOLDER) Whoa. A glowing rectangle. Never seen one of those.
+Tinturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, someone might know more.
+-> end
+
+=== tinturong_first | talk: tinturong | sets: met_tinturong
+Tinturong [surprised]: (PLACEHOLDER) Oh! You're up. You were out cold by the water.
+Joshpyn [inquisitive]: (PLACEHOLDER) Where am I? How do I get home?
+Tinturong [inquisitive]: (PLACEHOLDER) Home? This is the beach. Everyone lives here.
+Joshpyn [angry]: (PLACEHOLDER) No, I mean my world. The human one.
+Tinturong [sad]: (PLACEHOLDER) Sorry, pal. Never heard of a way out.
+# --- example branch: the player's answer changes what Tinturong says later ---
+? (PLACEHOLDER) Can you help me look? -> tinturong_help | sets: asked_for_help
+? (PLACEHOLDER) I'll figure it out myself. -> tinturong_alone | sets: went_alone
+
+=== tinturong_help
+Tinturong [happy]: (PLACEHOLDER) Sure. Look around the sand. Stuff washes up here all the time.
+
+=== tinturong_alone
+Tinturong [sad]: (PLACEHOLDER) Suit yourself. I'll be by the fire.

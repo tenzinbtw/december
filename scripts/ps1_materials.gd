@@ -1,0 +1,55 @@
+class_name PS1Materials
+extends RefCounted
+## Swaps the StandardMaterial3Ds that Godot makes when it imports a .glb for
+## PS1-style shader materials (nearest texels + vertex snapping).
+## Call PS1Materials.apply(node) on any imported model.
+
+const OPAQUE := preload("res://shaders/ps1_opaque.gdshader")
+const CUTOUT := preload("res://shaders/ps1_cutout.gdshader")
+
+static var _cache: Dictionary = {}
+
+
+static func apply(root: Node) -> void:
+	for mi in _mesh_instances(root):
+		var mesh: Mesh = mi.mesh
+		if mesh == null:
+			continue
+		for i in mesh.get_surface_count():
+			var src: Material = mi.get_surface_override_material(i)
+			if src == null:
+				src = mesh.surface_get_material(i)
+			if src is StandardMaterial3D:
+				mi.set_surface_override_material(i, to_ps1(src))
+
+
+static func to_ps1(m: StandardMaterial3D) -> ShaderMaterial:
+	if _cache.has(m):
+		return _cache[m]
+	var cutout := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+	var s := ShaderMaterial.new()
+	s.shader = CUTOUT if cutout else OPAQUE
+	s.resource_name = m.resource_name
+	s.set_shader_parameter("albedo_color", m.albedo_color)
+	if m.albedo_texture:
+		s.set_shader_parameter("albedo_tex", m.albedo_texture)
+		s.set_shader_parameter("has_albedo_tex", true)
+	if m.emission_enabled:
+		s.set_shader_parameter("emission_color", m.emission)
+		s.set_shader_parameter("emission_energy", min(m.emission_energy_multiplier, 2.0))
+		if m.emission_texture:
+			s.set_shader_parameter("emission_tex", m.emission_texture)
+			s.set_shader_parameter("has_emission_tex", true)
+	s.set_shader_parameter("uv_scale", m.uv1_scale)
+	s.set_shader_parameter("uv_offset", m.uv1_offset)
+	_cache[m] = s
+	return s
+
+
+static func _mesh_instances(n: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if n is MeshInstance3D:
+		out.append(n)
+	for c in n.get_children():
+		out.append_array(_mesh_instances(c))
+	return out

@@ -1,0 +1,59 @@
+# December: night beach prototype (Godot 4.7)
+
+First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
+talk to Tinturong by the bonfire, and find his phone in the sand, which changes what
+Tinturong says. **All dialogue is placeholder** (marked `(PLACEHOLDER)`).
+
+## Open and run it
+1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
+2. Start Godot, click **Import**, pick this folder's `project.godot`, then **Import & Edit**.
+   The first open takes a minute while it imports the models.
+3. Press **F5** (or the play button, top right) to run.
+
+Or just run `build/December-Beach.exe` (Windows build, no install needed).
+
+## Controls
+| | Keyboard | Gamepad |
+|---|---|---|
+| Walk | WASD / arrow keys | left stick |
+| Swing camera | Q / E | right stick |
+| Talk / pick up / next line | Space or Enter | A |
+| PS1 vertex wobble on/off | V | |
+| Fullscreen | F11 | |
+| Quit | Esc | |
+
+## Where things are
+- `dialogue/beach_night.txt`: **all the lines**, in plain text. The format is explained at the top
+  of the file. Edit it in any text editor; no code needed. Lines look like
+  `Tinturong [happy]: Hello!` and the `[happy]` swaps the face on the model and in the portrait.
+  Flags (`needs:` / `sets:`) decide which conversation plays, which is how the phone changes the chat.
+- `scenes/main.tscn`: the beach scene. Move Tinturong, the phone, lights etc. in the editor.
+- `scripts/`: game logic (`game.gd` = flow and flags, `player.gd`, `npc.gd`, `item.gd`,
+  `dialogue_box.gd`, `character_model.gd` = faces and walk bob, `ps1_materials.gd` = the PS1 look).
+- `shaders/`: PS1 surface shader (nearest-neighbour texels, vertex snapping) and the night sky.
+- `assets/`: copies of the beach and character .glb files and face textures from the project folders.
+  If a character is updated, copy the new .glb / faces over the old ones.
+
+## How the PS1 look is done
+- The whole game renders at **480x270** and is scaled up with nearest-neighbour (window 1440x810, 3x;
+  fullscreen 1080p is exactly 4x). UI is drawn at the same low resolution with pixel fonts.
+- Every imported material is swapped for a small shader: nearest texture filtering, flat lambert light,
+  no specular, and vertices snapped to the low-res pixel grid (the wobble; V toggles it).
+- Compatibility renderer (OpenGL), so it runs on older and low-end Windows PCs too.
+- Bonfire embers are a particle effect. No rain on this beach yet (it would also be particles).
+
+## Guesses and shortcuts to review
+- **Tinturong is the one on the beach**: a guess. Any character can stand in (swap the model and faces).
+- **The item is Joshpyn's phone** (no signal): a guess that fits "he's from the human world".
+- **Walking is a bob + sway**, because the characters aren't rigged yet. Same for "waking up": he
+  tips up from lying on his back.
+- During a conversation the camera swings side-on to both characters; the portrait in the dialogue box
+  is a live close-up of the speaker's 3D face.
+- The moon is painted in the sky shader. No moon-path reflection on the sea yet.
+- Invisible walls keep you out of the sea and off the far ends of the beach.
+
+## Rebuilding the Windows .exe
+Editor: **Project > Export > Windows Desktop > Export Project** (install export templates when it asks).
+Command line: `godot --headless --path . --export-release "Windows Desktop" build/December-Beach.exe`
+
+Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in `assets/fonts/`).
