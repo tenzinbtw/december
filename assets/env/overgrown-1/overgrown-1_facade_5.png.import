@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2lsnt4oxiwsd"
-path.s3tc="res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.s3tc.ctex"
-path.etc2="res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.etc2.ctex"
+path="res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "b8674119733f7f4fe191b66d9377d656"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/overgrown-1/overgrown-1_facade_5.png"
-dest_files=["res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.s3tc.ctex", "res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.etc2.ctex"]
+dest_files=["res://.godot/imported/overgrown-1_facade_5.png-9a92e6876d224315011d035e4a4edcf2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

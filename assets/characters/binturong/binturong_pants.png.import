@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3jufv1ntwnjn"
-path.s3tc="res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.s3tc.ctex"
-path.etc2="res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.etc2.ctex"
+path="res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "b5a62d1b3129af04b4fac4532792d7ad"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/binturong/binturong_pants.png"
-dest_files=["res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.s3tc.ctex", "res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.etc2.ctex"]
+dest_files=["res://.godot/imported/binturong_pants.png-767717ce80598fbc9dca279bee771dc0.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

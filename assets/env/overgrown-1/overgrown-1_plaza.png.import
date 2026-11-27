@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2381nacjr4jx"
-path.s3tc="res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.s3tc.ctex"
-path.etc2="res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.etc2.ctex"
+path="res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "8a29dd97b614c7a58fd4ac257a2e29e1"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/overgrown-1/overgrown-1_plaza.png"
-dest_files=["res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.s3tc.ctex", "res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.etc2.ctex"]
+dest_files=["res://.godot/imported/overgrown-1_plaza.png-df9d3ffe5b1b5552d10d30ebb013f703.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

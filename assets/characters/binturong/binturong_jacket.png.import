@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqk3pvtffv05i"
-path.s3tc="res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.s3tc.ctex"
-path.etc2="res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.etc2.ctex"
+path="res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "8ca4ead403e5af2f09e82773d615cc60"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/binturong/binturong_jacket.png"
-dest_files=["res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.s3tc.ctex", "res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.etc2.ctex"]
+dest_files=["res://.godot/imported/binturong_jacket.png-8f9f8b8d1d58d99f29d014ee331a86fd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

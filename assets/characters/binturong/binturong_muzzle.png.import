@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baltp0j8q661a"
-path.s3tc="res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.s3tc.ctex"
-path.etc2="res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.etc2.ctex"
+path="res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "1cd0663c71aaadc8484469a919fd246b"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/binturong/binturong_muzzle.png"
-dest_files=["res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.s3tc.ctex", "res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.etc2.ctex"]
+dest_files=["res://.godot/imported/binturong_muzzle.png-ff99b8237d1f42b2463190d759f7325c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci3kangxym30s"
-path.s3tc="res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.etc2.ctex"
+path="res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "42e60e85b39a66ddb9a3f26b40a0b677"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_shoe.png"
-dest_files=["res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.s3tc.ctex", "res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_shoe.png-72116595799646ebb281eade5fa0ce83.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

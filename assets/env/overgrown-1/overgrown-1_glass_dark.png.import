@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bln1kmit84pxm"
-path.s3tc="res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.s3tc.ctex"
-path.etc2="res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.etc2.ctex"
+path="res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "605a6cc0d02e6ddf84bcbccd03f8921f"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/overgrown-1/overgrown-1_glass_dark.png"
-dest_files=["res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.s3tc.ctex", "res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.etc2.ctex"]
+dest_files=["res://.godot/imported/overgrown-1_glass_dark.png-b797ab37ff4e040deb7172452895f408.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8stqewbo7lso"
-path.s3tc="res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.etc2.ctex"
+path="res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "510901d5362c1d3d66419a74f8521f60"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_quill.png"
-dest_files=["res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.s3tc.ctex", "res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_quill.png-c9b900f0a637cdefb8976a971f4135ed.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

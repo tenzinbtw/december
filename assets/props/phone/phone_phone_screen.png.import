@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8kh8go3dv0o3"
-path.s3tc="res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.s3tc.ctex"
-path.etc2="res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.etc2.ctex"
+path="res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "f2c00fb4e77020aa95264973ca9f7f89"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/props/phone/phone_phone_screen.png"
-dest_files=["res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.s3tc.ctex", "res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.etc2.ctex"]
+dest_files=["res://.godot/imported/phone_phone_screen.png-f5701483fd533b89ce0cbf5f3a047238.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

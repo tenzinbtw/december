@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlhjmvb4h5y73"
-path.s3tc="res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.s3tc.ctex"
-path.etc2="res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.etc2.ctex"
+path="res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "7c1daef5f38b33e257e3d7f9f75e7a17"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/overgrown-1/overgrown-1_foliage.png"
-dest_files=["res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.s3tc.ctex", "res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.etc2.ctex"]
+dest_files=["res://.godot/imported/overgrown-1_foliage.png-b6a47f126b8e0cc69206de98b3851d27.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

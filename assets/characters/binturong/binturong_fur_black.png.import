@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd6ln8s7ey3vv"
-path.s3tc="res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.s3tc.ctex"
-path.etc2="res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.etc2.ctex"
+path="res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "ecd103772065644456d10a511e48e2cc"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/binturong/binturong_fur_black.png"
-dest_files=["res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.s3tc.ctex", "res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.etc2.ctex"]
+dest_files=["res://.godot/imported/binturong_fur_black.png-65484c58e5c76fddfd964a2ad18175cf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

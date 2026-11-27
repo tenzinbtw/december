@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csnt662htmdfg"
-path.s3tc="res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.etc2.ctex"
+path="res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "4cde91fcf5b220c48532cb54d4112267"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_face_neutral.png"
-dest_files=["res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.s3tc.ctex", "res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_face_neutral.png-d05f503906c506c2f6184fba4118a359.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

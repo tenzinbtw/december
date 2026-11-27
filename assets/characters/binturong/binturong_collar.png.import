@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4qy5uav8w1oq"
-path.s3tc="res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.s3tc.ctex"
-path.etc2="res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.etc2.ctex"
+path="res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "aaaf69779667d02e49e8e6250978d1e7"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/binturong/binturong_collar.png"
-dest_files=["res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.s3tc.ctex", "res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.etc2.ctex"]
+dest_files=["res://.godot/imported/binturong_collar.png-f7606d15d706e8d2b5bb8634badade97.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

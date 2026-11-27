@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp5n6frh8w5xf"
-path.s3tc="res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.etc2.ctex"
+path="res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "5b23b5dda7e1fa09972f105c7d41b6b0"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_bag.png"
-dest_files=["res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.s3tc.ctex", "res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_bag.png-012f03c18672bd9e46e9f89b374e1326.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

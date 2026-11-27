@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn2ijdwinvvja"
-path.s3tc="res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.etc2.ctex"
+path="res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "45e16f4edd8975911e3668e5abb7ebfe"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_strap.png"
-dest_files=["res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.s3tc.ctex", "res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_strap.png-137681948d47b98c3f47b72bbe33a3a0.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf05d8s01jbx3"
-path.s3tc="res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.s3tc.ctex"
-path.etc2="res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.etc2.ctex"
+path="res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acdb8b51f6f4cad8b8dd842fffc77542"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/beach-night_deckchair.png"
-dest_files=["res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.s3tc.ctex", "res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.etc2.ctex"]
+dest_files=["res://.godot/imported/beach-night_deckchair.png-e4c79e09e86736cae7e340aa5bd79dd4.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

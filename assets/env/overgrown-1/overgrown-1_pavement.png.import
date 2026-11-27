@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqut6hkq2t1li"
-path.s3tc="res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.s3tc.ctex"
-path.etc2="res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.etc2.ctex"
+path="res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "03022304d650872261b1e5349bd298a1"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/overgrown-1/overgrown-1_pavement.png"
-dest_files=["res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.s3tc.ctex", "res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.etc2.ctex"]
+dest_files=["res://.godot/imported/overgrown-1_pavement.png-3a07b89495e5cb58c7a5c510ba3a489e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

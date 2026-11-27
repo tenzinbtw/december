@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsw8smx8jwwvg"
-path.s3tc="res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.s3tc.ctex"
-path.etc2="res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.etc2.ctex"
+path="res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "95305df4497d440c902a09b224194b91"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/beach-night_cliff.png"
-dest_files=["res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.s3tc.ctex", "res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.etc2.ctex"]
+dest_files=["res://.godot/imported/beach-night_cliff.png-e2304cbd2f6c146cf1a45f2762ac50da.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsaay3h7vvdlb"
-path.s3tc="res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.s3tc.ctex"
-path.etc2="res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.etc2.ctex"
+path="res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "df09c313e8dacd3d1c91d234a443f8df"
@@ -16,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/hedgehog/hedgehog_sleeve.png"
-dest_files=["res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.s3tc.ctex", "res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.etc2.ctex"]
+dest_files=["res://.godot/imported/hedgehog_sleeve.png-cf13f8db4e4fa657b3f220fba4f8894d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
