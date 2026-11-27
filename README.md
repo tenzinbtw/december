@@ -1,4 +1,4 @@
-# December: night beach + overgrown city + Rust Yards prototype (Godot 4.7)
+# December: night beach + overgrown city + Rust Yards + Neon District prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up on the night beach, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
@@ -48,7 +48,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   (`FallingLeaves` in `scenes/overgrown_1.tscn`) and a soft breeze loop plays.
 - Layout: a long main street north from the beach, a cross street with a plaza in the middle (a dry
   fountain with a big tree growing out of it). The fog at the north, west and east street ends is
-  where the next city areas will join (neon hub, slums, lantern valley), each its own scene so the
+  where the next city areas join (north = the Neon District; slums, lantern valley later), each its own scene so the
   game only loads one area at a time.
 - Rebuild it: `NORENDER=1 python3 overgrown_1.py` in `environments/source/`, then copy
   `overgrown-1/overgrown-1.glb` to `assets/env/overgrown-1/`. Meshes named `col_*` get collision.
@@ -82,6 +82,38 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   (textures in `rytex.py`), then copy `rust-yards-1/rust-yards-1.glb` and `smoke_puff.png` to
   `assets/env/rust-yards-1/`. Meshes named `col_*` get collision, `inv_*` get invisible collision
   (stair ramps, railing walls), `deco_*`/`far_*` none.
+
+## The Neon District (area 1, "the Avenue")
+- **How to get there:** in the overgrown city walk north up the main street into the fog at its
+  north end, or press F9 (dev warp) and pick The Neon District. The fog at the south end of the
+  avenue takes you back to the overgrown city.
+- The hub north of the overgrown city, at night in the rain. Laid out like the overgrown quarter (an
+  avenue north, a cross street, a square where they meet) but with thinner streets (6 m road and
+  2 m pavements) and lived in: shopfronts with lit windows, neon and lightbox signs (all made-up
+  names), shutters with graffiti, vending machines, AC units under the windows, balconies with
+  laundry and plants, laundry lines and cables over the street, parked scooters and bikes, bins,
+  beer crates, two vans, rooftop billboards and blinking antenna lights.
+- Lighting: apartment windows and signs glow; street lamps and coloured shop light spill are real
+  lights (no shadows, they fade out with distance). Rain falls round Joshpyn, with ripples.
+- **Wet roads:** a mirrored camera renders the lights into a tiny 160x90 picture and the road,
+  pavement and square read it back as chunky, posterised, dashed reflections
+  (`shaders/neon_wet.gdshader`, set up in `scripts/neon_area.gd`). Puddles reflect the most.
+- **The square:** a neon pylon with ad screens, three food carts (two steaming), benches and paper
+  lanterns strung across it.
+- **Two dead-end alleys:** west off the avenue just past the start, and north off the cross street
+  on the east side. Bins, crates, laundry and a single bulb over a back door.
+- **The pig's casino** (the Golden Snout, placeholder name) is on the east side of the avenue north
+  of the square: marquee canopy with chaser bulbs, red carpet, velvet ropes, two gold pig statues
+  and glowing gold doors. The `CasinoSpot` marker by the doors is where the pig boss will stand.
+- The fogs at the north, west and east street ends are closed for now (future areas).
+- Sound: `neon_rain_loop.wav` (rain hiss, drips, low city hum, faint neon buzz) from
+  `tools/make_neon_sfx.py`.
+- Rebuild it: `python3 neon_1.py` in the project's `environments/source/` (textures in `ntex.py`),
+  then copy `neon-1/neon-1.glb` and the three `*_wet.png` masks to `assets/env/neon-1/`.
+  Meshes are merged per material in 16 m (ground) / 32 m (everything else) pieces. Empties
+  `lamp_*` and `glow_RRGGBB_*` become lights, `steam_*` food-cart steam, `spot_casino` the marker.
+- Dev: `godot res://scenes/overgrown_1.tscn -- --capture=DIR --neon-trip` walks there and back;
+  `godot res://scenes/neon_1.tscn -- --neon-capture=DIR` takes a screenshot tour.
 
 ## The Dune Bazaar (area 1)
 - **Getting there for now (temporary):** press **F9** anywhere in the game and then **3**

@@ -44,6 +44,9 @@ height = 1.2
 [sub_resource type="BoxShape3D" id="BeachExitShape"]
 size = Vector3(20, 4, 1.1)
 
+[sub_resource type="BoxShape3D" id="NeonExitShape"]
+size = Vector3(20, 4, 1.1)
+
 [sub_resource type="BoxShape3D" id="YardsExitShape"]
 size = Vector3(1.1, 4, 20)
 
@@ -157,6 +160,14 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="YardsExit"]
 shape = SubResource("YardsExitShape")
 
+[node name="NeonExit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -102.55)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NeonExit"]
+shape = SubResource("NeonExitShape")
+
 [node name="Spawns" type="Node3D" parent="."]
 
 [node name="from_beach" type="Marker3D" parent="Spawns"]
@@ -164,6 +175,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -2)
 
 [node name="from_yards" type="Marker3D" parent="Spawns"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0.3, -52)
+
+[node name="from_neon" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3, -97)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 collision_mask = 15
