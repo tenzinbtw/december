@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpb7j6474ch06"
-path="res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.ctex"
+path.s3tc="res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.s3tc.ctex"
+path.etc2="res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "29974075c2d29f5f2313ad3546163666"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/env/beach-night_beach_grass.png"
-dest_files=["res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.ctex"]
+dest_files=["res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.s3tc.ctex", "res://.godot/imported/beach-night_beach_grass.png-d0ec000a7d558bfef7c6f141c16e8914.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
