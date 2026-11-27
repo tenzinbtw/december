@@ -229,6 +229,58 @@ func _city_trip() -> void:
 	await walk_to(Vector3(0, 0, 9), 4.5)
 
 
+func _neon_trip() -> void:
+	# dev: overgrown north fog -> loading screen -> Neon District walk -> back to the city
+	await wait(1.0)
+	var pl: Player = game.player
+	if game.scene_file_path.ends_with("overgrown_1.tscn"):
+		if GameState.flags.get("_toured_neon", false):
+			await wait(1.0)
+			print("back in the city at ", pl.global_position)
+			await shot("back_in_city")
+			get_tree().quit()
+			return
+		pl.global_position = Vector3(0, 0.5, -92)
+		await wait(0.5)
+		await walk_to(Vector3(0, 0, -106), 4.0)
+		await shot("loading_to_neon")
+		return
+	# in the Neon District
+	await wait(1.0)
+	print("arrived in neon at ", pl.global_position)
+	await shot("neon_arrive")
+	await walk_to(Vector3(0, 0, -30), 12.0)
+	print("avenue ", pl.global_position)
+	await walk_to(Vector3(-1, 0, -19.2), 4.0)
+	await walk_to(Vector3(-13, 0, -19.2), 6.0)
+	print("alley end ", pl.global_position)
+	await shot("neon_alley")
+	await walk_to(Vector3(-1, 0, -19.2), 6.0)
+	await walk_to(Vector3(2, 0, -44), 10.0)
+	print("square ", pl.global_position, " y=", pl.global_position.y)
+	await walk_to(Vector3(0, 0, -64), 10.0)
+	await walk_to(Vector3(4, 0, -80), 8.0)
+	print("casino forecourt ", pl.global_position)
+	await walk_to(Vector3(9, 0, -80), 3.0)
+	print("pushed toward casino door ", pl.global_position)
+	await shot("neon_casino")
+	await walk_to(Vector3(4, 0, -88), 4.0)
+	await walk_to(Vector3(0, 0, -96), 8.0)
+	print("north fog ", pl.global_position)
+	await walk_to(Vector3(-2, 0, -48), 16.0)
+	await walk_to(Vector3(-31, 0, -48), 12.0)
+	print("west fog ", pl.global_position)
+	await walk_to(Vector3(24.5, 0, -48), 20.0)
+	await walk_to(Vector3(25.2, 0, -62), 8.0)
+	print("north alley end ", pl.global_position)
+	await walk_to(Vector3(25.2, 0, -48), 8.0)
+	await walk_to(Vector3(31, 0, -48), 8.0)
+	print("east fog ", pl.global_position)
+	GameState.flags["_toured_neon"] = true
+	await walk_to(Vector3(0, 0, -48), 12.0)
+	await walk_to(Vector3(0, 0, 12), 22.0)
+
+
 func _step_test() -> void:
 	# dev: stepping up kerbs and the plaza edge, and the jump lean
 	await wait(1.0)
@@ -288,6 +340,9 @@ func _run() -> void:
 		return
 	if OS.get_cmdline_user_args().has("--step-test"):
 		await _step_test()
+		return
+	if OS.get_cmdline_user_args().has("--neon-trip"):
+		await _neon_trip()
 		return
 	if OS.get_cmdline_user_args().has("--city-trip"):
 		await _city_trip()
