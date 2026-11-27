@@ -127,6 +127,9 @@ func _head_delta() -> Transform3D:
 ## Call every frame with the current walk speed (0..1).
 var hold_pose := false
 var airborne := false   # mid-jump: freeze on the walk's in-the-air frame
+var _air_frame := 2     # 2 = left leg leads, 6 = right leg leads (see rig.py HOP)
+var _air_lean := 0.0
+var _last_air_left := false
 
 
 func animate_walk(delta: float, amount: float) -> void:
@@ -136,10 +139,24 @@ func animate_walk(delta: float, amount: float) -> void:
 		# rigged: stepped walk / idle clips from characters/rig/rig.py
 		if airborne:
 			if _anim.current_animation != "walk" or _anim.is_playing():
+				# jump off whichever foot the walk was on: first hop of the cycle
+				# leads with the left leg (frame 2 in the air), second with the right
+				# (frame 6). Standing still, he alternates.
+				var left: bool
+				if _anim.current_animation == "walk" and _anim.is_playing():
+					left = fmod(_anim.current_animation_position * 12.0, 8.0) < 4.0
+				else:
+					left = not _last_air_left
+				_last_air_left = left
+				_air_frame = 2 if left else 6
+				_air_lean = 0.09 if left else -0.09
 				_anim.play("walk")
-				_anim.seek(2.0 / 12.0, true)   # frame 2 of the hop = airtime pose
+				_anim.seek(_air_frame / 12.0, true)
 				_anim.pause()
+			# lean a little to that side while in the air
+			_model.rotation.z = lerp(_model.rotation.z, _air_lean, clampf(delta * 14.0, 0.0, 1.0))
 			return
+		_model.rotation.z = lerp(_model.rotation.z, 0.0, clampf(delta * 14.0, 0.0, 1.0))
 		var want := "walk" if amount > 0.05 else "idle"
 		if _anim.current_animation != want or not _anim.is_playing():
 			_anim.play(want)

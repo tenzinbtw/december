@@ -9,6 +9,9 @@ extends CharacterBody3D
 @export var jump_speed := 3.4
 ## Seconds between footprints while walking (about one per hop of the walk cycle).
 @export var step_time := 0.333
+## Ledges up to this tall (kerbs, the plaza edge, roots, low rubble) are stepped
+## straight up onto instead of blocking him.
+@export var step_height := 0.35
 
 signal jumped
 signal kicked(ball: RigidBody3D)
@@ -56,7 +59,15 @@ func _physics_process(delta: float) -> void:
 		jumped.emit()
 	else:
 		velocity.y = -0.5
+	var stepped_up := _try_step_up(delta)
+	var keep := velocity
+	if stepped_up:
+		velocity.x = 0.0   # already moved forward onto the ledge this frame
+		velocity.z = 0.0
 	move_and_slide()
+	if stepped_up:
+		velocity.x = keep.x
+		velocity.z = keep.z
 	_kick_things()
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
@@ -80,6 +91,34 @@ func _physics_process(delta: float) -> void:
 	else:
 		_step_t = step_time * 0.5
 	_find_nearest()
+
+
+## Walking into a low ledge: if there's room above it and floor on top, hop the
+## body up onto it (capsules can't climb anything taller than a few centimetres).
+func _try_step_up(delta: float) -> bool:
+	if not is_on_floor() or velocity.y > 0.0:
+		return false
+	var h := Vector3(velocity.x, 0, velocity.z) * delta
+	if h.length() < 0.001:
+		return false
+	# look a little further ahead than one frame so slow walking still finds the edge
+	var probe := h.normalized() * maxf(h.length(), 0.08)
+	if not test_move(global_transform, probe):
+		return false                      # nothing in the way
+	var up := Vector3.UP * step_height
+	if test_move(global_transform, up):
+		return false                      # no headroom
+	var raised := global_transform.translated(up)
+	if test_move(raised, probe):
+		return false                      # still blocked higher up: it's a wall
+	var col := KinematicCollision3D.new()
+	var ahead := raised.translated(h)
+	if not test_move(ahead, -up * 1.01, col):
+		return false                      # nothing to stand on
+	if col.get_normal().y < 0.7:
+		return false                      # too steep to stand on
+	global_position = ahead.origin + col.get_travel()
+	return true
 
 
 func _footprint(_landing: bool) -> void:

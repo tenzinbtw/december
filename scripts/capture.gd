@@ -229,7 +229,32 @@ func _city_trip() -> void:
 	await walk_to(Vector3(0, 0, 9), 4.5)
 
 
+func _step_test() -> void:
+	# dev: stepping up kerbs and the plaza edge, and the jump lean
+	await wait(1.0)
+	var pl: Player = game.player
+	pl.global_position = Vector3(0, 0.5, -34)
+	await wait(0.5)
+	await walk_to(Vector3(0, 0, -43), 5.0)
+	print("plaza step: y=", pl.global_position.y, " z=", pl.global_position.z)
+	await walk_to(Vector3(0, 0, -30), 5.0)
+	await walk_to(Vector3(6.5, 0, -30), 5.0)
+	print("kerb step: y=", pl.global_position.y, " x=", pl.global_position.x)
+	for k in 4:
+		Input.action_press("move_forward")
+		await wait(0.25 + 0.17 * k)
+		await tap("jump")
+		await wait(0.2)
+		await closeup("jump_%d" % k, pl.global_position + game.rig.global_basis.z * 2.5 + Vector3(0, 0.6, 0), pl.global_position + Vector3(0, 0.5, 0))
+		Input.action_release("move_forward")
+		await wait(0.6)
+	get_tree().quit()
+
+
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--step-test"):
+		await _step_test()
+		return
 	if OS.get_cmdline_user_args().has("--city-trip"):
 		await _city_trip()
 		return

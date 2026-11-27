@@ -20,6 +20,9 @@ func _area_setup() -> void:
 	for mi: MeshInstance3D in city.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with("col_"):
 			mi.create_trimesh_collision()
+		if mi.name in ["deco_grass_patch", "deco_lane_dash"]:
+			# flat ground decals: their shadow on the road under them striped and flickered
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.name.begins_with("far_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
