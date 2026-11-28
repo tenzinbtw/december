@@ -82,14 +82,14 @@ func _run() -> void:
 	var cams := [
 		["cam_castle_aerial", Vector3(48, 46, 30), Vector3(0, 6, -8)],
 		["cam_castle_front", Vector3(0, 14, 78), Vector3(0, 10, 20)],
-		["cam_village_aerial", Vector3(-40, 30, 125), Vector3(0, 0, 70)],
+		["cam_meadow_aerial", Vector3(-40, 30, 125), Vector3(0, 0, 70)],
 		["cam_keep", Vector3(-14, 9, 2), Vector3(0, 14, -26)],
 	]
 	var views := [
 		["arrival", 0, 106, 0, 6],
-		["village", 0, 90, 0, 4],
-		["crossroads", 2, 76, 20, 4],
-		["windmill", 22, 82, -60, 6],
+		["road_north", 0, 90, 0, 4],
+		["meadow", 2, 76, 20, 4],
+		["castle_from_meadow", 22, 82, -20, 6],
 		["approach", 0, 58, 0, 8],
 		["drawbridge", 0, 47, 0, 10],
 		["gate_inside", 0, 32, 0, 6],
