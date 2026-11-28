@@ -252,8 +252,10 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
   straw dummies, archery targets and weapon racks, striped pavilions, a cart) > stairs on both
   sides of the gate up to the wall walk > the grand stair up to the keep's terrace > the great door
   between two crowned wolf statues (marker `Markers/LeaderSpot_WolfKing`, where the wolf king will stand).
-- A railing of invisible wall stops Joshpyn walking into the moat; the edge of the meadow has
-  invisible walls too (the hills beyond are backdrop).
+- The castle is compact (about 60 x 56 m inside the walls) and the moat runs all the way round it.
+  The grass outside the moat is walkable on every side; a low stone kerb (with an invisible railing
+  above it) lines both banks so Joshpyn can't fall in. The edge of the meadow has invisible walls
+  too (the hills beyond are backdrop).
 - Backdrop (looks only): rolling hills, toy trees, two far towers, snowy mountains, puffy clouds.
 - Rebuild it: `python3 valxendo_keep_1.py` in the project's `environments/source/` (textures in
   `vtex.py`), then copy `valxendo-keep-1/valxendo-keep-1.glb` to `assets/env/valxendo-keep-1/`.

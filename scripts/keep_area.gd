@@ -64,6 +64,10 @@ func _area_ambience() -> void:
 
 
 func _area_process(delta: float) -> void:
+	# safety net: if Joshpyn ever ends up in the moat or below the ground, put him back on the road
+	if player.global_position.y < -6.0 and not busy:
+		player.global_position = $Spawns/from_city.global_position + Vector3.UP * 0.5
+		player.velocity = Vector3.ZERO
 	if sails:
 		sails.rotate_object_local(Vector3.RIGHT, delta * 0.6)
 
