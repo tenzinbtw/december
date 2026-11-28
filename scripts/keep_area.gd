@@ -2,7 +2,7 @@ extends Game
 ## Valxendo Keep, area 1: the grey wolf king's toy castle on a bright, breezy day.
 ## Arrive from the south (the road from Downtown Vancouver) through a meadow village, cross the
 ## moat on the drawbridge, through the gatehouse into the courtyard, up the grand stair to the keep.
-## The west road leads to Marakkis; the east road (Kart Park) is closed for now.
+## The west road leads to Marakkis; the east road to Kart Park.
 ## The model comes from environments/source/valxendo_keep_1.py (mesh names: col_* = collision,
 ## inv_* = hidden collision (stair ramps, railings), deco_* = looks only, far_* = backdrop).
 
@@ -56,6 +56,7 @@ func _area_setup() -> void:
 				m.set_shader_parameter("sway_anchor", SWAY[m.resource_name][1])
 	$CityExit.body_entered.connect(_on_city_exit)
 	$BazaarExit.body_entered.connect(_on_bazaar_exit)
+	$KartExit.body_entered.connect(_on_kart_exit)
 	_build_walls()
 
 
@@ -94,6 +95,14 @@ func _on_bazaar_exit(body: Node3D) -> void:
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/dune_bazaar_1.tscn", "from_highkeep", "Marakkis")
+
+
+## The fog on the east road leads to Kart Park.
+func _on_kart_exit(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/kart_park_1.tscn", "from_keep", "Kart Park")
 
 
 ## Invisible walls round the edge of the walkable meadow (the hills beyond are backdrop).

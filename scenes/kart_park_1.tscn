@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/kart_park_area.gd" id="area"]
+[ext_resource type="PackedScene" path="res://assets/env/kart-park-1/kart-park-1.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/characters/hedgehog/hedgehog.glb" id="hedgehog"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="player"]
+[ext_resource type="Script" path="res://scripts/character_model.gd" id="charmodel"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="rig"]
+[ext_resource type="Script" path="res://scripts/dialogue_box.gd" id="box"]
+[ext_resource type="Script" path="res://scripts/cues.gd" id="cues"]
+[ext_resource type="Script" path="res://scripts/inventory.gd" id="inv"]
+[ext_resource type="Script" path="res://scripts/fog_wall.gd" id="fog"]
+[ext_resource type="Shader" path="res://shaders/desert_sky.gdshader" id="skyshader"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("skyshader")
+shader_parameter/top_color = Color(0.2, 0.45, 0.88, 1)
+shader_parameter/mid_color = Color(0.46, 0.7, 0.95, 1)
+shader_parameter/horizon_color = Color(0.84, 0.92, 0.97, 1)
+shader_parameter/below_color = Color(0.45, 0.62, 0.34, 1)
+shader_parameter/cloud_color = Color(1, 1, 1, 1)
+shader_parameter/cloud_shade = Color(0.84, 0.9, 0.97, 1)
+shader_parameter/cloud_cover = 0.3
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.85, 0.95, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.84, 0.9, 0.96, 1)
+fog_density = 0.0007
+fog_sky_affect = 0.0
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.3
+height = 1.2
+
+[sub_resource type="BoxShape3D" id="ExitShape_KeepExit"]
+size = Vector3(9, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="ExitShape_BangbooExit"]
+size = Vector3(9, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="ExitShape_MujiExit"]
+size = Vector3(7, 4, 1.1)
+
+[node name="KartPark" type="Node3D"]
+script = ExtResource("area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.9
+shadow_enabled = true
+shadow_bias = 0.4
+shadow_normal_bias = 4.0
+directional_shadow_max_distance = 120.0
+
+[node name="Park" parent="." instance=ExtResource("model")]
+
+[node name="FogWest" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -84, 0, 10)
+script = ExtResource("fog")
+width = 10.0
+height = 6.0
+fog_color = Color(0.84, 0.9, 0.96, 1)
+
+[node name="FogSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 90)
+script = ExtResource("fog")
+width = 10.0
+height = 6.0
+fog_color = Color(0.84, 0.9, 0.96, 1)
+
+[node name="FogEast" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 94, 0, 30)
+script = ExtResource("fog")
+width = 8.0
+height = 6.0
+fog_color = Color(0.84, 0.9, 0.96, 1)
+
+[node name="KeepExit" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -83.3, 1.5, 10)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KeepExit"]
+shape = SubResource("ExitShape_KeepExit")
+
+[node name="BangbooExit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 1.5, 89.3)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BangbooExit"]
+shape = SubResource("ExitShape_BangbooExit")
+
+[node name="MujiExit" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 93.3, 1.5, 30)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MujiExit"]
+shape = SubResource("ExitShape_MujiExit")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="from_keep" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -76, 0.3, 10)
+
+[node name="from_bangboo" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0.3, 84)
+
+[node name="from_muji" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 88, 0.3, 30)
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="LeaderSpot_Horse" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0.05, 25)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+collision_mask = 15
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 1, 10)
+script = ExtResource("player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Model" type="Node3D" parent="Player"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("charmodel")
+faces_dir = "res://assets/characters/hedgehog/faces"
+
+[node name="hedgehog" parent="Player/Model" instance=ExtResource("hedgehog")]
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("rig")
+target = NodePath("../Player")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.97437, 0.22495, 0, -0.22495, 0.97437, 0, 0, 0)
+collision_mask = 1
+spring_length = 4.4
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+fov = 55.0
+near = 0.1
+far = 7000.0
+
+[node name="Cues" type="Node" parent="."]
+script = ExtResource("cues")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Items" type="Label" parent="UI"]
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 200.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.7, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+text = "[I] Items: 0"
+
+[node name="Help" type="Label" parent="UI"]
+offset_left = 6.0
+offset_top = 254.0
+offset_right = 474.0
+offset_bottom = 268.0
+theme_override_colors/font_color = Color(0.7, 0.75, 0.9, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+text = "WASD move  Space jump  E talk/pick up  I items  Mouse look  Esc menu"
+
+[node name="Prompt" type="Label" parent="UI"]
+offset_left = 140.0
+offset_top = 226.0
+offset_right = 340.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+text = "[E] Talk"
+
+[node name="DialogueBox" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("box")
+
+[node name="Inventory" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("inv")
+
+[node name="Fade" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

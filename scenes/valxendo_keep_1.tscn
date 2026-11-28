@@ -69,14 +69,14 @@ height = 6.0
 fog_color = Color(0.86, 0.92, 0.96, 1)
 
 [node name="FogWest" type="Node3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -74, 0, 78)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 78)
 script = ExtResource("fog")
 width = 12.0
 height = 6.0
 fog_color = Color(0.86, 0.92, 0.96, 1)
 
 [node name="FogEast" type="Node3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 74, 0, 78)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 74, 0, 78)
 script = ExtResource("fog")
 width = 12.0
 height = 6.0
@@ -98,13 +98,24 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BazaarExit"]
 shape = SubResource("ExitShape")
 
+[node name="KartExit" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 73.3, 1.5, 78)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KartExit"]
+shape = SubResource("ExitShape")
+
 [node name="Spawns" type="Node3D" parent="."]
 
 [node name="from_city" type="Marker3D" parent="Spawns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 108)
 
 [node name="from_bazaar" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -69, 0.3, 78)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -69, 0.3, 78)
+
+[node name="from_kartpark" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 69, 0.3, 78)
 
 [node name="Markers" type="Node3D" parent="."]
 
