@@ -245,8 +245,8 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
   Pale stone, fat round towers with tall royal-blue cone roofs, oversized merlons, banners, flags
   and bunting everywhere, all with the original Valxendo crest (a crowned grey wolf head on a blue
   shield, gold border).
-- Walk-through: the road from the city through a meadow village (timber cottages with big
-  coloured roofs, a turning windmill, a well and signpost at the crossroads) > the moat and the
+- Walk-through: the road from the city across an open meadow with toy trees and flowers (just the
+  castle, no village) > the moat and the
   wooden drawbridge > the gatehouse (two fat towers, raised portcullis, crest, big banners) > the
   courtyard (banner poles and bunting, a fountain with a little crowned wolf, a training yard with
   straw dummies, archery targets and weapon racks, striped pavilions, a cart) > stairs on both
