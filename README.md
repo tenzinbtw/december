@@ -37,10 +37,9 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 | Next line / pick a choice | Space, E, Enter or left click (W/S or arrows to move between choices) | A |
 | Items | I or Tab (Esc closes) | Y |
 | Look around (camera) | mouse (left/right arrows also swing it) | right stick |
-| Volume (effects, ambience, voices) | O | Back |
 | PS1 vertex wobble on/off | V | |
 | Fullscreen | F11 | |
-| Pause menu (resume, settings, quit) | Esc (Esc again resumes) | Start |
+| Pause menu (resume, settings: volume, fullscreen, wobble; quit) | Esc (Esc again resumes) | Start |
 | Free the mouse | open the pause menu; Resume (or a click in the game) grabs it again | |
 
 Space used to be "talk"; it's jump now, so talking moved to E (standard for walk-around games).

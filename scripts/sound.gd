@@ -1,6 +1,6 @@
 extends Node
 ## Autoload "Sound": sound effects, beach ambience and babble voices, each on
-## its own audio bus with its own volume (O opens the volume panel; levels are
+## its own audio bus with its own volume (set in the Esc pause menu's Settings; levels are
 ## saved to user://settings.cfg).
 ##
 ## Sound effects are made by tools/make_sfx.py; ambience is CC0 (see README).

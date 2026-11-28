@@ -22,7 +22,6 @@ var busy := false
 @onready var items_label: Label = $UI/Items
 @onready var help_label: Label = $UI/Help
 var showcase: ItemShowcase
-var volume_panel: VolumePanel
 @onready var fade: ColorRect = $UI/Fade
 @onready var cues: Cues = $Cues
 @onready var inv_screen: InventoryScreen = $UI/Inventory
@@ -39,11 +38,9 @@ var _last_surface := ""
 
 
 func _ready() -> void:
-	# the overlays first: input handling uses them from the very first event
+	# the overlay first: input handling uses it from the very first event
 	showcase = ItemShowcase.new()
 	$UI.add_child(showcase)
-	volume_panel = VolumePanel.new()
-	$UI.add_child(volume_panel)
 	dialogue = DialogueScript.load_file(dialogue_file) if dialogue_file != "" else DialogueScript.new()
 	_area_setup()
 	player.camera_rig = rig
@@ -166,27 +163,13 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if volume_panel == null or GameState.changing:
+	if showcase == null or GameState.changing:
 		return
 	if event.is_action_pressed("toggle_wobble"):
 		PauseMenu.toggle_wobble()
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-	elif event.is_action_pressed("volume_menu") or (volume_panel.visible and event.is_action_pressed("ui_cancel")):
-		get_viewport().set_input_as_handled()
-		if volume_panel.visible:
-			volume_panel.close()
-			Sound.play("inventory_close")
-			player.frozen = false
-			busy = false
-		elif not busy:
-			volume_panel.open()
-			Sound.play("inventory_open")
-			player.frozen = true
-			busy = true
-	elif volume_panel.visible:
-		return
 	elif event.is_action_pressed("inventory") or (inv_screen.visible and event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		if inv_screen.visible:
