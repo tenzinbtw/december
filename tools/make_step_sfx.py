@@ -264,10 +264,20 @@ def sandstone(k, land=False):
     return crunch(mix(tap, sandy, thud(120, s, 45) * 0.3))
 
 
+def snow(k, land=False):
+    """Packed snow: a soft, squeaky crunch (dense little grains, lowpassed, a muffled thud)."""
+    s = 0.17 if land else 0.13
+    crunchy = lowpass(grains(s, 26 + 4 * k, 0.003, 0.9), 0.45) * 0.8
+    squeak = tone(900 + 120 * k, s * 0.6, 30.0) * 0.08
+    body = thud(70, s, 45) * (0.6 if land else 0.25)
+    return crunch(mix(crunchy, squeak, body))
+
+
 SURFACES = {
     "wood": wood, "stairs_wood": stairs_wood, "rock": rock, "concrete": concrete,
     "asphalt": asphalt, "grass": grass, "rubble": rubble, "metal": metal, "grate": grate,
     "tin": tin, "wet": wet, "puddle": puddle, "mud": mud, "rug": rug, "sandstone": sandstone,
+    "snow": snow,
 }
 
 if __name__ == "__main__":

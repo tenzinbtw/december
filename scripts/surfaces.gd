@@ -50,6 +50,9 @@ const MATERIALS := {
 	"alley": "wet", "square": "wet", "casino_base": "concrete", "casino_wall": "concrete",
 	"shopwall": "concrete", "pylon": "metal", "van": "metal", "scooter": "metal", "bin": "metal",
 	"cart_wood": "wood", "gold": "metal", "carpet": "rug", "manhole": "metal",
+	# kart park, bangboo city, mount muji (each area also passes its own table)
+	"snow": "snow", "snow_path": "snow", "snow_cap": "snow", "kerb": "concrete", "bleacher": "metal",
+	"stone_step": "rock", "street": "rock", "planks": "wood",
 }
 
 ## The step sounds that exist (sand and wading come from make_sfx.py; sand has no

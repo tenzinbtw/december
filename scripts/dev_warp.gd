@@ -11,6 +11,9 @@ const AREAS := [
 	["Industry Island", "res://scenes/rust_yards_1.tscn", "from_city"],
 	["Downtown Vancouver", "res://scenes/neon_1.tscn", "from_city"],
 	["Valxendo Keep", "res://scenes/valxendo_keep_1.tscn", "from_city"],
+	["Kart Park", "res://scenes/kart_park_1.tscn", "from_keep"],
+	["Bangboo City", "res://scenes/bangboo_city_1.tscn", "from_city"],
+	["Mount Muji", "res://scenes/mount_muji_1.tscn", "from_bangboo"],
 ]
 
 var _layer: CanvasLayer

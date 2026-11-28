@@ -1,4 +1,4 @@
-# December: Lone Cove + Green District + Industry Island + Downtown Vancouver + Marakkis + Valxendo Keep prototype (Godot 4.7)
+# December: Lone Cove + Green District + Industry Island + Downtown Vancouver + Marakkis + Valxendo Keep + Kart Park + Bangboo City + Mount Muji prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up in Lone Cove, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
@@ -15,10 +15,10 @@ files keep their original working names so nothing else has to move:
 | Industry Island | `rust_yards_1.tscn`, `rust_yards_area.gd` | raccoon tinkerer |
 | Downtown Vancouver | `neon_1.tscn`, `neon_area.gd` | pig |
 | Marakkis | `dune_bazaar_1.tscn`, `bazaar_area.gd` | meerkat elder |
-| Bangboo City | (not built) | octopus |
-| Mount Muji | (not built) | snow leopard + panther |
+| Bangboo City | `bangboo_city_1.tscn`, `bangboo_area.gd` | octopus |
+| Mount Muji | `mount_muji_1.tscn`, `mount_muji_area.gd` | snow leopard + panther |
 | Valxendo Keep | `valxendo_keep_1.tscn`, `keep_area.gd` | wolf king |
-| Kart Park | (not built) | horse |
+| Kart Park | `kart_park_1.tscn`, `kart_park_area.gd` | horse |
 
 ## Open and run it
 1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
@@ -121,7 +121,8 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - **The pig's casino** (the Golden Snout, placeholder name) is on the east side of the avenue north
   of the square: marquee canopy with chaser bulbs, red carpet, velvet ropes, two gold pig statues
   and glowing gold doors. The `CasinoSpot` marker by the doors is where the pig boss will stand.
-- The fogs at the north, west and east street ends are closed for now (future areas).
+- The fog at the north end of the avenue goes to Valxendo Keep, the one at the east end of the cross
+  street to Bangboo City. The west fog is closed for now.
 - Sound: `neon_rain_loop.wav` (rain hiss, drips, low city hum, faint neon buzz) from
   `tools/make_neon_sfx.py`.
 - Rebuild it: `python3 neon_1.py` in the project's `environments/source/` (textures in `ntex.py`),
@@ -239,8 +240,8 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 ## Valxendo Keep (area 1)
 - **How to get there:** walk north up the Downtown Vancouver avenue into the fog at its north end,
   or east out of Marakkis along the road into the fog, or press **F9** and pick Valxendo Keep.
-  The fog on the south road goes back to Downtown Vancouver, the west road's fog to Marakkis.
-  The east road's fog (Kart Park) is closed for now.
+  The fog on the south road goes back to Downtown Vancouver, the west road's fog to Marakkis and
+  the east road's fog to Kart Park.
 - The grey wolf king's castle: a chunky, toy-like, bold-coloured castle on a bright breezy day.
   Pale stone, fat round towers with tall royal-blue cone roofs, oversized merlons, banners, flags
   and bunting everywhere, all with the original Valxendo crest (a crowned grey wolf head on a blue
@@ -262,3 +263,98 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
   Meshes named `col_*` get collision, `inv_*` hidden collision (stair ramps, railings).
 - Dev: `godot res://scenes/valxendo_keep_1.tscn -- --keep-capture=DIR` takes a screenshot tour
   (`--walk-test` walks the stairs, the moat railing and the drawbridge and prints where he ends up).
+
+## How the last three areas join up
+```
+Valxendo Keep --east road--> Kart Park --south road ("round the mountain")--> Bangboo City
+                               |  \                                            /    |
+                               |   east trail -> Mount Muji <- east path ----     west road
+                               |                 (back trail north = Kart Park)    |
+                                                                      Downtown Vancouver (east fog)
+```
+Every fog works both ways, so Kart Park, Bangboo City and Mount Muji are each one walk from the
+other two. F9 lists all three as well (7, 8, 9).
+
+All three are built the same way: a Python generator in the project's `environments/source/`
+(shared helpers in `kit.py`; textures in `ktex.py` for Kart Park and `jtex.py` for the two
+Japanese-inspired areas), then the .glb is copied to `assets/env/<area>/`. Each area script uses
+`scripts/area_util.gd` (PS1 materials, collision from `col_*` / `inv_*` meshes, footstep surfaces,
+invisible edge walls, lantern lights) and `scripts/area_capture.gd` for dev screenshots:
+`godot res://scenes/<scene>.tscn -- --area-capture=DIR` (add `--walk-test` to walk the stairs,
+bridges and railings and print where Joshpyn ends up). Sounds: `tools/make_area3_sfx.py` (kart
+engine, Kart Park and Bangboo City ambience) and `snow` in `tools/make_step_sfx.py`.
+
+## Kart Park (area 1)
+- **How to get there:** walk east out of Valxendo Keep along the road into the fog, north out of
+  Bangboo City up the north road, down the back trail from Mount Muji, or press **F9** and pick Kart Park.
+- An everyday North American go-kart track on a sunny afternoon, no fantasy theming: the west road
+  brings you into a parking lot (pickups, cars, a camper, a lot light, a big KART PARK sign on posts
+  and a power line along the road), past the clubhouse (snack window with a striped awning, ticket
+  window, picnic tables with umbrellas, a vending machine) to the track.
+- The track: asphalt with red/white kerbs on the corners, tyre walls on the outside of the bends,
+  a long main straight with a start/finish gantry (KART PARK, checkered line, start lights) and
+  painted grid boxes, then a twisty infield section with a hairpin. Chain-link fence between the
+  spectators and the track, with three gaps (one at the start line).
+- An aluminium grandstand with a red roof (walk up the rows), the race-control tower at its south
+  end with a checkered flag (marker `Markers/LeaderSpot_Horse` by its door, where the horse will
+  stand), a kart garage with KART RENTALS over the doors and eight rental karts parked on the apron.
+- **Four karts lap the track** (red, blue, yellow, green), slowing for the corners, keeping their
+  distance and stopping if Joshpyn walks out in front of them. Each has its own little two-stroke
+  engine sound that follows its speed (`kart_engine.wav`). The karts follow `kart_track.tres`,
+  the racing line written by the build script.
+- Floodlight poles, made-up billboards (TIRE BARN, FIZZ POP, BIG MOOSE BURGERS), pines and maples,
+  rolling hills with pine forest, a water tower, Valxendo Keep's blue towers far to the west and
+  Mount Muji far to the south-east.
+- Exits: west road = Valxendo Keep, south road = Bangboo City, east trail = Mount Muji.
+- Rebuild it: `python3 kart_park_1.py` in `environments/source/`, then copy `kart-park-1.glb`,
+  `kart.glb` and `kart_track.tres` to `assets/env/kart-park-1/`.
+
+## Bangboo City (area 1)
+- **How to get there:** walk east along the Downtown Vancouver cross street into the fog, south
+  from Kart Park, down the east path from Mount Muji, or press **F9** and pick Bangboo City.
+- A Japanese-inspired river town at dusk (original designs: made-up shop marks, no real writing or
+  brands). Arrive on the west road under a big red torii with stone lanterns, then **Lantern
+  Street**: dark-timber townhouses with lattice fronts and glowing shoji, shop curtains, hanging
+  signs, red and white paper lanterns under the eaves, strings of lanterns across the street and
+  tall red banners.
+- The riverside plaza (cherry trees, stone lanterns, benches, a little tea stall), then the **red
+  arched bridge** over the river (walk up and over it; railings keep Joshpyn out of the water,
+  which slowly flows). Rowboats tied up along the banks, a water wheel turning on the far bank.
+- **The octopus's mansion** on the east bank: a walled compound (white plaster walls with tiled
+  caps), a roofed gate with the octopus crest (an original round mon: a little octopus with eight
+  curled arms), a raked-gravel garden with stepping stones, a koi pond, pines and stone lanterns,
+  and the two-storey mansion with its veranda, lanterns and banners. Marker
+  `Markers/LeaderSpot_Octopus` at the foot of its steps.
+- The north road (cherry-tree avenue, a few houses) passes a little shrine (torii, lantern path,
+  shrine hall with a rope and bell) and a five-tier red pagoda on its way to Kart Park. The path on
+  the far bank goes east under another torii toward Mount Muji.
+- Lanterns are real lights that flicker a little; cherry petals drift down round Joshpyn; evening
+  sound of the river, crickets and a wind chime (`bangboo_loop.wav`).
+- Mount Muji fills the sky to the north-east, its snow cap pink in the sunset.
+- Rebuild it: `python3 bangboo_city_1.py` in `environments/source/`, then copy
+  `bangboo-city-1.glb` to `assets/env/bangboo-city-1/`.
+
+## Mount Muji (area 1)
+- **How to get there:** the east path out of Bangboo City, the east trail out of Kart Park, or
+  **F9** and pick Mount Muji.
+- A snowy mountainside on a clear, cold late afternoon, snow falling the whole time. Up the trail
+  from the valley (torii at the trailhead), past the **shrine terrace** (small shrine hall, a
+  sacred rock with a rope round it, a temple bell under a little roof, a rack of wooden prayer
+  plaques, stone lanterns), then the **torii stair**: 38 stone steps up a narrow gorge under a
+  tunnel of 15 red torii, 5 m up to 16 m.
+- **The shelf** at the top: the mountain lodge where the two leaders live (lit shoji, snowy roofs,
+  veranda, lanterns, a smoking chimney; markers `Markers/LeaderSpot_SnowLeopard` and
+  `Markers/LeaderSpot_Panther` either side of the door), a steaming **hot spring** with a rock rim,
+  a bamboo screen and a little hut, and a **lookout** deck over the valley (Bangboo City's lit
+  windows far below). The back trail north (through another torii) goes down to Kart Park.
+- The summit towers above to the north. Footsteps crunch in the snow (new `snow` surface).
+- Rebuild it: `python3 mount_muji_1.py` in `environments/source/`, then copy `mount-muji-1.glb`
+  to `assets/env/mount-muji-1/`.
+
+## Guesses to review (last three areas)
+- Times of day: Kart Park sunny afternoon, Bangboo City dusk (so the lanterns glow), Mount Muji
+  clear late afternoon with snowfall.
+- Which exits lead where (above), and that the karts stop for Joshpyn instead of running him over.
+- Leader spots: the horse by race control, the octopus at the mansion steps, the snow leopard and
+  panther either side of the lodge door. No leader models yet.
+

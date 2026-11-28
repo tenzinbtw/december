@@ -90,6 +90,7 @@ func _area_setup() -> void:
 	ripples.layers = 1 << (GROUND_LAYER - 1)
 	$CityExit.body_entered.connect(_on_city_exit)
 	$KeepExit.body_entered.connect(_on_keep_exit)
+	$BangbooExit.body_entered.connect(_on_bangboo_exit)
 
 
 ## One material per wet ground type: the PS1 look plus the reflection lookup.
@@ -253,3 +254,11 @@ func _on_keep_exit(body: Node3D) -> void:
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/valxendo_keep_1.tscn", "from_city", "Valxendo Keep")
+
+
+## The fog at the east end of the cross street leads to Bangboo City.
+func _on_bangboo_exit(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/bangboo_city_1.tscn", "from_city", "Bangboo City")
