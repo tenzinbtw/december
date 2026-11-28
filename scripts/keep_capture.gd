@@ -72,38 +72,39 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="): only = a.trim_prefix("--only=")
 	if "--walk-test" in OS.get_cmdline_user_args():
-		await walk("grand_stair", 0, 6, 0, 4.0)           # up the grand stair to the terrace (expect y ~4.5)
-		await walk("wall_stairs_w", -38, 33.2, -90, 6.0)    # west wall stairs (expect y ~8 at the top)
-		await walk("wall_stairs_e", 38, 33.2, 90, 6.0)      # east wall stairs
-		await walk("moat_railing", 20, 54, 0, 3.0)         # the moat railing stops him (expect z ~50.5)
-		await walk("drawbridge", 0, 56, 0, 8.0)            # over the bridge, through the gate
+		await walk("grand_stair", 0, 1, 0, 4.0)            # up the grand stair to the terrace (expect y ~4.5)
+		await walk("wall_stairs_w", -25.5, 23.0, -90, 4.2)    # west wall stairs (expect y ~8 at the top)
+		await walk("wall_stairs_e", 25.5, 23.0, 90, 4.2)      # east wall stairs
+		await walk("moat_kerb_out", 20, 46, 0, 3.0)        # outer kerb stops him (expect z ~38.8)
+		await walk("round_the_moat", -46, 40, 0, 25.0)     # all the way up the west side on grass (expect z ~-35 or less)
+		await walk("drawbridge", 0, 46, 0, 8.0)            # over the bridge, through the gate
 		get_tree().quit()
 		return
 	var cams := [
-		["cam_castle_aerial", Vector3(48, 46, 30), Vector3(0, 6, -8)],
-		["cam_castle_front", Vector3(0, 14, 78), Vector3(0, 10, 20)],
-		["cam_meadow_aerial", Vector3(-40, 30, 125), Vector3(0, 0, 70)],
-		["cam_keep", Vector3(-14, 9, 2), Vector3(0, 14, -26)],
+		["cam_castle_aerial", Vector3(40, 38, 22), Vector3(0, 4, -4)],
+		["cam_castle_front", Vector3(0, 12, 70), Vector3(0, 9, 10)],
+		["cam_meadow_aerial", Vector3(-55, 30, 95), Vector3(0, 0, 20)],
+		["cam_keep", Vector3(-10, 8, 4), Vector3(0, 12, -16)],
 	]
 	var views := [
 		["arrival", 0, 106, 0, 6],
-		["road_north", 0, 90, 0, 4],
-		["meadow", 2, 76, 20, 4],
-		["castle_from_meadow", 22, 82, -20, 6],
-		["approach", 0, 58, 0, 8],
-		["drawbridge", 0, 47, 0, 10],
-		["gate_inside", 0, 32, 0, 6],
-		["courtyard", 0, 22, 0, 8],
-		["training_yard", -14, 14, 70, 4],
-		["pavilions", 14, 18, -60, 4],
-		["fountain", -9, 14, -90, 8],
-		["grand_stair", 0, -2, 0, 14],
-		["keep_door", 0, -15, 0, 18, 5.5],
-		["terrace_back", 0, -15, 180, 4, 5.5],
-		["wall_stairs", -27, 22, 160, 10],
-		["wall_walk", -18, 36, 90, 2, 9.0],
-		["wall_walk_out", -26, 36, 180, 4, 9.0],
-		["west_road", -40, 78, 90, 4],
+		["road_north", 0, 80, 0, 4],
+		["approach", 0, 50, 0, 8],
+		["moat_side_grass", -48, 20, 0, 6],
+		["moat_corner", 50, -50, 135, 8],
+		["drawbridge", 0, 37, 0, 10],
+		["gate_inside", 0, 23, 0, 6],
+		["courtyard", 0, 19, 0, 8],
+		["training_yard", -8, 12, 70, 4],
+		["pavilions", 8, 16, -60, 4],
+		["fountain", -9, 12.5, -90, 8],
+		["grand_stair", 0, 6, 0, 14],
+		["keep_door", 0, -6, 0, 18, 5.5],
+		["terrace_back", 0, -6, 180, 4, 5.5],
+		["wall_stairs", -9, 15, 120, 10],
+		["wall_walk", -12, 26, 90, 2, 9.0],
+		["wall_walk_out", -18, 26, 180, 4, 9.0],
+		["behind_castle", 0, -50, 180, 6],
 	]
 	for c in cams:
 		if only == "" or String(c[0]).contains(only):

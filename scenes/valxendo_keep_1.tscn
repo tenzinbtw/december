@@ -109,7 +109,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -69, 0.3, 78)
 [node name="Markers" type="Node3D" parent="."]
 
 [node name="LeaderSpot_WolfKing" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -9.4)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 collision_mask = 15
