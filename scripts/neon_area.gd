@@ -89,6 +89,7 @@ func _area_setup() -> void:
 	rain.layers = 1 << (GROUND_LAYER - 1)
 	ripples.layers = 1 << (GROUND_LAYER - 1)
 	$CityExit.body_entered.connect(_on_city_exit)
+	$KeepExit.body_entered.connect(_on_keep_exit)
 
 
 ## One material per wet ground type: the PS1 look plus the reflection lookup.
@@ -244,3 +245,11 @@ func _on_city_exit(body: Node3D) -> void:
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/overgrown_1.tscn", "from_neon", "The Green District")
+
+
+## The fog at the north end of the avenue leads to Valxendo Keep.
+func _on_keep_exit(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/valxendo_keep_1.tscn", "from_city", "Valxendo Keep")

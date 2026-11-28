@@ -10,6 +10,7 @@ const AREAS := [
 	["Marakkis", "res://scenes/dune_bazaar_1.tscn", "from_highkeep"],
 	["Industry Island", "res://scenes/rust_yards_1.tscn", "from_city"],
 	["Downtown Vancouver", "res://scenes/neon_1.tscn", "from_city"],
+	["Valxendo Keep", "res://scenes/valxendo_keep_1.tscn", "from_city"],
 ]
 
 var _layer: CanvasLayer
