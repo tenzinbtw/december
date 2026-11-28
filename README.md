@@ -1,4 +1,4 @@
-# December: Lone Cove + Green District + Industry Island + Downtown Vancouver prototype (Godot 4.7)
+# December: Lone Cove + Green District + Industry Island + Downtown Vancouver + Marakkis + Valxendo Keep prototype (Godot 4.7)
 
 First walk-around + dialogue test. Joshpyn wakes up in Lone Cove, can walk around,
 talk to Tenturong by the bonfire, and find his phone in the sand, which changes what
@@ -17,7 +17,7 @@ files keep their original working names so nothing else has to move:
 | Marakkis | `dune_bazaar_1.tscn`, `bazaar_area.gd` | meerkat elder |
 | Bangboo City | (not built) | octopus |
 | Mount Muji | (not built) | snow leopard + panther |
-| Valxendo Keep | (not built; spawn marker `from_highkeep`) | wolf king |
+| Valxendo Keep | `valxendo_keep_1.tscn`, `keep_area.gd` | wolf king |
 | Kart Park | (not built) | horse |
 
 ## Open and run it
@@ -139,8 +139,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - A sandstone market town on a mesa above a vast dune sea. Bright desert day, pixel sky with thin
   clouds (`shaders/desert_sky.gdshader`), heat shimmer on the horizon (`shaders/heat_haze.gdshader`,
   a band around Joshpyn that shifts what's behind it by whole pixels), sand grains blowing past.
-- Walk-through: arrive on the road from the east (the fog there blocks for now; Valxendo Keep goes
-  behind it) > east gate with lanterns, a striped stall and a palm > the covered, lantern-lit souk >
+- Walk-through: arrive on the road from the east (walk into the fog there to go to Valxendo Keep) > east gate with lanterns, a striped stall and a palm > the covered, lantern-lit souk >
   the market square (stalls, rugs, obelisk, oasis pool, the closed south gate = future sand road to
   Industry Island) > the domed hall on the north side (closed doors and two meerkat statues: the
   meerkat elder's spot, marker `Markers/LeaderSpot_MeerkatElder`) > west gate > ruined colonnade >
@@ -236,3 +235,28 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 | wind_loop.ogg (not used in Lone Cove) | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
 
 - Volume levels are saved in Godot's user folder (`settings.cfg`), so they stick between plays.
+
+## Valxendo Keep (area 1)
+- **How to get there:** walk north up the Downtown Vancouver avenue into the fog at its north end,
+  or east out of Marakkis along the road into the fog, or press **F9** and pick Valxendo Keep.
+  The fog on the south road goes back to Downtown Vancouver, the west road's fog to Marakkis.
+  The east road's fog (Kart Park) is closed for now.
+- The grey wolf king's castle: a chunky, toy-like, bold-coloured castle on a bright breezy day.
+  Pale stone, fat round towers with tall royal-blue cone roofs, oversized merlons, banners, flags
+  and bunting everywhere, all with the original Valxendo crest (a crowned grey wolf head on a blue
+  shield, gold border).
+- Walk-through: the road from the city through a meadow village (timber cottages with big
+  coloured roofs, a turning windmill, a well and signpost at the crossroads) > the moat and the
+  wooden drawbridge > the gatehouse (two fat towers, raised portcullis, crest, big banners) > the
+  courtyard (banner poles and bunting, a fountain with a little crowned wolf, a training yard with
+  straw dummies, archery targets and weapon racks, striped pavilions, a cart) > stairs on both
+  sides of the gate up to the wall walk > the grand stair up to the keep's terrace > the great door
+  between two crowned wolf statues (marker `Markers/LeaderSpot_WolfKing`, where the wolf king will stand).
+- A railing of invisible wall stops Joshpyn walking into the moat; the edge of the meadow has
+  invisible walls too (the hills beyond are backdrop).
+- Backdrop (looks only): rolling hills, toy trees, two far towers, snowy mountains, puffy clouds.
+- Rebuild it: `python3 valxendo_keep_1.py` in the project's `environments/source/` (textures in
+  `vtex.py`), then copy `valxendo-keep-1/valxendo-keep-1.glb` to `assets/env/valxendo-keep-1/`.
+  Meshes named `col_*` get collision, `inv_*` hidden collision (stair ramps, railings).
+- Dev: `godot res://scenes/valxendo_keep_1.tscn -- --keep-capture=DIR` takes a screenshot tour
+  (`--walk-test` walks the stairs, the moat railing and the drawbridge and prints where he ends up).

@@ -57,6 +57,7 @@ func _area_setup() -> void:
 		l.omni_attenuation = 1.4
 		l.position = p
 		add_child(l)
+	$KeepExit.body_entered.connect(_on_keep_exit)
 	_build_walls()
 
 
@@ -77,6 +78,14 @@ func _start() -> void:
 		if a.begins_with("--bazaar-capture="):
 			var c: Node = load("res://scripts/bazaar_capture.gd").new()
 			add_child(c)
+
+
+## The fog on the east road leads to Valxendo Keep.
+func _on_keep_exit(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/valxendo_keep_1.tscn", "from_bazaar", "Valxendo Keep")
 
 
 ## Invisible walls just inside the cliff edges of the mesa (and across the east road
