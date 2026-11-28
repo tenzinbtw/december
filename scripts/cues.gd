@@ -109,7 +109,7 @@ func end_first_person() -> void:
 
 
 func _wait(s: float) -> void:
-	await get_tree().create_timer(s).timeout
+	await get_tree().create_timer(s, false).timeout
 
 
 func _fade(to: float, s: float) -> void:

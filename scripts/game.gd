@@ -169,8 +169,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if volume_panel == null or GameState.changing:
 		return
 	if event.is_action_pressed("toggle_wobble"):
-		var v: float = 0.0 if RenderingServer.global_shader_parameter_get("ps1_snap") > 0.0 else 1.0
-		RenderingServer.global_shader_parameter_set("ps1_snap", v)
+		PauseMenu.toggle_wobble()
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -201,12 +200,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			Sound.play("inventory_open")
 			player.frozen = true
 			busy = true
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		# first Esc frees the mouse, a second one quits
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			get_tree().quit()
+	elif event.is_action_pressed("pause"):
+		# Esc / Start: pause menu (resume, settings, quit). See pause_menu.gd.
+		get_viewport().set_input_as_handled()
+		PauseMenu.open()
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # click back into the game
 

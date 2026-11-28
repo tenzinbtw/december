@@ -200,7 +200,7 @@ func _fall_in() -> void:
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	_safe.clear()
 	_safe.append(back)
-	await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.2, false).timeout
 	var t2 := create_tween()
 	t2.tween_property(fade, "color:a", 0.0, 0.45)
 	await t2.finished
@@ -229,7 +229,7 @@ func _splash(at: Vector3) -> void:
 	add_child(p)
 	p.global_position = Vector3(at.x, WATER_Y + 0.05, at.z)
 	p.emitting = true
-	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
+	get_tree().create_timer(1.5, false).timeout.connect(p.queue_free)
 
 
 func _start() -> void:

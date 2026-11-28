@@ -41,6 +41,10 @@ func _ready() -> void:
 	_layer.visible = false
 
 
+func is_open() -> bool:
+	return _layer.visible
+
+
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -51,6 +55,7 @@ func _input(event: InputEvent) -> void:
 	elif _layer.visible and k >= KEY_1 and k < KEY_1 + AREAS.size():
 		get_viewport().set_input_as_handled()
 		_layer.visible = false
+		PauseMenu.resume(true)   # warping from the pause menu: unpause first
 		var a: Array = AREAS[k - KEY_1]
 		GameState.flags["woke_up"] = true   # don't replay the beach opening when warping there
 		GameState.change_area(a[1], a[2], a[0], "dev warp")
