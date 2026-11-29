@@ -11,6 +11,11 @@
 [ext_resource type="Script" path="res://scripts/inventory.gd" id="inv"]
 [ext_resource type="Script" path="res://scripts/fog_wall.gd" id="fog"]
 [ext_resource type="Texture2D" path="res://assets/env/overgrown-1/falling_leaf.png" id="leaf"]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="npc"]
+[ext_resource type="Script" path="res://scripts/story_spot.gd" id="spot"]
+[ext_resource type="PackedScene" path="res://assets/characters/turtle/turtle.glb" id="turtle"]
+[ext_resource type="PackedScene" path="res://assets/characters/fox/fox.glb" id="fox"]
+[ext_resource type="PackedScene" path="res://assets/characters/squirrel/squirrel.glb" id="squirrel"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.36, 0.55, 0.85, 1)
@@ -40,6 +45,10 @@ fog_sky_affect = 0.15
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.3
 height = 1.2
+
+[sub_resource type="CylinderShape3D" id="NpcShape"]
+radius = 0.4
+height = 1.4
 
 [sub_resource type="BoxShape3D" id="BeachExitShape"]
 size = Vector3(20, 4, 1.1)
@@ -78,6 +87,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [node name="OvergrownCity" type="Node3D"]
 script = ExtResource("area")
+dialogue_file = "res://dialogue/green_district.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -137,13 +147,6 @@ width = 20.0
 height = 5.5
 fog_color = Color(0.95, 0.84, 0.68, 1)
 
-[node name="FogEast" type="Node3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42, 0, -52)
-script = ExtResource("fog")
-width = 20.0
-height = 5.5
-fog_color = Color(0.95, 0.84, 0.68, 1)
-
 [node name="BeachExit" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6.05)
 collision_mask = 1
@@ -178,6 +181,89 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0.3, -52)
 
 [node name="from_neon" type="Marker3D" parent="Spawns"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3, -97)
+
+[node name="camp_gate_out" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0.3, -52)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="MapTable" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -60.5)
+
+[node name="GateView" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -52)
+
+[node name="MortarView" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 0, -72)
+
+[node name="General" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.95, 0, -60.4)
+script = ExtResource("npc")
+npc_id = "general"
+display_name = "General"
+rest_facing = NodePath("../Spots/MapTable")
+
+[node name="Model" type="Node3D" parent="General"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("charmodel")
+faces_dir = "res://assets/characters/turtle/faces"
+
+[node name="turtle" parent="General/Model" instance=ExtResource("turtle")]
+
+[node name="Body" type="StaticBody3D" parent="General"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="General/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="Sentry" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.6, 0, -48.6)
+script = ExtResource("npc")
+npc_id = "sentry"
+display_name = "Sentry"
+rest_facing = NodePath("../Spots/GateView")
+
+[node name="Model" type="Node3D" parent="Sentry"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("charmodel")
+faces_dir = "res://assets/characters/fox/faces"
+
+[node name="fox" parent="Sentry/Model" instance=ExtResource("fox")]
+
+[node name="Body" type="StaticBody3D" parent="Sentry"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sentry/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="Spotter" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 0, -66.6)
+script = ExtResource("npc")
+npc_id = "spotter"
+display_name = "Spotter"
+rest_facing = NodePath("../Spots/MortarView")
+
+[node name="Model" type="Node3D" parent="Spotter"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("charmodel")
+faces_dir = "res://assets/characters/squirrel/faces"
+
+[node name="squirrel" parent="Spotter/Model" instance=ExtResource("squirrel")]
+
+[node name="Body" type="StaticBody3D" parent="Spotter"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Spotter/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="Stockpile" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.3, 0.6, -35.75)
+script = ExtResource("spot")
+prompt = "Take a gun"
+block = "steal_gun"
 
 [node name="Player" type="CharacterBody3D" parent="."]
 collision_mask = 15

@@ -19,6 +19,8 @@ extends CharacterBody3D
 @export var slide_friction := 4.0   # how fast the belly slide slows (m/s per s)
 @export var flop_rest := 0.35       # lying flat for a moment before getting up
 @export var getup_time := 0.16
+## Ladders: walk into one to grab it, W/S climb, Space lets go.
+@export var climb_speed := 1.9
 
 signal jumped
 signal dived
@@ -50,6 +52,14 @@ var dive := Dive.NONE
 var _dive_dir := Vector3.FORWARD
 var _dive_t := 0.0
 var _slide_speed := 0.0
+## Ladders in this area (the area fills this in), the one he's on, and a short
+## lock after letting go so he doesn't grab it again straight away.
+var ladders: Array[Ladder] = []
+var ladder: Ladder = null
+var _ladder_lock := 0.0
+var _ladder_hop := false   # climbing over the top onto the roof
+var _rung_t := 0.0
+signal climbed_rung
 
 
 func _ready() -> void:
@@ -73,6 +83,12 @@ func _physics_process(delta: float) -> void:
 	var space := not frozen and not _jump_lock and Input.is_action_just_pressed("jump")
 	if dive != Dive.NONE:
 		_dive_physics(delta, dir)
+		return
+	_ladder_lock = maxf(0.0, _ladder_lock - delta)
+	if ladder:
+		_climb(delta, input, space)
+		return
+	if not frozen and _ladder_lock <= 0.0 and _try_grab_ladder(dir):
 		return
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
@@ -288,3 +304,91 @@ func _kick_things() -> void:
 			b.apply_central_impulse((dir * 3.2 + Vector3.UP * 1.8) * power * b.mass)
 			_kick_cool = 0.35
 			kicked.emit(b)
+
+
+# ------------------------------------------------------------------ ladders
+
+## Walking into the foot of a ladder grabs it; walking off a roof edge where
+## a ladder comes up grabs it from the top.
+func _try_grab_ladder(dir: Vector3) -> bool:
+	if dir.length() < 0.3:
+		return false
+	var d := dir.normalized()
+	for l: Ladder in ladders:
+		var rel := global_position - l.foot
+		if absf(rel.dot(l.side)) > 0.45:
+			continue
+		var outd := rel.dot(l.out)
+		var y := global_position.y
+		if outd > -0.05 and outd < 0.8 and y > l.foot.y - 0.3 and y < l.top - 0.5 and d.dot(-l.out) > 0.55:
+			_grab_ladder(l, maxf(y, l.foot.y))
+			return true
+		if outd > -0.95 and outd < 0.15 and absf(y - l.top) < 0.35 and d.dot(l.out) > 0.55 and is_on_floor():
+			_grab_ladder(l, l.top - 0.7)
+			return true
+	return false
+
+
+func _grab_ladder(l: Ladder, y: float) -> void:
+	ladder = l
+	nearest = null
+	velocity = Vector3.ZERO
+	global_position = l.hold_point(y)
+	face_towards(global_position - l.out)
+	model.airborne = false
+	_rung_t = 0.0
+
+
+func _let_go_ladder() -> void:
+	ladder = null
+	_ladder_lock = 0.45
+	_air_t = 0.0
+
+
+## On the ladder: W/S (up/down on the stick) climb, Space jumps off backwards.
+## At the top he pulls himself over onto the roof; at the bottom he steps off.
+func _climb(delta: float, input: Vector2, space: bool) -> void:
+	if _ladder_hop:
+		return
+	var l := ladder
+	velocity = Vector3.ZERO
+	if frozen:
+		model.animate_walk(delta, 0.0)
+		return
+	if space:
+		_let_go_ladder()
+		velocity = l.out * 2.2 + Vector3.UP * 2.6
+		face_towards(global_position + l.out)
+		jumped.emit()
+		return
+	var c := -input.y
+	var y := global_position.y + c * climb_speed * delta
+	if c < 0.0 and y <= l.foot.y + 0.02:
+		global_position = l.hold_point(l.foot.y + 0.02)
+		_let_go_ladder()
+		return
+	if c > 0.0 and y >= l.top - 0.45:
+		_climb_over_top(l)
+		return
+	global_position = l.hold_point(y)
+	face_towards(global_position - l.out)
+	model.animate_walk(delta, absf(c))
+	if absf(c) > 0.2:
+		_rung_t += delta
+		if _rung_t >= 0.32:
+			_rung_t = 0.0
+			climbed_rung.emit()
+	else:
+		_rung_t = 0.24
+
+
+func _climb_over_top(l: Ladder) -> void:
+	_ladder_hop = true
+	climbed_rung.emit()
+	var t := create_tween()
+	t.tween_property(self, "global_position", l.foot - l.out * 0.05 + Vector3(0, l.top - l.foot.y + 0.35, 0) + l.out * 0.45, 0.14)
+	t.tween_property(self, "global_position", l.foot - l.out * 0.65 + Vector3(0, l.top - l.foot.y + 0.08, 0), 0.2)
+	await t.finished
+	_ladder_hop = false
+	_let_go_ladder()
+
