@@ -29,6 +29,17 @@ const KART_SPEED := [9.5, 10.5, 8.8, 10.0]
 var karts: Array[Dictionary] = []   # {follow, speed, top, sound}
 var _path: Path3D
 
+## Townsfolk (see AreaNPCs). Names are placeholders: Tenzin names them in dialogue/kart_park.txt
+## and here (the name plate = the speaker name in the dialogue file).
+const TOWNSFOLK := [
+	{"id": "duck", "name": "Snack Bar Clerk", "x": -24.0, "z": 8.5, "look": [-30.0, 8.0], "anim": "idle"},
+	{"id": "hamster", "name": "Little Fan", "x": -12.5, "z": 2.0, "look": [0.0, 2.0], "anim": "cheer"},
+	{"id": "coyote", "name": "Race Announcer", "x": -13.0, "z": -6.0, "look": [0.0, -6.0], "anim": "idle", "y": 1.0},
+	{"id": "beaver", "name": "Track Marshal", "x": -12.0, "z": -26.0, "look": [0.0, -26.0], "anim": "idle", "y": 1.5},
+	{"id": "moose", "name": "Pit Mechanic", "x": -11.0, "z": 33.0, "look": [-6.0, 32.0], "anim": "idle"},
+	{"id": "skunk", "name": "Kart Racer", "x": -14.0, "z": 37.0, "look": [-11.0, 33.0], "anim": "chat"},
+]
+
 
 func _area_setup() -> void:
 	if GameState.next_spawn == "":
@@ -41,6 +52,10 @@ func _area_setup() -> void:
 	$MujiExit.body_entered.connect(_on_exit.bind("res://scenes/mount_muji_1.tscn", "from_kartpark", "Mount Muji"))
 	AreaUtil.edge_walls(self, PLAY)
 	_add_karts()
+
+
+func _area_after_ground() -> void:
+	AreaNPCs.spawn(self, TOWNSFOLK)
 
 
 func _area_ambience() -> void:

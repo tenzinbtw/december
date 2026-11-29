@@ -25,6 +25,17 @@ var wheel: MeshInstance3D
 var _lanterns: Array[OmniLight3D] = []
 var _t := 0.0
 
+## Townsfolk (see AreaNPCs). Names are placeholders: Tenzin names them in dialogue/bangboo_city.txt
+## and here (the name plate = the speaker name in the dialogue file).
+const TOWNSFOLK := [
+	{"id": "red-panda", "name": "Lantern Maker", "x": -52.0, "z": 33.0, "look": [-52.0, 28.0], "anim": "idle", "y": 2.0},
+	{"id": "tanuki", "name": "Festival Vendor", "x": -34.0, "z": 27.2, "look": [-34.0, 32.0], "anim": "chat", "y": 2.0},
+	{"id": "calico-cat", "name": "Teahouse Waitress", "x": -22.0, "z": 32.8, "look": [-22.0, 28.0], "anim": "bow", "y": 2.0},
+	{"id": "crane", "name": "Tea Lady", "x": 2.0, "z": 21.0, "look": [-2.0, 26.0], "anim": "idle"},
+	{"id": "frog", "name": "Bridge Fisher", "x": 7.5, "z": 14.0, "look": [14.0, 14.0], "anim": "idle"},
+	{"id": "moon-bear", "name": "Mansion Guard", "x": 27.5, "z": 30.0, "look": [20.0, 30.0], "anim": "idle", "y": 2.0},
+]
+
 
 func _area_setup() -> void:
 	if GameState.next_spawn == "":
@@ -52,6 +63,10 @@ func _area_setup() -> void:
 	$KartExit.body_entered.connect(_on_exit.bind("res://scenes/kart_park_1.tscn", "from_bangboo", "Kart Park"))
 	$MujiExit.body_entered.connect(_on_exit.bind("res://scenes/mount_muji_1.tscn", "from_bangboo", "Mount Muji"))
 	AreaUtil.edge_walls(self, PLAY)
+
+
+func _area_after_ground() -> void:
+	AreaNPCs.spawn(self, TOWNSFOLK)
 
 
 func _area_ambience() -> void:

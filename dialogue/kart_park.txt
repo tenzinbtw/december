@@ -1,0 +1,73 @@
+# ============================================================================
+#  KART PARK  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. Same format as beach_night.txt (see the top of
+#  that file for blocks, choices, flags and @ cues).
+#
+#  The townsfolk here have placeholder names (their job). To rename one, change
+#  the name in this file AND in the TOWNSFOLK table at the top of
+#  scripts/kart_park_area.gd (the name plate finds their face by that name).
+#  talk: is the name in lower case.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Snack Bar Clerk | pitch: 1.3 | timbre: chirpy
+voice: Little Fan | pitch: 1.8 | timbre: chirpy
+voice: Race Announcer | pitch: 1.1 | timbre: buzzy
+voice: Track Marshal | pitch: 0.9 | timbre: buzzy
+voice: Pit Mechanic | pitch: 0.65 | timbre: buzzy
+voice: Kart Racer | pitch: 1.25 | timbre: soft
+
+# --- Snack Bar Clerk (the duck at the snack window) ---
+
+=== snack_bar_clerk_first | talk: snack bar clerk | needs: !met_snack_bar_clerk | sets: met_snack_bar_clerk
+Snack Bar Clerk [happy]: (PLACEHOLDER) Hi there! Hot dogs, nachos, slushies. What'll it be?
+Snack Bar Clerk [neutral]: (PLACEHOLDER) Kids under ten eat free on race day.
+
+=== snack_bar_clerk_again | talk: snack bar clerk
+Snack Bar Clerk [happy]: (PLACEHOLDER) Enjoy the races!
+
+# --- Little Fan (the tiny hamster with a foam finger) ---
+
+=== little_fan_first | talk: little fan | needs: !met_little_fan | sets: met_little_fan
+Little Fan [happy]: (PLACEHOLDER) GO GO GO! Did you see that pass?!
+Little Fan [inquisitive]: (PLACEHOLDER) Are you racing today? You'd need a booster seat. Like me.
+
+=== little_fan_again | talk: little fan
+Little Fan [happy]: (PLACEHOLDER) Number four's gonna win, I just know it!
+
+# --- Race Announcer (the coyote announcer with a headset) ---
+
+=== race_announcer_first | talk: race announcer | needs: !met_race_announcer | sets: met_race_announcer
+Race Announcer [neutral]: (PLACEHOLDER) Testing, testing... oh, hi. You can't be up here, this is the booth.
+Race Announcer [happy]: (PLACEHOLDER) Fine, stay. Just don't touch the mic.
+
+=== race_announcer_again | talk: race announcer
+Race Announcer [neutral]: (PLACEHOLDER) And they're into the hairpin...
+
+# --- Track Marshal (the beaver marshal with a checkered flag) ---
+
+=== track_marshal_first | talk: track marshal | needs: !met_track_marshal | sets: met_track_marshal
+Track Marshal [angry]: (PLACEHOLDER) Hey! No walking on the track while the karts are out!
+Track Marshal [neutral]: (PLACEHOLDER) Use the gap in the fence like everybody else.
+
+=== track_marshal_again | talk: track marshal
+Track Marshal [neutral]: (PLACEHOLDER) Flag's out. Stay behind the line.
+
+# --- Pit Mechanic (the moose mechanic in overalls) ---
+
+=== pit_mechanic_first | talk: pit mechanic | needs: !met_pit_mechanic | sets: met_pit_mechanic
+Pit Mechanic [happy]: (PLACEHOLDER) Howdy. These rental karts don't fix themselves, eh.
+Pit Mechanic [neutral]: (PLACEHOLDER) Hand me that... never mind, you've got tiny paws.
+
+=== pit_mechanic_again | talk: pit mechanic
+Pit Mechanic [neutral]: (PLACEHOLDER) Engine's running rough. Again.
+
+# --- Kart Racer (the skunk racer holding her helmet) ---
+
+=== kart_racer_first | talk: kart racer | needs: !met_kart_racer | sets: met_kart_racer
+Kart Racer [inquisitive]: (PLACEHOLDER) You here to race? You don't look like a racer.
+Kart Racer [happy]: (PLACEHOLDER) Kidding. Fastest lap today's mine though. Try and beat it.
+
+=== kart_racer_again | talk: kart racer
+Kart Racer [neutral]: (PLACEHOLDER) Thirty-two point eight. Remember that number.

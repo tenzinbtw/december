@@ -1,0 +1,73 @@
+# ============================================================================
+#  MOUNT MUJI  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. Same format as beach_night.txt (see the top of
+#  that file for blocks, choices, flags and @ cues).
+#
+#  The townsfolk here have placeholder names (their job). To rename one, change
+#  the name in this file AND in the TOWNSFOLK table at the top of
+#  scripts/mount_muji_area.gd (the name plate finds their face by that name).
+#  talk: is the name in lower case.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Sled Kid | pitch: 1.7 | timbre: chirpy
+voice: Mountain Porter | pitch: 0.7 | timbre: buzzy
+voice: Shrine Keeper | pitch: 1.4 | timbre: soft
+voice: Mountain Monk | pitch: 0.85 | timbre: soft
+voice: Onsen Granny | pitch: 1.1 | timbre: soft
+voice: Climber | pitch: 1.2 | timbre: buzzy
+
+# --- Sled Kid (a stoat kid in a green bobble hat) ---
+
+=== sled_kid_first | talk: sled kid | needs: !met_sled_kid | sets: met_sled_kid
+Sled Kid [happy]: (PLACEHOLDER) Did you see me come down the trail? I went SO fast!
+Sled Kid [inquisitive]: (PLACEHOLDER) You're not from the mountain. Your ears aren't even cold.
+
+=== sled_kid_again | talk: sled kid
+Sled Kid [neutral]: (PLACEHOLDER) One more run. Then one more after that.
+
+# --- Mountain Porter (a yak porter with a huge pack) ---
+
+=== mountain_porter_first | talk: mountain porter | needs: !met_mountain_porter | sets: met_mountain_porter
+Mountain Porter [neutral]: (PLACEHOLDER) Hrm. Mind the ice on the trail. I carry the lodge's supplies up every day.
+Mountain Porter [neutral]: (PLACEHOLDER) Rice, charcoal, letters. Anything that needs to get up the mountain.
+
+=== mountain_porter_again | talk: mountain porter
+Mountain Porter [neutral]: (PLACEHOLDER) Long way up. Long way down.
+
+# --- Shrine Keeper (the shrine maiden sweeping snow) ---
+
+=== shrine_keeper_first | talk: shrine keeper | needs: !met_shrine_keeper | sets: met_shrine_keeper
+Shrine Keeper [happy]: (PLACEHOLDER) Welcome to the shrine. Please mind the snow, I've only just swept it.
+Shrine Keeper [inquisitive]: (PLACEHOLDER) You have the look of someone who's lost something.
+
+=== shrine_keeper_again | talk: shrine keeper
+Shrine Keeper [neutral]: (PLACEHOLDER) The snow never stops. So neither do I.
+
+# --- Mountain Monk (the owl monk at the sacred rock) ---
+
+=== mountain_monk_first | talk: mountain monk | needs: !met_mountain_monk | sets: met_mountain_monk
+Mountain Monk [neutral]: (PLACEHOLDER) Peace, traveller. The rock has stood here longer than the mountain's name.
+Mountain Monk [inquisitive]: (PLACEHOLDER) You ask where the path home is? Paths are walked, not found.
+
+=== mountain_monk_again | talk: mountain monk
+Mountain Monk [neutral]: (PLACEHOLDER) Breathe in. Breathe out. The rock is patient.
+
+# --- Onsen Granny (the macaque who runs the hot spring) ---
+
+=== onsen_granny_first | talk: onsen granny | needs: !met_onsen_granny | sets: met_onsen_granny
+Onsen Granny [happy]: (PLACEHOLDER) Ohh, a little hedgehog! Come warm your paws by the spring, dear.
+Onsen Granny [neutral]: (PLACEHOLDER) No running near the water. And no spines in the bath.
+
+=== onsen_granny_again | talk: onsen granny
+Onsen Granny [happy]: (PLACEHOLDER) Nothing a good soak can't fix.
+
+# --- Climber (the climber at the lookout) ---
+
+=== climber_first | talk: climber | needs: !met_climber | sets: met_climber
+Climber [neutral]: (PLACEHOLDER) Best view on the mountain. You can see all of Bangboo from here.
+Climber [inquisitive]: (PLACEHOLDER) Planning to climb the north face? Didn't think so.
+
+=== climber_again | talk: climber
+Climber [happy]: (PLACEHOLDER) One day I'll top Muji in under an hour.
