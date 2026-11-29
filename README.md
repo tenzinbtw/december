@@ -70,12 +70,17 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   eel snaps it up, and Joshpyn runs over.
 - Shell game (`scripts/shell_game.gd`): three half coconut shells on an upturned crate. Watch which
   one the shell goes under, follow the shuffle, then **A/D or the arrow keys** to choose and
-  **E / Space / Enter** (or 1, 2, 3) to pick. Three rounds in a row, each shuffle longer and faster.
+  **E / Space / Enter** (or 1, 2, 3) to pick. Three rounds in a row, each shuffle longer and faster
+  (6, 9, 12 swaps, more and more of them moving the shell's coconut). The shell starts each round
+  under the coconut it finished the last one in, so it never jumps.
   One wrong pick: the eels shock Joshpyn and the game is over; talk to the goldfish to play again
   from round 1. Winning puts the Gold Sea Shell in your items; give it to either soldier.
+- The goldfish is **Bubbly Guppo** (`npc_id` "bubbly guppo"). Talking to him opens a menu: play for
+  the shell, "Where am I?", and "Can you charge my phone?" (the eel will, but only for a gun: flag
+  `eel_wants_gun`; nothing gives a gun yet, `has_gun` is the hook). His eels talk as "Eel".
 - Everything said is in `dialogue/beach_day.txt` (all PLACEHOLDER). New stage directions there:
   `@ shell_game`, `@ eel_shock`, `@ get_gold_shell`, `@ take_item Gold Sea Shell`,
-  `@ soldiers_step_aside`. Area scripts can add their own cues by writing a `cue_<name>(args)` function.
+  `@ soldiers_step_aside`, `@ eel_face happy`. Area scripts can add their own cues by writing a `cue_<name>(args)` function.
 - The goldfish's bowl and water are see-through now (`shaders/ps1_blend.gdshader`, switched on per
   model with `see_through` on its Model node).
 - Dev: F9 has "Lone Cove (morning)" (key 2; Mount Muji moved to key 0). Autopilot test:

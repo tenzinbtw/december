@@ -23,7 +23,7 @@ extends "res://scripts/beach_area.gd"
 @onready var gold_shell: HoppingShell = $GoldShell
 
 const SHELL_ITEM := "Gold Sea Shell"
-const SHELL_DESC := "(PLACEHOLDER) A sea shell made of real gold. Won fair and square from a goldfish in a bowl. The soldiers want it as a fine."
+const SHELL_DESC := "(PLACEHOLDER) A sea shell made of real gold. Won fair and square from Bubbly Guppo. The soldiers want it as a fine."
 const SHELL_ICON := preload("res://assets/props/gold_shell/icon_gold_shell.png")
 
 ## Where the soldiers stand once they've been paid (either side of the stairs).
@@ -271,6 +271,12 @@ func cue_shell_game(_args: Array) -> void:
 	var won := await shell_game.play()
 	flags["won_shell_game"] = won
 	_hold_shell(not won)
+
+
+## "@ eel_face happy": the eels' faces (neutral, happy, angry, surprised). The
+## dialogue box stays open for it, so it can go between an eel's lines.
+func cue_eel_face(args: Array) -> void:
+	set_eel_faces(args[0] if args.size() else "neutral")
 
 
 ## "@ eel_shock": the eels zap Joshpyn.

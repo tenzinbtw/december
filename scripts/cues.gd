@@ -27,7 +27,7 @@ extends Node
 ## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face", "take_item"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face"]
 
 @onready var game: Node3D = get_parent()
 

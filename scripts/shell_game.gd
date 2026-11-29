@@ -14,8 +14,10 @@ signal _picked(slot: int)
 
 const ROUNDS := 3
 ## Per round: how many swaps, and seconds per swap (faster every round).
-const SWAPS := [4, 6, 9]
-const SWAP_TIME := [0.5, 0.36, 0.26]
+const SWAPS := [6, 9, 12]
+const SWAP_TIME := [0.38, 0.27, 0.2]
+## Chance a swap moves the coconut hiding the shell (more = harder to follow).
+const SHELL_SWAP_CHANCE := [0.5, 0.6, 0.7]
 const SLOT_X := [-0.27, 0.0, 0.27]
 const TOP := 0.52     # crate top height
 const LIFT := 0.2
@@ -160,8 +162,10 @@ func play() -> bool:
 		_hud.text = "Round %d of %d" % [r + 1, ROUNDS]
 		_hint.text = "Watch the shell..."
 		await _wait(0.6)
-		# the shell goes under a random coconut
-		shell_cup = cups[randi() % 3]
+		# the shell stays under whichever coconut it ended the last round in
+		# (the first time ever: the middle one), so it never jumps about
+		if shell_cup == null:
+			shell_cup = cups[1]
 		await _lift(shell_cup, true)
 		await _wait(0.7)
 		await _lower(shell_cup)
@@ -170,8 +174,12 @@ func play() -> bool:
 		_hint.text = "Keep your eye on it!"
 		for s in SWAPS[r]:
 			var a := randi() % 3
+			if randf() < SHELL_SWAP_CHANCE[r]:
+				a = cups.find(shell_cup)
 			var b := (a + 1 + randi() % 2) % 3
-			await _swap(a, b, SWAP_TIME[r])
+			# later rounds: some swaps are quicker still
+			var t: float = SWAP_TIME[r] * (0.7 if r > 0 and randf() < 0.3 else 1.0)
+			await _swap(a, b, t)
 		# pick one
 		_hint.text = "A/D or arrows to choose, E to pick"
 		sel = 1
