@@ -1,0 +1,68 @@
+# ============================================================================
+#  VALXENDO KEEP  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in.
+#  Same format as beach_night.txt (blocks, choices, flags, @ cues).
+#
+#  The townsfolk (scripts/keep_area.gd places them, models in assets/characters/npcs/):
+#    Guard    brown bear in a kettle helmet and the wolf king's tabard, at the gate  (M, big)
+#    Jester   capuchin monkey in red and gold, in the courtyard                       (M, small)
+#    Lady     doe in a blue gown and a little tiara, by the grand stair               (F)
+#    Smith    badger blacksmith in a leather apron                                    (F, stocky)
+#    Bard     goat with a lute and a feathered beret, out by the moat                 (M)
+#    Page     hamster page girl, runs errands round the courtyard                     (F, tiny)
+#  The names are only labels. Renaming one means changing its entry in
+#  keep_area.gd too (tell Claude), so the name plate finds their face.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Guard | pitch: 0.65 | timbre: buzzy
+voice: Jester | pitch: 1.5 | timbre: chirpy
+voice: Lady | pitch: 1.15 | timbre: soft
+voice: Smith | pitch: 0.9 | timbre: buzzy
+voice: Bard | pitch: 1.0 | timbre: soft
+voice: Page | pitch: 1.8 | timbre: chirpy
+
+=== guard_first | talk: guard | needs: !met_guard | sets: met_guard
+Guard [neutral]: (PLACEHOLDER) Halt! Who goes there?
+Joshpyn [neutral]: (PLACEHOLDER) Just me. Joshpyn.
+Guard [inquisitive]: (PLACEHOLDER) Hm. Small. Spiky. Not on the list... but not on the other list either. In you go.
+
+=== guard_idle | talk: guard
+Guard [neutral]: (PLACEHOLDER) Long live the king.
+
+=== jester_first | talk: jester | needs: !met_jester | sets: met_jester
+Jester [happy]: (PLACEHOLDER) A visitor! Quick, tell me a joke. The king hasn't laughed in a hundred years.
+Joshpyn [inquisitive]: (PLACEHOLDER) Uh... why did the hedgehog cross the road?
+Jester [surprised]: (PLACEHOLDER) To get to the other... spiked? I'll work on it.
+
+=== jester_idle | talk: jester
+Jester [happy]: (PLACEHOLDER) Jingle jingle! That's the hat, not me.
+
+=== lady_first | talk: lady | needs: !met_lady | sets: met_lady
+Lady [inquisitive]: (PLACEHOLDER) Oh my. You must be the stranger everyone's whispering about.
+Lady [happy]: (PLACEHOLDER) Do mind your manners in front of His Majesty. He bites. Figuratively. Mostly.
+
+=== lady_idle | talk: lady
+Lady [neutral]: (PLACEHOLDER) The court is ever so dull without a scandal.
+
+=== smith_first | talk: smith | needs: !met_smith | sets: met_smith
+Smith [neutral]: (PLACEHOLDER) Mind the sparks. I'm mending the guards' helmets. Again.
+Smith [angry]: (PLACEHOLDER) Toy armour, toy swords, and they STILL dent them.
+
+=== smith_idle | talk: smith
+Smith [neutral]: (PLACEHOLDER) If it's metal and broken, bring it here.
+
+=== bard_first | talk: bard | needs: !met_bard | sets: met_bard
+Bard [happy]: (PLACEHOLDER) A traveller! Sit, sit. I'll play you the Ballad of the Wolf King. All forty verses.
+Joshpyn [surprised]: (PLACEHOLDER) Forty?!
+Bard [inquisitive]: (PLACEHOLDER) Forty-one if you count the encore.
+
+=== bard_idle | talk: bard
+Bard [neutral]: (PLACEHOLDER) Every land has a song. I'm collecting them all.
+
+=== page_first | talk: page | needs: !met_page | sets: met_page
+Page [surprised]: (PLACEHOLDER) Oh! Sorry! I'm running a very important message! Very important!
+Page [happy]: (PLACEHOLDER) ...I forgot what it was.
+
+=== page_idle | talk: page
+Page [neutral]: (PLACEHOLDER) The king's in the keep, at the top of the big stairs.

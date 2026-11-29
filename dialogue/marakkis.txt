@@ -1,0 +1,69 @@
+# ============================================================================
+#  MARAKKIS  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in.
+#  Same format as beach_night.txt (blocks, choices, flags, @ cues).
+#
+#  The townsfolk (scripts/bazaar_area.gd places them, models in assets/characters/npcs/):
+#    Merchant    camel rug merchant in a fez, in the covered souk     (M, tall)
+#    Herbalist   fennec fox spice seller with big ears, in the souk   (F, small)
+#    Waterman    leopard gecko with a brass water urn, by the oasis   (M)
+#    Gatekeeper  jackal guard with a spear, at the east gate          (M, tall)
+#    Seer        oryx fortune teller in a purple gown, on the square  (F)
+#    Youngster   meerkat girl, the elder's granddaughter              (F, tiny)
+#  The names are only labels. Renaming one means changing its entry in
+#  bazaar_area.gd too (tell Claude), so the name plate finds their face.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Merchant | pitch: 0.75 | timbre: soft
+voice: Herbalist | pitch: 1.45 | timbre: chirpy
+voice: Waterman | pitch: 1.1 | timbre: buzzy
+voice: Gatekeeper | pitch: 0.8 | timbre: buzzy
+voice: Seer | pitch: 0.95 | timbre: soft
+voice: Youngster | pitch: 1.75 | timbre: chirpy
+
+=== merchant_first | talk: merchant | needs: !met_merchant | sets: met_merchant
+Merchant [happy]: (PLACEHOLDER) Welcome, welcome! Finest rugs in Marakkis. Feel this weave!
+Joshpyn [neutral]: (PLACEHOLDER) It's... very soft.
+Merchant [inquisitive]: (PLACEHOLDER) For you, a special price. What can you trade?
+
+=== merchant_idle | talk: merchant
+Merchant [neutral]: (PLACEHOLDER) A rug is a floor you can take with you, friend.
+
+=== herbalist_first | talk: herbalist | needs: !met_herbalist | sets: met_herbalist
+Herbalist [inquisitive]: (PLACEHOLDER) You smell like sea salt. You're not from the dunes.
+Herbalist [happy]: (PLACEHOLDER) Here, sniff this. Desert pepper. Clears the head right up!
+
+=== herbalist_idle | talk: herbalist
+Herbalist [neutral]: (PLACEHOLDER) Saffron, cumin, sand-mint. Don't sneeze on the stall.
+
+=== waterman_first | talk: waterman | needs: !met_waterman | sets: met_waterman
+Waterman [happy]: (PLACEHOLDER) Water! Cool water from the oasis! One sip, one shell.
+Joshpyn [sad]: (PLACEHOLDER) I'm all out of shells.
+Waterman [neutral]: (PLACEHOLDER) Then the first one's free. Don't tell anyone.
+
+=== waterman_idle | talk: waterman
+Waterman [neutral]: (PLACEHOLDER) This urn's heavier than it looks. I'm stronger than I look.
+
+=== gatekeeper_first | talk: gatekeeper | needs: !met_gatekeeper | sets: met_gatekeeper
+Gatekeeper [neutral]: (PLACEHOLDER) Halt. State your business in Marakkis.
+Joshpyn [inquisitive]: (PLACEHOLDER) I'm looking for a way home. To the human world.
+Gatekeeper [inquisitive]: (PLACEHOLDER) ...The elder knows many old stories. Ask in the great hall.
+
+=== gatekeeper_idle | talk: gatekeeper
+Gatekeeper [neutral]: (PLACEHOLDER) Keep the peace in the market.
+
+=== seer_first | talk: seer | needs: !met_seer | sets: met_seer
+Seer [inquisitive]: (PLACEHOLDER) Ah. I was waiting for a stranger with a lost look.
+Seer [neutral]: (PLACEHOLDER) Give me your paw. Hmm. You have travelled very far. Further than the dunes.
+Seer [surprised]: (PLACEHOLDER) ...How strange. Your line just stops.
+
+=== seer_idle | talk: seer
+Seer [neutral]: (PLACEHOLDER) The sand never tells the same story twice.
+
+=== youngster_first | talk: youngster | needs: !met_youngster | sets: met_youngster
+Youngster [surprised]: (PLACEHOLDER) A hedgehog! A real one! Grandma says you're all spiky and grumpy.
+Youngster [happy]: (PLACEHOLDER) You're not grumpy. You're just spiky.
+
+=== youngster_idle | talk: youngster
+Youngster [happy]: (PLACEHOLDER) Grandma's in the big hall. She knows EVERYTHING.

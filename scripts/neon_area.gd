@@ -205,6 +205,21 @@ func _add_steam(at: Vector3) -> void:
 	add_child(p)
 
 
+## The townsfolk (dialogue/downtown.txt). Face: degrees, 0 = looking north up the avenue, 90 = west.
+const PEOPLE := [
+	{"id": "vendor", "name": "Vendor", "model": "cat_vendor", "at": Vector3(-5.2, 0, -51), "face": -90},
+	{"id": "bouncer", "name": "Bouncer", "model": "rhino_bouncer", "at": Vector3(5.2, 0, -74.5), "face": 90},
+	{"id": "courier", "name": "Courier", "model": "rabbit_courier", "at": Vector3(2.2, 0, -12), "face": 150},
+	{"id": "gambler", "name": "Gambler", "model": "sheep_highroller", "at": Vector3(2.8, 0, -66), "face": 160},
+	{"id": "hacker", "name": "Hacker", "model": "bat_hacker", "at": Vector3(-7.5, 0, -18.4), "face": -80},
+	{"id": "busker", "name": "Busker", "model": "frog_busker", "at": Vector3(4.5, 0, -41), "face": 200},
+]
+
+
+func _area_after_ground() -> void:
+	AmbientNPCs.spawn(self, PEOPLE)
+
+
 func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/neon_rain_loop.wav", -6.0)
 

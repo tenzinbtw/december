@@ -61,6 +61,21 @@ func _area_setup() -> void:
 	_build_walls()
 
 
+## The townsfolk (dialogue/marakkis.txt). Face: degrees, 0 = looking north, 90 = west, -90 = east.
+const PEOPLE := [
+	{"id": "merchant", "name": "Merchant", "model": "camel_merchant", "at": Vector3(16, 0, -2.2), "face": 180},
+	{"id": "herbalist", "name": "Herbalist", "model": "fennec_spiceseller", "at": Vector3(6, 0, 2.2), "face": 0},
+	{"id": "waterman", "name": "Waterman", "model": "gecko_waterseller", "at": Vector3(-24, 0, 21), "face": 20},
+	{"id": "gatekeeper", "name": "Gatekeeper", "model": "jackal_guard", "at": Vector3(33, 0, -3.5), "face": -90},
+	{"id": "seer", "name": "Seer", "model": "oryx_fortuneteller", "at": Vector3(-38, 0, -6), "face": -70},
+	{"id": "youngster", "name": "Youngster", "model": "meerkat_kid", "at": Vector3(-25, 0, -28), "face": 180},
+]
+
+
+func _area_after_ground() -> void:
+	AmbientNPCs.spawn(self, PEOPLE)
+
+
 func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/breeze_loop.wav", -13.0)
 
