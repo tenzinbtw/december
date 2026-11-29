@@ -44,6 +44,8 @@ func _ready() -> void:
 	dialogue = DialogueScript.load_file(dialogue_file) if dialogue_file != "" else DialogueScript.new()
 	_area_setup()
 	player.camera_rig = rig
+	if not flags.get(HeadFog.FLAG, false):
+		HeadFog.attach(player.model)   # he hasn't seen himself yet
 	if footprints:
 		player.stepped.connect(footprints.add_print)
 	for f: Label in [prompt_label, items_label, help_label]:
