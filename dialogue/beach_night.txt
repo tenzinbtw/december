@@ -26,7 +26,7 @@
 #       @ wait 1.5   @ fade_in 2   @ fade_out 1   @ open_eyes   @ blink
 #       @ look_around   @ tenturong_leans_in   @ startle   @ stand_up
 #       @ phone_screen_up   @ phone_reflection_shows   @ phone_face surprised
-#       @ phone_screen_down   @ tenturong_leaves   @ sleep_until_morning
+#       @ phone_screen_down   @ head_fog_clears   @ tenturong_leaves   @ sleep_until_morning
 #       (new ones are added in scripts/cues.gd; ask Claude for more)
 #
 # CHOICES (branching)
@@ -51,8 +51,8 @@
 #
 # STORY FLAGS THE GAME ITSELF CHECKS
 #   met_tenturong   the phone only appears on the sand once this is on
-#   saw_reflection  Joshpyn has no portrait until this is on (he doesn't know
-#                   what he looks like yet)
+#   saw_reflection  Joshpyn has no portrait, and a black fog hides his head,
+#                   until this is on (he doesn't know what he looks like yet)
 #   tenturong_left  Tenturong is gone; the beach chair offers [E] Sleep
 #   slept           the fog on the cliff top lets you through
 # ============================================================================
@@ -103,8 +103,9 @@ Me: (PLACEHOLDER) Wait. Who's that?
 Me: (PLACEHOLDER) Is that... me?
 @ phone_face surprised
 Me: (PLACEHOLDER) I'm a HEDGEHOG?!
-+ saw_reflection
 @ phone_screen_down
+@ head_fog_clears
++ saw_reflection
 Joshpyn [surprised]: (PLACEHOLDER) I have to ask Tenturong about this.
 
 # --- Tenturong, sitting by the bonfire ---

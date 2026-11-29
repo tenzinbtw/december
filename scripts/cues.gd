@@ -17,6 +17,7 @@ extends Node
 ##   @ phone_reflection_shows  his face slowly appears, reflected in the black glass
 ##   @ phone_face surprised    change the reflected face (any expression; box stays open)
 ##   @ phone_screen_down   put the phone away
+##   @ head_fog_clears     the black fog over Joshpyn's head blows away
 ##   @ tenturong_leaves    Tenturong walks off toward the stairs and is gone
 ##   @ sleep_until_morning fade out on the beach chair, wake up in The Green District
 
@@ -82,6 +83,11 @@ func run(cue: String, args: Array) -> void:
 		"phone_reflection_shows": await phone_view.show_face()
 		"phone_face": phone_view.set_face(args[0] if args.size() else "surprised")
 		"phone_screen_down": await phone_view.lower()
+		"head_fog_clears":
+			var fog := game.player.model.get_node_or_null("HeadFog") as HeadFog
+			if fog:
+				await fog.clear()
+				await _wait(0.3)
 		"tenturong_leaves": await _tenturong_leaves()
 		"sleep_until_morning": await _sleep_until_morning()
 		_: push_warning("Unknown cue '@ %s' in dialogue file" % cue)
