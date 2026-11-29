@@ -21,6 +21,11 @@ files keep their original working names so nothing else has to move:
 | Valxendo Keep | `valxendo_keep_1.tscn`, `keep_area.gd` | wolf king |
 | Kart Park | `kart_park_1.tscn`, `kart_park_area.gd` | horse |
 
+## Version number
+The top-right corner shows the build's version: the number of the pull request that shipped it,
+as a dot and four digits (PR 14 = `v.0014`). It lives in `scripts/version.gd` (`NUMBER`): every
+PR sets it to its own number.
+
 ## Open and run it
 1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
 2. Start Godot, click **Import**, pick this folder's `project.godot`, then **Import & Edit**.
@@ -61,6 +66,8 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Sleeping on the beach chair (after Tenturong leaves) now wakes Joshpyn on the same beach in
   daylight (`scenes/beach_day.tscn`, model `assets/env/beach-day.glb` from `beach.py day`).
   Coming back from the Green District after that also lands you here, not on the night beach.
+  Last night's bonfire is a burnt-out ring of stones, ash and charred logs with a wisp of smoke
+  (made in code: `_add_burnt_bonfire()` in `beach_day_area.gd`).
 - The Green District militia (fox = "Corporal", squirrel = "Private") stand in front of the cliff
   stairs. Walking up to them the first time plays `soldiers_stop`: a fine of one gold sea shell for
   sleeping on the beach. An invisible wall (`StairBlock`) keeps you off the stairs until you pay.

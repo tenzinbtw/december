@@ -59,6 +59,7 @@ func _area_after_ground() -> void:
 	for n: Node3D in [corporal, private, goldfish, shell_game]:
 		_snap_to_ground(n)
 	_setup_goldfish()
+	_add_burnt_bonfire()
 	gold_shell.setup(_ground_y)
 	for n: NPC in [corporal, private, goldfish]:
 		n.rest()
@@ -352,3 +353,127 @@ func cue_get_gold_shell(_args: Array) -> void:
 	_update_items()
 	flags["has_gold_shell"] = true
 	await get_tree().create_timer(0.6, false).timeout
+
+
+# ------------------------------------------------------------ last night's bonfire
+
+## Where Tenturong's bonfire was on the night beach (FireLight in main.tscn).
+const BONFIRE_AT := Vector3(-0.4, 0, 0.2)
+
+## What's left of last night's fire: a patch of grey ash, charred logs that
+## have collapsed inward, the ring of stones, a few embers and a thin wisp of smoke.
+func _add_burnt_bonfire() -> void:
+	var root := Node3D.new()
+	root.name = "BurntBonfire"
+	add_child(root)
+	root.global_position = Vector3(BONFIRE_AT.x, _ground_y(BONFIRE_AT), BONFIRE_AT.z)
+	var mat := func(c: Color, emit := 0.0) -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = PS1Materials.OPAQUE
+		m.set_shader_parameter("albedo_color", c)
+		if emit > 0.0:
+			m.set_shader_parameter("emission_color", c)
+			m.set_shader_parameter("emission_energy", emit)
+		return m
+	# ash: a low, wide, many-sided disc, darker in the middle
+	for k in 2:
+		var ash := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.5 - k * 0.22
+		cy.bottom_radius = cy.top_radius + 0.04
+		cy.height = 0.03
+		cy.radial_segments = 9
+		cy.rings = 1
+		ash.mesh = cy
+		ash.position.y = 0.012 + k * 0.012
+		ash.material_override = mat.call(Color(0.44, 0.42, 0.4) if k == 0 else Color(0.2, 0.19, 0.18))
+		root.add_child(ash)
+	# charred logs, burnt short and slumped into the middle
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 4:
+		var log := MeshInstance3D.new()
+		var lc := CylinderMesh.new()
+		lc.top_radius = 0.05
+		lc.bottom_radius = 0.065
+		lc.height = rng.randf_range(0.42, 0.6)
+		lc.radial_segments = 5
+		lc.rings = 1
+		log.mesh = lc
+		var a := k * PI / 2.0 + rng.randf_range(-0.3, 0.3)
+		log.position = Vector3(cos(a) * 0.17, 0.07, sin(a) * 0.17)
+		log.rotation = Vector3(0, -a, deg_to_rad(80))   # lying down, pointing at the middle
+		log.material_override = mat.call(Color(0.13, 0.1, 0.09))
+		root.add_child(log)
+		# the burnt-white tip of each log
+		var tip := MeshInstance3D.new()
+		var tc := CylinderMesh.new()
+		tc.top_radius = 0.045
+		tc.bottom_radius = 0.05
+		tc.height = 0.06
+		tc.radial_segments = 5
+		tc.rings = 1
+		tip.mesh = tc
+		tip.position = Vector3(0, -lc.height / 2.0, 0)
+		tip.material_override = mat.call(Color(0.62, 0.6, 0.56))
+		log.add_child(tip)
+	# the stone ring (same spot as the night's fire stones)
+	for k in 7:
+		var st := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = rng.randf_range(0.09, 0.13)
+		sm.height = sm.radius * 1.3
+		sm.radial_segments = 6
+		sm.rings = 3
+		st.mesh = sm
+		var a := k * TAU / 7.0
+		st.position = Vector3(cos(a) * 0.58, 0.04, sin(a) * 0.58)
+		st.rotation.y = rng.randf() * TAU
+		st.material_override = mat.call(Color(0.42, 0.4, 0.38).lerp(Color(0.25, 0.23, 0.22), rng.randf() * 0.5))
+		root.add_child(st)
+	# a few embers still glowing in the ash
+	for k in 4:
+		var em := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.035, 0.02, 0.035)
+		em.mesh = b
+		em.position = Vector3(rng.randf_range(-0.12, 0.12), 0.035, rng.randf_range(-0.12, 0.12))
+		em.material_override = mat.call(Color(1.0, 0.45, 0.15), 1.5)
+		root.add_child(em)
+	# a thin grey wisp of smoke drifting up
+	var smoke := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.1, 0.1)
+	var sm_mat := StandardMaterial3D.new()
+	sm_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sm_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm_mat.vertex_color_use_as_albedo = true
+	q.material = sm_mat
+	smoke.mesh = q
+	smoke.amount = 10
+	smoke.lifetime = 3.0
+	smoke.direction = Vector3.UP
+	smoke.spread = 8.0
+	smoke.initial_velocity_min = 0.25
+	smoke.initial_velocity_max = 0.4
+	smoke.gravity = Vector3(0.08, 0.05, 0.02)
+	smoke.scale_amount_min = 0.8
+	smoke.scale_amount_max = 1.6
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0.75, 0.75, 0.75, 0.0), Color(0.75, 0.75, 0.75, 0.5), Color(0.85, 0.85, 0.85, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	smoke.color_ramp = g
+	smoke.position.y = 0.1
+	root.add_child(smoke)
+	# you walk round it, like the fire at night
+	var body := StaticBody3D.new()
+	body.collision_layer = 2
+	var cs := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.62
+	shape.height = 0.5
+	cs.shape = shape
+	cs.position.y = 0.25
+	body.add_child(cs)
+	root.add_child(body)
