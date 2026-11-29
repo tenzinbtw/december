@@ -42,6 +42,7 @@ Or just run `build/December-Beach.exe` (Windows build, no install needed).
 |---|---|---|
 | Walk | WASD | left stick |
 | Jump | Space | A |
+| Dive (belly flop) | Space again in mid-air | A |
 | Talk / pick up | E or Enter | X |
 | Next line / pick a choice | Space, E, Enter or left click (W/S or arrows to move between choices) | A |
 | Items | I or Tab (Esc closes) | Y |

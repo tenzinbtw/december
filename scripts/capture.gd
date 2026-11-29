@@ -412,6 +412,51 @@ func _run() -> void:
 				await closeup("look_%d" % i, Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 			get_tree().quit()
 			return
+		if a == "--dive":
+			# dev: jump, dive, belly flop, slide; side-on shots of each stage
+			await wait(1.5)
+			var pl: Player = game.player
+			pl.frozen = false
+			game.busy = false
+			await wait(0.3)
+			var cam := Camera3D.new()
+			cam.fov = 45
+			game.add_child(cam)
+			cam.make_current()
+			var fwd := Vector3(sin(pl.model.rotation.y), 0, cos(pl.model.rotation.y))
+			var side := fwd.cross(Vector3.UP).normalized()
+			var follow := func():
+				cam.global_position = pl.global_position + side * 3.2 + Vector3.UP * 0.9 + fwd * 0.6
+				cam.look_at(pl.global_position + Vector3.UP * 0.45 + fwd * 0.6)
+			follow.call()
+			await shot("dive_0_stand")
+			Input.action_press("jump")
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			Input.action_release("jump")
+			await wait(0.18)
+			Input.action_press("jump")
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			Input.action_release("jump")
+			var start := pl.global_position
+			var t := 0.0
+			var last := -1
+			while t < 2.2:
+				await get_tree().physics_frame
+				t += get_physics_process_delta_time()
+				follow.call()
+				if pl.dive != last:
+					print("t=%.2f dive=%d pos=%s travelled=%.2f" % [t, pl.dive, pl.global_position, (pl.global_position - start).length()])
+					last = pl.dive
+					if pl.dive != 0:
+						await shot("dive_%d" % pl.dive)
+				if pl.dive == Player.Dive.SLIDE and int(t * 10) % 2 == 0:
+					print("  slide v=%.2f" % Vector3(pl.velocity.x, 0, pl.velocity.z).length())
+			print("end pos=%s travelled=%.2f" % [pl.global_position, (pl.global_position - start).length()])
+			await shot("dive_9_after")
+			get_tree().quit()
+			return
 		if a.begins_with("--probe="):
 			# dev: --probe=x0,x1,z0,z1 prints a map of what's underfoot (. sand, # rock, | other)
 			await wait(1.0)
