@@ -13,9 +13,15 @@ extends Node
 ##   @ tenturong_calms 1  fists come down a bit, stops bouncing
 ##   @ tenturong_calms 2  arms down, back to a normal stance
 ##   @ stand_up            fade out, switch to the normal third-person game, fade in
+##   @ phone_screen_up     Joshpyn holds his phone up: a black screen fills the middle
+##   @ phone_reflection_shows  his face slowly appears, reflected in the black glass
+##   @ phone_face surprised    change the reflected face (any expression; box stays open)
+##   @ phone_screen_down   put the phone away
+##   @ tenturong_leaves    Tenturong walks off toward the stairs and is gone
+##   @ sleep_until_morning fade out on the beach chair, wake up in The Green District
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms"]
+const INSTANT := ["tenturong_calms", "phone_face"]
 
 @onready var game: Node3D = get_parent()
 
@@ -24,6 +30,7 @@ var _lids: Array[ColorRect] = []
 var _fp_active := false
 var _tent_home: Transform3D
 var _tent_model_rot := Vector3.ZERO
+var phone_view: PhoneReflection
 
 
 func _ready() -> void:
@@ -50,6 +57,11 @@ func _ready() -> void:
 		game.get_node("UI").add_child.call_deferred(r)
 		game.get_node("UI").move_child.call_deferred(r, 0)
 		_lids.append(r)
+	# the phone reflection overlay, under the dialogue box
+	phone_view = PhoneReflection.new()
+	var ui: Node = game.get_node("UI")
+	ui.add_child.call_deferred(phone_view)
+	ui.move_child.call_deferred(phone_view, ui.get_node("DialogueBox").get_index())
 
 
 func run(cue: String, args: Array) -> void:
@@ -64,6 +76,14 @@ func run(cue: String, args: Array) -> void:
 		"startle": await _startle()
 		"stand_up": await _stand_up()
 		"tenturong_calms": _tenturong_calms(int(args[0]) if args.size() else 2)
+		"phone_screen_up":
+			game.showcase.hide()
+			await phone_view.raise(game, game.player.model)
+		"phone_reflection_shows": await phone_view.show_face()
+		"phone_face": phone_view.set_face(args[0] if args.size() else "surprised")
+		"phone_screen_down": await phone_view.lower()
+		"tenturong_leaves": await _tenturong_leaves()
+		"sleep_until_morning": await _sleep_until_morning()
 		_: push_warning("Unknown cue '@ %s' in dialogue file" % cue)
 
 
@@ -245,6 +265,38 @@ func _stand_up() -> void:
 	tent.rest()   # back to warming his hands at the fire
 	await _wait(0.3)
 	await _fade(0.0, 1.0)
+
+
+## Tenturong heads off toward the cliff stairs (to visit Liondon) and is gone.
+func _tenturong_leaves() -> void:
+	var tent: NPC = game.get_node("Tenturong")
+	var from := tent.global_position
+	var to := Vector3(-4.6, 0, 7.5)
+	to.y = _ground(to)
+	tent.model.rotation.y = atan2(to.x - from.x, to.z - from.z) - tent.rotation.y
+	tent.model.play_anim("walk")
+	var steps := 24
+	for i in range(1, steps + 1):
+		var p := from.lerp(to, float(i) / steps)
+		p.y = _ground(p)
+		tent.global_position = p
+		await _wait(0.12)
+	await _fade(1.0, 0.6)
+	tent.vanish()
+	game.flags["tenturong_left"] = true
+	game.player.face_towards(to)
+	await _wait(0.4)
+	await _fade(0.0, 0.8)
+
+
+## Joshpyn lies down on the beach chair; fade to black, then the next morning
+## in The Green District.
+func _sleep_until_morning() -> void:
+	await _fade(1.0, 1.6)
+	await _wait(1.0)
+	game.flags["slept"] = true
+	game.player.frozen = true
+	GameState.change_area("res://scenes/overgrown_1.tscn", "from_beach", "The Green District", "The next morning...")
 
 
 func _ground(p: Vector3) -> float:

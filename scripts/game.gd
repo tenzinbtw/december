@@ -193,8 +193,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- story flow
 
+## Joshpyn gets no portrait (and his lines don't change his face) until this
+## flag is on: he hasn't seen what he looks like yet. Lone Cove sets it when
+## he sees his reflection in his phone. Empty = always show it.
+const JOSHPYN_PORTRAIT_FLAG := "saw_reflection"
+
 func _speakers() -> Dictionary:
-	var s := {"joshpyn": player.model}
+	var s := {}
+	if JOSHPYN_PORTRAIT_FLAG == "" or flags.get(JOSHPYN_PORTRAIT_FLAG, false):
+		s["joshpyn"] = player.model
 	for n in get_tree().get_nodes_in_group("npc"):
 		s[n.npc_id] = n.model
 	return s
@@ -220,7 +227,7 @@ func play_block(block_name: String) -> void:
 	for m: CharacterModel in _speakers().values():
 		m.set_expression("neutral")
 	busy = false
-	player.frozen = false
+	player.frozen = GameState.changing   # a cue may have started a trip to another area
 	help_label.show()
 
 

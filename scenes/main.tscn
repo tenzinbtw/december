@@ -172,6 +172,7 @@ shape = SubResource("NpcShape")
 [node name="Phone" type="Node3D" parent="."]
 transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, -5.2, 1, -2.6)
 script = ExtResource("9_item")
+needs = "met_tenturong"
 description = "(PLACEHOLDER) My phone. The screen still lights up, but there's no signal at all. The corner is cracked."
 icon = ExtResource("15_phoneicon")
 
