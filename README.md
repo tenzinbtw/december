@@ -84,7 +84,7 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Shell game (`scripts/shell_game.gd`): three half coconut shells on an upturned crate. Watch which
   one the shell goes under, follow the shuffle, then **A/D or the arrow keys** to choose and
   **E / Space / Enter** (or 1, 2, 3) to pick. Three rounds in a row, each shuffle longer and faster
-  (6, 9, 12 swaps, more and more of them moving the shell's coconut). The shell starts each round
+  (6, then 9 fast swaps, then 9 slightly slower ones for the final round). The shell starts each round
   under the coconut it finished the last one in, so it never jumps.
   One wrong pick: the eels shock Joshpyn and the game is over; talk to the goldfish to play again
   from round 1. Winning puts the Gold Sea Shell in your items; give it to either soldier.
