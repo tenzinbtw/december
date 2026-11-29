@@ -17,8 +17,8 @@ extends CharacterBody3D
 @export var dive_speed := 4.6       # forward speed when he launches the dive
 @export var dive_lift := 1.3        # little upward kick so the dive arcs
 @export var slide_friction := 4.0   # how fast the belly slide slows (m/s per s)
-@export var flop_rest := 0.35       # lying flat for a moment before getting up
-@export var getup_time := 0.16
+@export var flop_rest := 0.078      # lying flat for a moment before getting up
+@export var getup_time := 0.036   # rest + get-up 4.5x quicker than at first (0.51 s -> 0.11 s)
 ## Ladders: walk into one to grab it, W/S climb, Space lets go.
 @export var climb_speed := 1.9
 
