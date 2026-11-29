@@ -517,12 +517,25 @@ func _run() -> void:
 
 
 ## Drives a conversation that may include the shell game. wrong = pick wrong.
-func _play_through(label: String, wrong := false, every := 1) -> void:
+func _play_through(label: String, wrong := false, every := 1, picks: Array = []) -> void:
 	var sg: ShellGame = game.get_node_or_null("ShellGame")
 	var k := 0
 	var shot_game := 0
 	while game.busy:
 		await wait(0.25)
+		if game.box._choosing:
+			# choose the option containing picks[0] (or the first option if none left)
+			await wait(0.3)
+			k += 1
+			await shot("%s_%02d_choice" % [label, k])
+			if not picks.is_empty():
+				var want: String = picks.pop_front()
+				for i in game.box._option_labels.size():
+					if want in game.box._option_labels[i].text:
+						game.box._sel = i
+				game.box._paint_options()
+			await press_interact()
+			continue
 		if sg and sg.picking:
 			await wait(0.3)
 			await shot("%s_pick_%d" % [label, shot_game])
@@ -597,12 +610,15 @@ func _shell_quest() -> void:
 	pl.global_position = gf.global_position + Vector3(-1.25, 0.3, 0.75)
 	await wait(0.5)
 	await press_interact()
-	await _play_through("ask", true)
+	await _play_through("ask", true, 1, ["play"])
 	print("after losing: won=", GameState.flags.get("won_shell_game"), " pos ", pl.global_position)
 	await press_interact()
-	await _play_through("again", false)
+	await _play_through("again", false, 1, ["play"])
 	print("after winning: flags ", GameState.flags, " items ", GameState.inventory.map(func(i): return i.name))
 	await closeup("goldfish_after", g + Vector3(-1.4, 1.1, 0.6), g + Vector3(0, 0.8, 0))
+	await press_interact()
+	await _play_through("chat", false, 1, ["Where", "charge", "gun", "Bye"])
+	print("after chatting: eel_wants_gun=", GameState.flags.get("eel_wants_gun"))
 	game.cue_eel_shock([])   # once more, just for a look at the zap
 	await wait(0.45)
 	await shot("zap_a")

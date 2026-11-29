@@ -150,8 +150,8 @@ shape = SubResource("NpcShape")
 [node name="Goldfish" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 1, 6.0)
 script = ExtResource("8_npc")
-npc_id = "goldfish"
-display_name = "Goldfish"
+npc_id = "bubbly guppo"
+display_name = "Bubbly Guppo"
 rest_facing = NodePath("../Spots/GoldfishLook")
 
 [node name="Model" type="Node3D" parent="Goldfish"]
