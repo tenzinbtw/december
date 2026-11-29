@@ -56,6 +56,25 @@ func _area_after_ground() -> void:
 		$Tenturong.vanish()   # gone to visit Liondon
 	_add_sleep_spot()
 	_build_walls()
+	_add_night_folk()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
+
+
+## At night only the fisherman is out: night fishing from the rowboat by the
+## light of a lantern (the rest of the townsfolk turn up in the morning, see
+## beach_day_area.gd). His lines are in dialogue/beach_night.txt.
+const NIGHT_FOLK := [
+	{"id": "pelican", "name": "Fisherman", "x": -12.74, "z": -3.75, "look": [-12.74, -10.0], "anim": "fish",
+		"talk_anim": "fish", "turn": false, "at_y": 0.63},
+]
+
+
+func _add_night_folk() -> void:
+	var folk := AreaNPCs.spawn(self, NIGHT_FOLK)
+	LoneCoveFolk.give_rod(folk[0])
+	LoneCoveFolk.lantern(self, Vector3(-12.3, 0.63, -3.55))
 
 
 func _start() -> void:

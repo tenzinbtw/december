@@ -36,6 +36,11 @@ Lone Cove (daytime beach), The Green District and Industry Island have their own
 generator in project files `characters/npcs-west/source/` (`npcs.py` holds the specs). On the
 daytime beach the Spiker and the Surfer play volleyball (`scripts/volleyball.gd`): a built-in net
 and ball, a rally that loops, and it pauses while Joshpyn talks to either of them.
+The Lone Cove folk also do their jobs: the lifeguard sits on her tower's deck scanning the sea,
+the fisherman fishes from the beached rowboat (at night too, by lantern light: the only one out
+then), the snack vendor wipes the counter of his stand and the beach kid pats the sandcastle.
+Those poses (`sit`, `fish`, `dig`, `lookout`) are built in code from the townsfolk rig in
+`scripts/npc_poses.gd`; the rod, lantern and stand are in `scripts/lone_cove_folk.gd`.
 
 ## Version number
 The top-right corner shows the build's version: the number of the pull request that shipped it,

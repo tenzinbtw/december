@@ -155,3 +155,20 @@ Joshpyn [sad]: (PLACEHOLDER) Maybe things will make more sense in the morning.
 
 === fog_not_yet
 Joshpyn [inquisitive]: (PLACEHOLDER) It's too dark to go wandering off. I should rest first.
+
+
+# ============================================================================
+#  TOWNSFOLK - the Fisherman (the pelican night-fishing from the rowboat).
+#  Placeholder name: to rename him, change it here, in beach_day.txt AND in the
+#  NIGHT_FOLK / TOWNSFOLK tables (scripts/beach_area.gd, beach_day_area.gd).
+#  No quests yet.
+# ============================================================================
+
+voice: Fisherman | pitch: 0.8 | timbre: soft
+
+=== fisherman_night_first | talk: fisherman | needs: !met_fisherman_night | sets: met_fisherman_night
+Fisherman [surprised]: (PLACEHOLDER) Oh! Didn't hear you come up. Shh, you'll scare the fish.
+Fisherman [inquisitive]: (PLACEHOLDER) Night's the best time for it. They bite when the moon's out.
+
+=== fisherman_night_again | talk: fisherman
+Fisherman [neutral]: (PLACEHOLDER) Nothing yet. Any minute now.

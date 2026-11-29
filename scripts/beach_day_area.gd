@@ -92,10 +92,17 @@ func _area_after_ground() -> void:
 ## Beachgoers (see AreaNPCs). Names are placeholders: Tenzin names them in
 ## dialogue/beach_day.txt and here (the name plate = the speaker name there).
 const TOWNSFOLK := [
-	{"id": "sea-lion", "name": "Lifeguard", "x": 12.0, "z": -2.2, "look": [12.0, -9.0], "anim": "idle"},
-	{"id": "pelican", "name": "Fisherman", "x": -11.0, "z": -2.9, "look": [-11.5, -10.0], "anim": "idle"},
-	{"id": "walrus", "name": "Snack Vendor", "x": -10.5, "z": 9.0, "look": [-5.0, 6.0], "anim": "idle"},
-	{"id": "penguin", "name": "Beach Kid", "x": -0.4, "z": -2.3, "look": [-1.6, -1.2], "anim": "idle"},
+	# sitting on the edge of the lifeguard tower's deck, watching the swimmers
+	{"id": "sea-lion", "name": "Lifeguard", "x": 13.5, "z": -1.3, "look": [13.5, -9.0], "anim": "lookout",
+		"talk_anim": "ledge", "turn": false, "at_y": 1.39},
+	# fishing from the beached rowboat's bench
+	{"id": "pelican", "name": "Fisherman", "x": -12.74, "z": -3.75, "look": [-12.74, -10.0], "anim": "fish",
+		"talk_anim": "fish", "turn": false, "at_y": 0.63},
+	# behind his stand (built in _add_townsfolk), wiping the counter
+	{"id": "walrus", "name": "Snack Vendor", "x": -10.5, "z": 9.0, "look": [-5.0, 6.0], "anim": "sweep"},
+	# sat by the sandcastle, patting it into shape
+	{"id": "penguin", "name": "Beach Kid", "x": -0.5, "z": -1.2, "look": [-1.6, -1.2], "anim": "dig",
+		"talk_anim": "sit"},
 	# the volleyball pair: placed by the Volleyball node (see _add_townsfolk)
 	{"id": "flamingo", "name": "Spiker", "x": 2.0, "z": 9.0, "anim": "idle"},
 	{"id": "kangaroo", "name": "Surfer", "x": 6.0, "z": 9.0, "anim": "idle"},
@@ -107,6 +114,10 @@ const VOLLEYBALL_AT := Vector3(4.2, 0, 9.0)
 
 func _add_townsfolk() -> void:
 	var folk := AreaNPCs.spawn(self, TOWNSFOLK)
+	LoneCoveFolk.give_rod(folk[1])
+	var v := folk[2].global_position
+	var f := Vector3(TOWNSFOLK[2].look[0], 0, TOWNSFOLK[2].look[1]) - Vector3(v.x, 0, v.z)
+	LoneCoveFolk.snack_stand(self, v + f.normalized() * 0.3, f)
 	var vb := Volleyball.new()
 	vb.name = "Volleyball"
 	add_child(vb)
@@ -119,9 +130,11 @@ func capture_plan() -> Dictionary:
 	return {
 		"cams": [
 			["cam_volleyball", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
-			["cam_volleyball_2", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
-			["cam_volleyball_3", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
-			["cam_volleyball_side", Vector3(-1.5, 2.6, 13.0), Vector3(4.2, 1.0, 9.0)],
+			["cam_lifeguard", Vector3(16.0, 2.2, -3.4), Vector3(13.5, 1.3, -1.6)],
+			["cam_fisherman", Vector3(-10.0, 1.7, -2.6), Vector3(-12.7, 0.8, -4.0)],
+			["cam_fisherman_side", Vector3(-9.8, 1.2, -5.0), Vector3(-12.7, 0.8, -4.0)],
+			["cam_beach_kid", Vector3(0.9, 1.2, -2.8), Vector3(-0.7, 0.3, -1.2)],
+			["cam_snack_stand", Vector3(-6.8, 2.0, 7.0), Vector3(-10.3, 1.0, 8.8)],
 			["cam_beach_west", Vector3(2, 5, -3), Vector3(-10, 0.5, 3)],
 			["cam_beach_east", Vector3(4, 4, 2), Vector3(13, 0.5, -2)],
 		],
