@@ -200,4 +200,22 @@ with wave.open(path, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes(b"".join(struct.pack("<h", int(x / m * 0.6 * 32767)) for x in xs))
 
+
+# --- dive: a falling whoosh (Space in mid-air: Joshpyn throws himself forward)
+random.seed(77)
+total = n(0.22)
+noise = lowpass([random.uniform(-1, 1) for _ in range(total)], 0.35)
+whoosh = [x * math.sin(math.pi * i / total) ** 2 for i, x in enumerate(noise)]
+blip = sweep(520, 260, 0.12, lambda f, t: square(f, t, 0.25), vol=0.35, release=1.2)
+write("sfx/dive", mix(whoosh, blip), peak=0.5)
+
+# --- belly flop: a wet slap + low thump, then a short sandy scrape for the slide
+total = n(0.05)
+slap = [x * env(i, total, attack=0.001, release=5) for i, x in enumerate([random.uniform(-1, 1) for _ in range(total)])]
+total = n(0.16)
+thump = [math.sin(2 * math.pi * (80 - 35 * i / total) * i / SR) * env(i, total, release=3) for i in range(total)]
+total = n(0.45)
+scrape = [x * (1 - i / total) ** 1.5 * 0.35 for i, x in enumerate(lowpass([random.uniform(-1, 1) for _ in range(total)], 0.12))]
+write("sfx/belly_flop", mix(slap, thump, scrape), peak=0.65)
+
 print("done")

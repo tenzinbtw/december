@@ -55,6 +55,8 @@ func _ready() -> void:
 	player.stepped.connect(func(p: Vector3, _n, _y, _l, c: Object): _on_step(p, c))
 	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
+	player.dived.connect(func(): Sound.play("dive", 0.05))
+	player.flopped.connect(func(): Sound.play("belly_flop", 0.06))
 	player.landed.connect(func(): _landing = true)
 	_area_ambience()
 	# drop everyone onto the ground once collision exists

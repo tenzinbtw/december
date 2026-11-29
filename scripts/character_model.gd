@@ -68,6 +68,79 @@ static func make_stepped(a: Animation, fps: float) -> void:
 func _setup_anims() -> void:
 	for an in _anim.get_animation_list():
 		make_stepped(_anim.get_animation(an), CLIP_FPS.get(an, 12.0))
+	_add_dive_clip()
+
+
+# ------------------------------------------------------------ dive / belly flop
+# Built here from the rig's bones instead of in rig.py, so every rigged
+# character can dive without re-exporting. Bone space (see rig.py): every bone
+# points up; rotating about X by a negative angle swings an arm or leg forward,
+# a positive angle swings the head down. Z spreads limbs sideways.
+# One held pose per stage: 0 = flying (arms forward), 1 = belly flop on the
+# ground (arms splayed), 2 = pushing himself back up.
+const DIVE_POSES := [
+	{"spine": [-12, 0], "head": [-45, 0], "arm": [-178, 30], "leg": [14, 7], "foot": [22, 0]},
+	{"spine": [-8, 0], "head": [-58, 0], "arm": [-172, 50], "leg": [22, 12], "foot": [32, 0]},
+	{"spine": [10, 0], "head": [-22, 0], "arm": [-80, 14], "leg": [-35, 6], "foot": [25, 0]},
+]
+## Whole body tilted forward (degrees) and the height (m) it tips around, per stage.
+const DIVE_PITCH := [78.0, 90.0, 38.0]
+const DIVE_PIVOT := [0.45, 0.2, 0.3]
+
+var _dive_stage := 0   # 0 = not diving, 1..3 = DIVE_POSES[stage - 1]
+
+
+func _add_dive_clip() -> void:
+	if not _anim.has_animation("jump") or _anim.has_animation("dive"):
+		return
+	# borrow the skeleton path from an existing track ("Hedgehog/Rig/Skeleton3D:arm_L")
+	var src := _anim.get_animation("jump")
+	var skel_path := ""
+	for t in src.get_track_count():
+		skel_path = String(src.track_get_path(t)).get_slice(":", 0)
+		break
+	var a := Animation.new()
+	a.length = DIVE_POSES.size() / 4.0
+	a.loop_mode = Animation.LOOP_NONE
+	var bones := {"root": [], "hips": [], "spine": [], "head": [],
+		"arm_L": [], "arm_R": [], "leg_L": [], "leg_R": [], "foot_L": [], "foot_R": []}
+	for pose: Dictionary in DIVE_POSES:
+		for b: String in bones:
+			var part := b.get_slice("_", 0)
+			var v: Array = pose.get(part, [0, 0])
+			var spread: float = v[1] * (1.0 if b.ends_with("_L") else -1.0)
+			if part == "leg":
+				spread = -spread   # legs hang down from the hip: same sign, opposite way
+			var q := Quaternion(Vector3(0, 0, 1), deg_to_rad(spread)) * Quaternion(Vector3(1, 0, 0), deg_to_rad(v[0]))
+			bones[b].append(q)
+	for b: String in bones:
+		var t := a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(t, NodePath("%s:%s" % [skel_path, b]))
+		a.track_set_interpolation_type(t, Animation.INTERPOLATION_NEAREST)
+		for i in bones[b].size():
+			a.track_insert_key(t, i / 4.0, bones[b][i])
+	var lib := _anim.get_animation_library("")
+	lib.add_animation("dive", a)
+
+
+## 0 = back to normal, 1 = flying, 2 = belly flop, 3 = getting up.
+func set_dive(stage: int) -> void:
+	_dive_stage = stage
+	if stage == 0:
+		_model.rotation.x = 0.0
+		_model.position = Vector3.ZERO
+		_in_air_pose = false
+		if _anim:
+			_anim.play("idle")
+		return
+	var pitch := deg_to_rad(DIVE_PITCH[stage - 1])
+	var pivot := Vector3(0, DIVE_PIVOT[stage - 1], 0)
+	_model.rotation.x = pitch
+	_model.position = pivot - Basis(Vector3.RIGHT, pitch) * pivot
+	if _anim and _anim.has_animation("dive"):
+		_anim.play("dive")
+		_anim.seek((stage - 1) / 4.0 + 0.01, true)
+		_anim.pause()
 
 
 func set_expression(e: String) -> void:
@@ -134,7 +207,7 @@ var _last_air_left := false
 
 
 func animate_walk(delta: float, amount: float) -> void:
-	if hold_pose:
+	if hold_pose or _dive_stage != 0:
 		return
 	if _anim and _anim.has_animation("walk"):
 		# rigged: stepped walk / idle clips from characters/rig/rig.py
