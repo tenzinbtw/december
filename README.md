@@ -21,6 +21,15 @@ files keep their original working names so nothing else has to move:
 | Valxendo Keep | `valxendo_keep_1.tscn`, `keep_area.gd` | wolf king |
 | Kart Park | `kart_park_1.tscn`, `kart_park_area.gd` | horse |
 
+## Townsfolk (Mount Muji, Bangboo City, Kart Park)
+Six ambient NPCs per area, spawned at runtime from the `TOWNSFOLK` table at the top of each area
+script (`scripts/area_npcs.gd` drops them onto the ground and makes them talkable). Their
+placeholder lines are in `dialogue/mount_muji.txt`, `dialogue/bangboo_city.txt` and
+`dialogue/kart_park.txt`. Names are job titles for now: rename one in both its dialogue file and the
+`TOWNSFOLK` table. The models come from one shared generator (project files
+`characters/npcs/source/`: `roster.py` holds every character's spec), rigged with idle/walk plus
+`chat`, `sweep`, `cheer` and `bow` loops; each is one atlas texture + a face (2 draw calls).
+
 ## Version number
 The top-right corner shows the build's version: the number of the pull request that shipped it,
 as a dot and four digits (PR 14 = `v.0014`). It lives in `scripts/version.gd` (`NUMBER`): every

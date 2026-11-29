@@ -19,6 +19,17 @@ const PLAY := Rect2(-64, -100, 128, 200)
 const PUFF := preload("res://assets/env/rust-yards-1/smoke_puff.png")
 const PUFF_SHADER := preload("res://shaders/smoke_puff.gdshader")
 
+## Townsfolk (see AreaNPCs). Names are placeholders: Tenzin names them in dialogue/mount_muji.txt
+## and here (the name plate = the speaker name in the dialogue file).
+const TOWNSFOLK := [
+	{"id": "stoat", "name": "Sled Kid", "x": -10.0, "z": 85.0, "look": [-5.8, 93.0], "anim": "idle"},
+	{"id": "yak", "name": "Mountain Porter", "x": 5.0, "z": 70.0, "look": [0.0, 80.0], "anim": "idle"},
+	{"id": "arctic-hare", "name": "Shrine Keeper", "x": 3.5, "z": 44.0, "look": [0.0, 40.0], "anim": "sweep"},
+	{"id": "snowy-owl", "name": "Mountain Monk", "x": 7.0, "z": 37.0, "look": [4.0, 38.0], "anim": "bow"},
+	{"id": "snow-macaque", "name": "Onsen Granny", "x": 7.0, "z": -40.0, "look": [12.0, -44.0], "anim": "idle"},
+	{"id": "mountain-goat", "name": "Climber", "x": -45.0, "z": -28.0, "look": [-60.0, -28.0], "anim": "idle"},
+]
+
 
 func _area_setup() -> void:
 	if GameState.next_spawn == "":
@@ -33,6 +44,10 @@ func _area_setup() -> void:
 	$KartExit.body_entered.connect(_on_exit.bind("res://scenes/kart_park_1.tscn", "from_muji", "Kart Park"))
 	# the sides of the valley climb steeply: walls tall enough for the high shelf
 	AreaUtil.edge_walls(self, PLAY, 80.0, 20.0)
+
+
+func _area_after_ground() -> void:
+	AreaNPCs.spawn(self, TOWNSFOLK)
 
 
 func _area_ambience() -> void:

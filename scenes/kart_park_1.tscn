@@ -53,6 +53,7 @@ size = Vector3(7, 4, 1.1)
 
 [node name="KartPark" type="Node3D"]
 script = ExtResource("area")
+dialogue_file = "res://dialogue/kart_park.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
