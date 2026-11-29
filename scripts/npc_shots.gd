@@ -27,4 +27,13 @@ func _ready() -> void:
 			await get_tree().create_timer(0.3).timeout
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dir, n.npc_id, pair[0]])
+	# and one conversation, to check the dialogue file and the portrait
+	var first := get_tree().get_first_node_in_group("npc") as NPC
+	if first:
+		game.player.global_position = first.global_position + first.model.global_basis.z * 1.6
+		c.queue_free()
+		game.talk_to(first, game.player)
+		await get_tree().create_timer(2.5).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/_talk_%s.png" % [dir, first.npc_id])
 	get_tree().quit()

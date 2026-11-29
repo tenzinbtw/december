@@ -212,7 +212,7 @@ const PEOPLE := [
 	{"id": "courier", "name": "Courier", "model": "rabbit_courier", "at": Vector3(2.2, 0, -12), "face": 150},
 	{"id": "gambler", "name": "Gambler", "model": "sheep_highroller", "at": Vector3(2.8, 0, -66), "face": 160},
 	{"id": "hacker", "name": "Hacker", "model": "bat_hacker", "at": Vector3(-7.5, 0, -18.4), "face": -80},
-	{"id": "busker", "name": "Busker", "model": "frog_busker", "at": Vector3(4.5, 0, -41), "face": 200},
+	{"id": "busker", "name": "Busker", "model": "gator_busker", "at": Vector3(4.5, 0, -41), "face": 200},
 ]
 
 

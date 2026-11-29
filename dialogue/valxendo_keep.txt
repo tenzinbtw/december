@@ -9,7 +9,7 @@
 #    Lady     doe in a blue gown and a little tiara, by the grand stair               (F)
 #    Smith    badger blacksmith in a leather apron                                    (F, stocky)
 #    Bard     goat with a lute and a feathered beret, out by the moat                 (M)
-#    Page     hamster page girl, runs errands round the courtyard                     (F, tiny)
+#    Page     mouse page girl,   runs errands round the courtyard                     (F, tiny)
 #  The names are only labels. Renaming one means changing its entry in
 #  keep_area.gd too (tell Claude), so the name plate finds their face.
 # ============================================================================

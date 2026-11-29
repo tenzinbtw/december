@@ -68,7 +68,7 @@ const PEOPLE := [
 	{"id": "lady", "name": "Lady", "model": "deer_lady", "at": Vector3(3, 0.5, 9), "face": 160},
 	{"id": "smith", "name": "Smith", "model": "badger_smith", "at": Vector3(11, 0.5, 13), "face": 90},
 	{"id": "bard", "name": "Bard", "model": "goat_bard", "at": Vector3(-5, 0, 46), "face": -90},
-	{"id": "page", "name": "Page", "model": "hamster_page", "at": Vector3(2.5, 0.5, 18), "face": 120},
+	{"id": "page", "name": "Page", "model": "mouse_page", "at": Vector3(2.5, 0.5, 18), "face": 120},
 ]
 
 

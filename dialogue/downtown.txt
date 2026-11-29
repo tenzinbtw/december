@@ -4,12 +4,12 @@
 #  Same format as beach_night.txt (blocks, choices, flags, @ cues).
 #
 #  The townsfolk (scripts/neon_area.gd places them, models in assets/characters/npcs/):
-#    Vendor   calico cat, noodle cart in the square                 (F)
+#    Vendor   ginger tabby cat, noodle cart in the square                 (F)
 #    Bouncer  rhino in a black suit, at the casino doors            (M, big)
 #    Courier  rabbit bike courier, avenue south                     (M, small)
 #    Gambler  black-faced sheep in a fur-trimmed coat, lost big     (F)
 #    Hacker   bat in a purple hoodie, in the west alley             (F)
-#    Busker   frog in a yellow raincoat, sings in the rain          (M)
+#    Busker   alligator in a yellow raincoat, sings in the rain     (M)
 #  The names are only labels. Renaming one means changing its entry in
 #  neon_area.gd too (tell Claude), so the name plate finds their face.
 # ============================================================================
