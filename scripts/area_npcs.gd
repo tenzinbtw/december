@@ -8,6 +8,10 @@ extends RefCounted
 ##   x, z  = where they stand (dropped onto the ground below y, default 40)
 ##   look  = the point they face when nobody is talking to them
 ##   anim  = what they do meanwhile: idle, chat, sweep, cheer, bow (see characters/npcs/source/rig_npc.py)
+##           or a pose built in code (sit, fish, dig, lookout, ledge: see npc_poses.gd)
+##   talk_anim = what they do while Joshpyn talks to them (default idle)
+##   turn  = false: they don't turn round to talk (sitting on a ledge, fishing)
+##   at_y  = exact height for their feet / seat instead of dropping onto the ground
 ## All NPC models are rigged, one atlas material + a face = 2 draw calls each.
 
 const NPC_SCRIPT := preload("res://scripts/npc.gd")
@@ -32,6 +36,8 @@ static func spawn(game: Node3D, list: Array) -> Array[NPC]:
 		n.npc_id = String(e.name).to_lower()
 		n.display_name = e.name
 		n.rest_anim = e.get("anim", "idle")
+		n.talk_anim = e.get("talk_anim", "idle")
+		n.turn_to_talk = e.get("turn", true)
 		var m := Node3D.new()
 		m.set_script(CHAR_MODEL)
 		m.name = "Model"
@@ -49,7 +55,9 @@ static func spawn(game: Node3D, list: Array) -> Array[NPC]:
 		look.name = "Look"
 		holder.add_child(n)
 		holder.add_child(look)
-		n.position = Vector3(e.x, _ground_y(game, e.x, e.z, e.get("y", 40.0)), e.z)
+		var y: float = e.at_y if e.has("at_y") else _ground_y(game, e.x, e.z, e.get("y", 40.0))
+		n.position = Vector3(e.x, y, e.z)
+		NpcPoses.add_to(m)
 		var lk: Array = e.get("look", [e.x, e.z + 1.0])
 		look.position = Vector3(lk[0], n.position.y, lk[1])
 		n.rest_facing = n.get_path_to(look)

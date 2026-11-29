@@ -9,6 +9,10 @@ extends Node3D
 ## What they do when nobody is talking to them, and what they face while doing it.
 @export var rest_anim := "idle"
 @export var rest_facing: NodePath
+## What they do while being talked to, and whether they turn round for it
+## (someone sitting on a ledge or holding a fishing rod stays put).
+@export var talk_anim := "idle"
+@export var turn_to_talk := true
 
 @onready var model: CharacterModel = $Model
 
@@ -40,8 +44,9 @@ func rest() -> void:
 
 ## Turn to someone who wants to talk.
 func attend(who: Node3D) -> void:
-	face_towards(who.global_position)
-	model.play_anim("idle")
+	if turn_to_talk:
+		face_towards(who.global_position)
+	model.play_anim(talk_anim)
 
 
 ## Gone from the scene (walked off). They stay gone if the area is reloaded
