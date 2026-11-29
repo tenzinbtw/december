@@ -48,6 +48,9 @@ func _area_after_ground() -> void:
 	if GameState.inventory.any(func(i): return i.name == $Phone.item_name):
 		$Phone.queue_free()   # already picked up on an earlier visit
 	$Tenturong.rest()
+	if flags.get("tenturong_left", false):
+		$Tenturong.vanish()   # gone to visit Liondon
+	_add_sleep_spot()
 	_build_walls()
 
 
@@ -60,9 +63,33 @@ func _start() -> void:
 		_intro()
 
 
-## The front fog on the cliff top leads on to the Green District.
+## The beach chair: once Tenturong has left, [E] Sleep plays "sleep_chair"
+## from the dialogue file (which ends with @ sleep_until_morning).
+func _add_sleep_spot() -> void:
+	var chair := beach.find_child("chair_sling*", true, false) as Node3D
+	if chair == null:
+		push_warning("No chair_sling in the beach model: no sleep spot")
+		return
+	var spot := StorySpot.new()
+	spot.name = "SleepSpot"
+	spot.prompt = "Sleep"
+	spot.block = "sleep_chair"
+	spot.needs = "tenturong_left, !slept"
+	add_child(spot)
+	spot.global_position = (chair as MeshInstance3D).global_transform * (chair as MeshInstance3D).get_aabb().get_center() if chair is MeshInstance3D else chair.global_position
+
+
+## The front fog on the cliff top leads on to the Green District, but only
+## after Joshpyn has slept (it's the next morning there). Before that the
+## dialogue block "fog_not_yet" plays and he steps back.
 func _on_city_exit(body: Node3D) -> void:
 	if body != player or busy:
+		return
+	if not flags.get("slept", false):
+		player.global_position += Vector3(0, 0, -1.2)   # step back out of the fog
+		player.velocity = Vector3.ZERO
+		if dialogue.blocks.has("fog_not_yet"):
+			await play_block("fog_not_yet")
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/overgrown_1.tscn", "from_beach", "The Green District")

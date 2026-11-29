@@ -42,3 +42,13 @@ func rest() -> void:
 func attend(who: Node3D) -> void:
 	face_towards(who.global_position)
 	model.play_anim("idle")
+
+
+## Gone from the scene (walked off). They stay gone if the area is reloaded
+## while their `gone_flag` is on (see beach_area.gd).
+func vanish() -> void:
+	hide()
+	remove_from_group("interactable")
+	remove_from_group("npc")
+	for b in find_children("*", "CollisionObject3D", true, false):
+		b.process_mode = Node.PROCESS_MODE_DISABLED

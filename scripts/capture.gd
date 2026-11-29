@@ -187,6 +187,65 @@ func _tour() -> void:
 	get_tree().quit()
 
 
+## Every line of the current conversation, a screenshot of each.
+func shoot_dialogue(label: String) -> void:
+	var k := 0
+	while game.busy:
+		await wait(0.9)
+		if game.box.visible or game.cues.phone_view.visible:
+			k += 1
+			await shot("%s_%02d" % [label, k])
+		await press_interact()
+		await wait(0.2)
+
+
+func _phone_scene() -> void:
+	# dev: Lone Cove after the opening: phone hidden until Tenturong, the
+	# reflection in the phone, Tenturong leaves, fog blocked, sleep on the chair
+	await wait(1.0)
+	var pl: Player = game.player
+	if not game.scene_file_path.ends_with("main.tscn"):
+		await wait(1.5)
+		await shot("next_morning")
+		print("arrived in ", game.scene_file_path, " flags ", GameState.flags)
+		get_tree().quit()
+		return
+	var phone: PickupItem = game.get_node("Phone")
+	var tent: NPC = game.get_node("Tenturong")
+	print("phone visible before talking: ", phone.visible)
+	pl.global_position = tent.global_position + Vector3(0.6, 0.2, -0.6)
+	await wait(0.5)
+	print("nearest ", pl.nearest, " frozen ", pl.frozen, " busy ", game.busy)
+	await press_interact()
+	await shoot_dialogue("first_talk")
+	print("phone visible after talking: ", phone.visible, " flags ", GameState.flags)
+	await shot("phone_appears")
+	pl.global_position = phone.global_position + Vector3(0.4, 0.3, 0.2)
+	await wait(0.5)
+	await press_interact()
+	await shoot_dialogue("phone")
+	print("saw_reflection ", GameState.flags.get("saw_reflection", false))
+	pl.global_position = tent.global_position + Vector3(0.6, 0.2, -0.6)
+	await wait(0.5)
+	await press_interact()
+	await shoot_dialogue("what_happened")
+	print("tenturong visible ", tent.visible, " flags ", GameState.flags)
+	await shot("tenturong_gone")
+	pl.global_position = Vector3(-5, 4.2, 19.6)
+	await wait(0.3)
+	await walk_to(Vector3(-5, 0, 21.5), 2.0)
+	await shoot_dialogue("fog")
+	print("after fog at ", pl.global_position, " changing ", GameState.changing)
+	var spot: Node3D = game.get_node("SleepSpot")
+	print("sleep spot at ", spot.global_position, " visible ", spot.visible)
+	pl.global_position = spot.global_position + Vector3(0, 0.6, -0.8)
+	await wait(0.6)
+	await shot("chair_prompt")
+	await press_interact()
+	await shoot_dialogue("sleep")
+	# the next area's capture node takes over after the loading screen
+
+
 func _city_trip() -> void:
 	# dev: beach fog -> loading screen -> Green District tour -> back to the beach
 	await wait(1.0)
@@ -335,6 +394,9 @@ func _jump_test() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("--phone-scene"):
+		await _phone_scene()
+		return
 	if OS.get_cmdline_user_args().has("--jump-test"):
 		await _jump_test()
 		return

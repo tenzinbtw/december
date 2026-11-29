@@ -146,6 +146,15 @@ func pick_talk(npc_id: String, flags: Dictionary) -> String:
 	return ""
 
 
+## "a, !b" -> ["a", "!b"] (for needs written in the editor, e.g. on items)
+static func split_flags(s: String) -> Array:
+	var out: Array = []
+	for v in s.split(","):
+		if v.strip_edges() != "":
+			out.append(v.strip_edges())
+	return out
+
+
 static func needs_met(needs: Array, flags: Dictionary) -> bool:
 	for need: String in needs:
 		if need.begins_with("!"):

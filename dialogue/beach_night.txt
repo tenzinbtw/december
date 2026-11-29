@@ -25,6 +25,8 @@
 #   @ cue_name            camera moves, fades and acting between lines:
 #       @ wait 1.5   @ fade_in 2   @ fade_out 1   @ open_eyes   @ blink
 #       @ look_around   @ tenturong_leans_in   @ startle   @ stand_up
+#       @ phone_screen_up   @ phone_reflection_shows   @ phone_face surprised
+#       @ phone_screen_down   @ tenturong_leaves   @ sleep_until_morning
 #       (new ones are added in scripts/cues.gd; ask Claude for more)
 #
 # CHOICES (branching)
@@ -43,8 +45,16 @@
 #   Flags are on/off words you make up (has_phone, trusted_tenturong...).
 #   Picking up an item sets its flag (see the item's pickup block).
 #
-#   Special blocks the game calls by name: intro, and the item pickup
-#   blocks named on each item (pickup_phone here).
+#   Special blocks the game calls by name: intro, the item pickup blocks named
+#   on each item (pickup_phone here), sleep_chair (the beach chair, once
+#   Tenturong has left) and fog_not_yet (walking into the fog before sleeping).
+#
+# STORY FLAGS THE GAME ITSELF CHECKS
+#   met_tenturong   the phone only appears on the sand once this is on
+#   saw_reflection  Joshpyn has no portrait until this is on (he doesn't know
+#                   what he looks like yet)
+#   tenturong_left  Tenturong is gone; the beach chair offers [E] Sleep
+#   slept           the fog on the cliff top lets you through
 # ============================================================================
 
 # --- VOICES (babble, like the little animal voices in cosy games) ---
@@ -84,29 +94,37 @@ Tenturong [angry]: Who're you calling an animal? You dirty prick!
 You found a phone half-buried in the sand, hope your goonterial is still on here...
 Joshpyn [surprised]: Eureka!! My phone, I knew I wouldn't leave the house without it!
 Joshpyn [sad]: Stupid thing, no signal.
+# --- the reflection: he sees himself in the black screen ---
+@ phone_screen_up
+Me: (PLACEHOLDER) Dead black screen...
+@ phone_reflection_shows
+Me: (PLACEHOLDER) Wait. Who's that?
+@ phone_face inquisitive
+Me: (PLACEHOLDER) Is that... me?
+@ phone_face surprised
+Me: (PLACEHOLDER) I'm a HEDGEHOG?!
++ saw_reflection
+@ phone_screen_down
+Joshpyn [surprised]: (PLACEHOLDER) I have to ask Tenturong about this.
 
 # --- Tenturong, sitting by the bonfire ---
 
-=== tenturong_after_phone | talk: tenturong | needs: showed_phone
-Tenturong [happy]: (PLACEHOLDER) Try the city. Someone there knows more than me.
+=== tenturong_what_happened | talk: tenturong | needs: saw_reflection
+Joshpyn [surprised]: (PLACEHOLDER) Tenturong! Look at me! What happened to me?
+Tenturong [inquisitive]: (PLACEHOLDER) What do you mean? You look like a hedgehog.
+Joshpyn [sad]: (PLACEHOLDER) I wasn't a hedgehog before!
+Tenturong [sad]: (PLACEHOLDER) Sorry pal, I don't know what happened to you.
+Tenturong [neutral]: (PLACEHOLDER) Anyway, I've gotta go. I'm visiting my boyfriend Liondon.
+Tenturong [happy]: (PLACEHOLDER) You should sleep on the beach chair and get some rest. Wait until morning.
+@ tenturong_leaves
 
 === tenturong_again | talk: tenturong | needs: met_tenturong
 Tenturong [neutral]: (PLACEHOLDER) Still here? Fire's warm. Take your time.
 -> tenturong_again_helper | needs: asked_for_help
 Tenturong [inquisitive]: (PLACEHOLDER) Thought you were figuring it out on your own?
-? (PLACEHOLDER) Show the phone. -> tenturong_phone | needs: has_phone
-? (PLACEHOLDER) Never mind. -> end
 
 === tenturong_again_helper
 Tenturong [happy]: (PLACEHOLDER) Found anything? Stuff washes up here all the time.
-? (PLACEHOLDER) Show the phone. -> tenturong_phone | needs: has_phone
-? (PLACEHOLDER) Not yet. -> end
-
-=== tenturong_phone | sets: showed_phone
-Joshpyn [inquisitive]: (PLACEHOLDER) Do you know what this is? It's from where I live.
-Tenturong [surprised]: (PLACEHOLDER) Whoa. A glowing rectangle. Never seen one of those.
-Tenturong [happy]: (PLACEHOLDER) You trusted me with it. Ask around the city, someone might know more.
--> end
 
 === tenturong_first | talk: tenturong | sets: met_tenturong
 Tenturong [sad]: Sorry I called you a prick earlier, I didn't mean to scare you.
@@ -127,3 +145,12 @@ Tenturong [happy]: (PLACEHOLDER) Sure. Look around the sand. Stuff washes up her
 
 === tenturong_alone
 Tenturong [sad]: (PLACEHOLDER) Suit yourself. I'll be by the fire.
+
+# --- The beach chair (after Tenturong leaves) ---
+
+=== sleep_chair
+Joshpyn [sad]: (PLACEHOLDER) Maybe things will make more sense in the morning.
+@ sleep_until_morning
+
+=== fog_not_yet
+Joshpyn [inquisitive]: (PLACEHOLDER) It's too dark to go wandering off. I should rest first.
