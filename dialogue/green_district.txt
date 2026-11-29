@@ -1,0 +1,71 @@
+# ============================================================================
+#  THE GREEN DISTRICT  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. Same format as beach_night.txt (see the top of
+#  that file for blocks, choices, flags and @ cues).
+#
+#  Names in this file: "General" is the turtle general (the area's leader),
+#  "Sentry" the fox soldier at the camp gate, "Spotter" the squirrel by the
+#  mortar pits. They are rank-and-file of the same militia as the Corporal and
+#  Private on the beach. Renaming a character with a portrait needs the scene
+#  changed too (tell Claude) so the name plate finds their face.
+# ============================================================================
+#
+# THE ARMY CAMP (east end of the cross street)
+#   The gun stockpile under the camouflage net has an [E] "Take a gun" spot.
+#   Trying it plays "steal_gun": Joshpyn gets caught.
+#      @ grab_gun       he reaches for a rifle (pickup sound)
+#      @ apprehended    fade; the sentry and spotter march him to the general
+#      @ thrown_out     fade; he's put outside the camp gate
+#   Flags: apprehended (caught at least once), apprehended_twice
+#   Nothing gives Joshpyn a gun: has_gun stays off (the eel in Lone Cove wants one).
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: General | pitch: 0.8 | timbre: buzzy
+voice: Sentry | pitch: 1.0 | timbre: buzzy
+voice: Spotter | pitch: 1.55 | timbre: chirpy
+
+# --- the general at her map table ---
+
+=== general_first | talk: general | needs: !met_general | sets: met_general
+General [inquisitive]: (PLACEHOLDER) Hm? A hedgehog in my camp. Who let you past the gate?
+Joshpyn [neutral]: (PLACEHOLDER) Nobody stopped me... I'm trying to find a way home.
+General [neutral]: (PLACEHOLDER) Home. Everyone's looking for something. We're holding this district together.
+General [angry]: (PLACEHOLDER) Look around all you like. Touch nothing.
+
+=== general_caught | talk: general | needs: apprehended
+General [angry]: (PLACEHOLDER) The little thief. I've got my eye on you.
+
+=== general_idle | talk: general
+General [neutral]: (PLACEHOLDER) The tank stays on standby. The mortars stay aimed. Move along.
+
+# --- the soldiers ---
+
+=== sentry_idle | talk: sentry
+Sentry [neutral]: (PLACEHOLDER) Militia camp. Keep your paws to yourself.
+
+=== spotter_idle | talk: spotter
+Spotter [happy]: (PLACEHOLDER) I can see the whole district from the tower! Well, most of it.
+
+# --- the gun stockpile ---
+
+=== steal_gun
+-> steal_gun_again | needs: apprehended
+Joshpyn [inquisitive]: (PLACEHOLDER) That eel wanted a gun... nobody's looking...
+@ grab_gun
+Sentry [angry]: (PLACEHOLDER) HEY! Thief at the stockpile!
+@ apprehended
+General [angry]: (PLACEHOLDER) Stealing from the militia. In broad daylight. In MY camp.
+Joshpyn [sad]: (PLACEHOLDER) I just needed one to charge my phone...
+General [inquisitive]: (PLACEHOLDER) ...To charge your phone. With a rifle.
+General [angry]: (PLACEHOLDER) Throw him out. Next time it's the cells.
+@ thrown_out
++ apprehended
+
+=== steal_gun_again | sets: apprehended_twice
+@ grab_gun
+Spotter [angry]: (PLACEHOLDER) Him again! Get him!
+@ apprehended
+General [angry]: (PLACEHOLDER) You again?! Out. OUT.
+@ thrown_out

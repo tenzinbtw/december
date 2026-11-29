@@ -2,6 +2,13 @@ extends Game
 ## The Green District, area 1 (the Old Quarter entrance). Golden afternoon:
 ## collision for the buildings and streets, grass and vines swaying in the
 ## breeze, leaves drifting down around Joshpyn, and the fog back to the beach.
+##
+## Ladders (empties ladder_h<cm>_<n> in the .glb) go up to the flat roofs, some
+## on from a low roof to a taller neighbour. The east end of the cross street is
+## the militia's army camp: the turtle general at her map table, a fox sentry at
+## the gate, a squirrel spotter by the mortar pits, a tank idling on standby,
+## and the gun stockpile (trying to take a gun gets Joshpyn apprehended, see
+## dialogue/green_district.txt).
 
 @onready var city: Node3D = $City
 @onready var leaves: CPUParticles3D = $FallingLeaves
@@ -10,10 +17,19 @@ extends Game
 const SWAY := {"grass": [0.05, 0.0], "leaves": [0.04, 0.0], "vine": [0.07, 1.0]}
 ## Ground decals drawn this far toward the camera so they never flicker against the
 ## snapped road under them (see depth_pull in ps1.gdshaderinc).
-const DECALS := {"grass_patch": 0.08, "lane_dash": 0.05}
+const DECALS := {"grass_patch": 0.08, "lane_dash": 0.05, "tank_tracks": 0.05}
 ## Footstep surfaces that differ here (see surfaces.gd): the building materials you can
 ## stand on in the quarter are the rubble heaps and broken stubs.
-const SURFACES := {"facade": "rubble"}
+const SURFACES := {"facade": "rubble", "camp_dirt": "mud", "sandbag": "sand", "tank_paint": "metal",
+	"tank_track": "metal", "supply_crate": "wood", "planks": "wood", "olive_metal": "metal",
+	"drum": "metal", "canvas": "rug", "tarp": "rug"}
+
+const PUFF := preload("res://assets/env/rust-yards-1/smoke_puff.png")
+const PUFF_SHADER := preload("res://shaders/smoke_puff.gdshader")
+
+@onready var general: NPC = $General
+@onready var sentry: NPC = $Sentry
+@onready var spotter: NPC = $Spotter
 
 
 func _area_setup() -> void:
@@ -26,7 +42,7 @@ func _area_setup() -> void:
 			Surfaces.tag(mi, SURFACES)
 		if mi.name == "deco_grass_patch":
 			Surfaces.add_patch(mi, "grass")   # grass breaking through the road
-		if mi.name in ["deco_grass_patch", "deco_lane_dash"]:
+		if mi.name in ["deco_grass_patch", "deco_lane_dash", "deco_tank_tracks", "deco_tarp"]:
 			# flat ground decals: their shadow on the road under them striped and flickered
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.name.begins_with("far_"):
@@ -38,6 +54,10 @@ func _area_setup() -> void:
 			if m and SWAY.has(m.resource_name):
 				m.set_shader_parameter("sway", SWAY[m.resource_name][0])
 				m.set_shader_parameter("sway_anchor", SWAY[m.resource_name][1])
+	for n: Node3D in city.find_children("ladder_h*", "Node3D", true, false):
+		player.ladders.append(Ladder.from_marker(n))
+	player.climbed_rung.connect(func(): Sound.step("metal"))
+	_setup_camp()
 	$BeachExit.body_entered.connect(_on_beach_exit)
 	$YardsExit.body_entered.connect(_on_yards_exit)
 	$NeonExit.body_entered.connect(_on_neon_exit)
@@ -56,6 +76,131 @@ func _area_process(_delta: float) -> void:
 func _start() -> void:
 	fade.color.a = 0.0
 	player.frozen = false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
+		if a == "--ladder-test":
+			add_child(load("res://scripts/ladder_test.gd").new())
+
+
+## Screenshot tour for scripts/area_capture.gd (dev only).
+func capture_plan() -> Dictionary:
+	return {
+		"cams": [
+			["cam_aerial", Vector3(-30, 70, 30), Vector3(20, 0, -55)],
+			["cam_camp", Vector3(45, 26, -22), Vector3(72, 0, -54)],
+		],
+		"views": [
+			["arrival", 0, -2, 0, 4],
+			["main_street", 0, -28, 0, -8],
+			["plaza_east", 10, -52, -90, 4],
+			["plaza_west", -10, -52, 90, -6],
+			["north_end", 0, -90, 180, -6],
+			["camp_gate", 42, -52, -90, 4],
+			["camp_inside", 56, -46, -55, 4],
+			["tank", 68, -50, -90, 4],
+			["stockpile", 81, -45, 180, 6],
+			["mortars", 70, -63, 0, 4],
+			["general", 58.5, -59, -90, 4],
+		],
+	}
+
+
+# ------------------------------------------------------------ the army camp
+
+## Puts the camp's people on their marks (empties spot_* in the .glb) and the
+## tank's exhaust going.
+func _setup_camp() -> void:
+	for pair in [[general, "spot_general"], [sentry, "spot_sentry"], [spotter, "spot_spotter"]]:
+		var m := city.find_child(pair[1], true, false) as Node3D
+		if m:
+			pair[0].global_position = m.global_position
+	var st := city.find_child("spot_stockpile", true, false) as Node3D
+	if st:
+		$Stockpile.global_position = st.global_position + Vector3(0, 0.6, 0)
+	var tab := city.find_child("spot_map_table", true, false) as Node3D
+	if tab:
+		$Spots/MapTable.global_position = tab.global_position
+	for n: NPC in [general, sentry, spotter]:
+		n.rest()
+	var ex := city.find_child("smoke_tank", true, false) as Node3D
+	if ex:
+		_tank_exhaust(ex.global_position)
+
+
+## The tank on standby: its engine idles, a thin grey puff from the exhaust.
+func _tank_exhaust(at: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 10
+	p.lifetime = 3.5
+	p.preprocess = p.lifetime
+	p.local_coords = false
+	var q := QuadMesh.new()
+	q.size = Vector2(0.7, 0.7)
+	var m := ShaderMaterial.new()
+	m.shader = PUFF_SHADER
+	m.set_shader_parameter("puff_tex", PUFF)
+	m.set_shader_parameter("tint", Color(0.42, 0.4, 0.37))
+	q.material = m
+	p.mesh = q
+	p.direction = Vector3(0.6, 1, 0)
+	p.spread = 15.0
+	p.gravity = Vector3(0.3, 0.25, 0.1)
+	p.initial_velocity_min = 0.5
+	p.initial_velocity_max = 0.9
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	var c := Curve.new()
+	c.max_value = 4.0
+	c.add_point(Vector2(0, 0.5))
+	c.add_point(Vector2(1, 2.4))
+	p.scale_amount_curve = c
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0, 0.15, 0.6, 1])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	p.color_ramp = g
+	p.position = at   # before it joins the tree, so preprocessed puffs start here
+	add_child(p)
+
+
+## "@ grab_gun": he reaches into the rifle rack.
+func cue_grab_gun(_args: Array) -> void:
+	player.face_towards($Stockpile.global_position)
+	Sound.play("pickup", 0.05, -4.0)
+	await get_tree().create_timer(0.5, false).timeout
+
+
+## "@ apprehended": caught. Fade, and he's stood in front of the general with
+## the sentry and the spotter either side of him.
+func cue_apprehended(_args: Array) -> void:
+	await cues.run("fade_out", ["0.35"])
+	var fwd := general.model.global_basis.z
+	fwd.y = 0
+	fwd = (fwd.normalized() if fwd.length() > 0.01 else Vector3.LEFT)
+	var spot := general.global_position + fwd * 1.5
+	player.global_position = spot + Vector3.UP * 0.05
+	var side := fwd.cross(Vector3.UP)
+	sentry.global_position = spot + side * 0.9 + fwd * 0.2
+	spotter.global_position = spot - side * 0.9 + fwd * 0.2
+	player.face_towards(general.global_position)
+	general.attend(player)
+	sentry.attend(player)
+	spotter.attend(player)
+	rig.frame_conversation(player, general)
+	await cues.run("fade_in", ["0.35"])
+
+
+## "@ thrown_out": fade, and he's outside the camp gate. Everyone back to their posts.
+func cue_thrown_out(_args: Array) -> void:
+	await cues.run("fade_out", ["0.5"])
+	_setup_camp()
+	var m := $Spawns/camp_gate_out as Node3D
+	var fwd := -m.global_basis.z
+	player.global_position = m.global_position + Vector3.UP * 0.3
+	player.face_towards(player.global_position + fwd)
+	rig.end_conversation()
+	rig.rotation.y = atan2(-fwd.x, -fwd.z)
+	await cues.run("fade_in", ["0.5"])
 
 
 ## The fog at the south end leads back down to the beach.
