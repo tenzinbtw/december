@@ -16,7 +16,7 @@ extends CharacterBody3D
 ## Space in mid-air: he throws himself forward, arms out, and belly-flops.
 @export var dive_speed := 4.6       # forward speed when he launches the dive
 @export var dive_lift := 1.3        # little upward kick so the dive arcs
-@export var slide_friction := 9.0   # how fast the belly slide slows (m/s per s)
+@export var slide_friction := 4.0   # how fast the belly slide slows (m/s per s)
 @export var flop_rest := 0.35       # lying flat for a moment before getting up
 @export var getup_time := 0.16
 
@@ -153,7 +153,7 @@ func _dive_physics(delta: float, dir: Vector3) -> void:
 			if is_on_floor():
 				dive = Dive.SLIDE
 				_dive_t = 0.0
-				_slide_speed = clampf(Vector3(velocity.x, 0, velocity.z).length(), 2.5, 3.6)
+				_slide_speed = clampf(Vector3(velocity.x, 0, velocity.z).length(), 3.8, 4.4)
 				model.set_dive(2)
 				flopped.emit()
 		Dive.SLIDE:
