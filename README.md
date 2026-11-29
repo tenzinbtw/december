@@ -21,7 +21,7 @@ files keep their original working names so nothing else has to move:
 | Valxendo Keep | `valxendo_keep_1.tscn`, `keep_area.gd` | wolf king |
 | Kart Park | `kart_park_1.tscn`, `kart_park_area.gd` | horse |
 
-## Townsfolk (Mount Muji, Bangboo City, Kart Park)
+## Townsfolk
 Six ambient NPCs per area, spawned at runtime from the `TOWNSFOLK` table at the top of each area
 script (`scripts/area_npcs.gd` drops them onto the ground and makes them talkable). Their
 placeholder lines are in `dialogue/mount_muji.txt`, `dialogue/bangboo_city.txt` and
@@ -29,6 +29,13 @@ placeholder lines are in `dialogue/mount_muji.txt`, `dialogue/bangboo_city.txt` 
 `TOWNSFOLK` table. The models come from one shared generator (project files
 `characters/npcs/source/`: `roster.py` holds every character's spec), rigged with idle/walk plus
 `chat`, `sweep`, `cheer` and `bow` loops; each is one atlas texture + a face (2 draw calls).
+
+Lone Cove (daytime beach), The Green District and Industry Island have their own six each
+(`beach_day_area.gd`, `city_area.gd`, `rust_yards_area.gd`; lines in `dialogue/beach_day.txt`,
+`dialogue/green_district.txt`, `dialogue/industry_island.txt`). Their models come from a second
+generator in project files `characters/npcs-west/source/` (`npcs.py` holds the specs). On the
+daytime beach the Spiker and the Surfer play volleyball (`scripts/volleyball.gd`): a built-in net
+and ball, a rally that loops, and it pauses while Joshpyn talks to either of them.
 
 ## Version number
 The top-right corner shows the build's version: the number of the pull request that shipped it,
