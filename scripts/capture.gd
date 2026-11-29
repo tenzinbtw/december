@@ -427,6 +427,9 @@ func _run() -> void:
 				print(row)
 			get_tree().quit()
 			return
+	if OS.get_cmdline_user_args().has("--early-shell"):
+		await _early_shell()
+		return
 	if OS.get_cmdline_user_args().has("--shell-quest"):
 		await _shell_quest()
 		return
@@ -636,4 +639,39 @@ func _shell_quest() -> void:
 	await walk_to(Vector3(-5, 0, 19.6), 8.0)
 	print("after stairs ", pl.global_position)
 	await shot("top_of_stairs")
+	get_tree().quit()
+
+
+func _early_shell() -> void:
+	# dev: chase the gold shell to Bubbly Guppo BEFORE the soldiers fine Joshpyn
+	await wait(0.6)
+	for f in ["woke_up", "met_tenturong", "has_phone", "saw_reflection", "tenturong_left", "slept", "woke_day"]:
+		GameState.flags[f] = true
+	var pl: Player = game.player
+	var fog := pl.model.get_node_or_null("HeadFog")
+	if fog:
+		fog.queue_free()
+	await _play_through("morning")
+	var shell: HoppingShell = game.get_node("GoldShell")
+	for i in 4:
+		pl.global_position = shell.global_position + Vector3(-0.7, 0.3, 0.5)
+		await wait(0.5)
+		await press_interact()
+		await wait(1.8)
+		await _play_through("early_hop_%d" % i)
+	var gf: Node3D = game.get_node("Goldfish")
+	pl.global_position = gf.global_position + Vector3(-1.25, 0.3, 0.75)
+	await wait(0.5)
+	await press_interact()
+	await _play_through("mine", false, 1, ["Bye"])
+	print("before fine: asked_goldfish=", GameState.flags.get("asked_goldfish"))
+	pl.global_position = Vector3(-5, 0.5, 7.5)
+	await wait(0.4)
+	await walk_to(Vector3(-5, 0, 10.0), 3.0)
+	await _play_through("fine_after_guppo")
+	pl.global_position = gf.global_position + Vector3(-1.25, 0.3, 0.75)
+	await wait(0.5)
+	await press_interact()
+	await _play_through("ask_after_fine", false, 1, ["Bye"])
+	print("after fine: asked_goldfish=", GameState.flags.get("asked_goldfish"))
 	get_tree().quit()

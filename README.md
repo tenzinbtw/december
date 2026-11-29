@@ -26,6 +26,9 @@ The top-right corner shows the build's version: the number of the pull request t
 as a dot and four digits (PR 14 = `v.0014`). It lives in `scripts/version.gd` (`NUMBER`): every
 PR sets it to its own number.
 
+Line endings: `.gitattributes` keeps every text file LF, so Git on Windows doesn't check files
+out as CRLF and make Godot "change" project.godot and the scenes on every open.
+
 ## Open and run it
 1. Install **Godot 4.7.2** (standard version, not .NET): https://godotengine.org/download
 2. Start Godot, click **Import**, pick this folder's `project.godot`, then **Import & Edit**.
@@ -53,6 +56,8 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 ## Lone Cove (the beach)
 - Bigger beach with a rocky cliff at the back; the wooden stairs between the two tiki torches go
   up to the cliff top (an invisible ramp in the .glb, `stair_ramp`, is what you actually walk on).
+- The phone (after talking to Tenturong) is tucked in the sandy gap between the rocks at the east
+  end, past the lifeguard tower.
 - You can wade into the shallows; an invisible wall stops you where the water gets deeper than
   `MAX_WADE_DEPTH` in `scripts/beach_area.gd`.
 - A fog wall (`FogWall` node in `scenes/main.tscn`, `scripts/fog_wall.gd`) sits on the cliff top
@@ -84,7 +89,10 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   from round 1. Winning puts the Gold Sea Shell in your items; give it to either soldier.
 - The goldfish is **Bubbly Guppo** (`npc_id` "bubbly guppo"). Talking to him opens a menu: play for
   the shell, "Where am I?", and "Can you charge my phone?" (the eel will, but only for a gun: flag
-  `eel_wants_gun`; nothing gives a gun yet, `has_gun` is the hook). His eels talk as "Eel".
+  `eel_wants_gun`; nothing gives a gun yet, `has_gun` is the hook). His eels talk as "Eel" with an
+  eel-head portrait (`scripts/eel_speaker.gd`); `Eel [angry]:` swaps the eels' faces.
+- Chase the shell to him BEFORE the soldiers fine you and he just says it's his: no game, nothing
+  more to say (`guppo_mine`) until the soldiers have told Joshpyn about the fine.
 - Everything said is in `dialogue/beach_day.txt` (all PLACEHOLDER). New stage directions there:
   `@ shell_game`, `@ eel_shock`, `@ get_gold_shell`, `@ take_item Gold Sea Shell`,
   `@ soldiers_step_aside`, `@ eel_face happy`. Area scripts can add their own cues by writing a `cue_<name>(args)` function.
