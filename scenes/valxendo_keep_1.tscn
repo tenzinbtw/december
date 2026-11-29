@@ -47,6 +47,7 @@ size = Vector3(10, 4, 1.1)
 
 [node name="ValxendoKeep" type="Node3D"]
 script = ExtResource("area")
+dialogue_file = "res://dialogue/valxendo_keep.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

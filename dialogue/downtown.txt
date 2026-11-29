@@ -1,0 +1,68 @@
+# ============================================================================
+#  DOWNTOWN VANCOUVER  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in.
+#  Same format as beach_night.txt (blocks, choices, flags, @ cues).
+#
+#  The townsfolk (scripts/neon_area.gd places them, models in assets/characters/npcs/):
+#    Vendor   ginger tabby cat, noodle cart in the square                 (F)
+#    Bouncer  rhino in a black suit, at the casino doors            (M, big)
+#    Courier  rabbit bike courier, avenue south                     (M, small)
+#    Gambler  black-faced sheep in a fur-trimmed coat, lost big     (F)
+#    Hacker   bat in a purple hoodie, in the west alley             (F)
+#    Busker   alligator in a yellow raincoat, sings in the rain     (M)
+#  The names are only labels. Renaming one means changing its entry in
+#  neon_area.gd too (tell Claude), so the name plate finds their face.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Vendor | pitch: 1.3 | timbre: chirpy
+voice: Bouncer | pitch: 0.6 | timbre: buzzy
+voice: Courier | pitch: 1.55 | timbre: chirpy
+voice: Gambler | pitch: 1.05 | timbre: soft
+voice: Hacker | pitch: 1.4 | timbre: buzzy
+voice: Busker | pitch: 0.85 | timbre: soft
+
+=== vendor_first | talk: vendor | needs: !met_vendor | sets: met_vendor
+Vendor [happy]: (PLACEHOLDER) Noodles! Hot noodles! Best thing for a rainy night.
+Joshpyn [neutral]: (PLACEHOLDER) I don't have any money...
+Vendor [inquisitive]: (PLACEHOLDER) Nobody does, after they've been to the casino. Come back when you do.
+
+=== vendor_idle | talk: vendor
+Vendor [neutral]: (PLACEHOLDER) Broth's been going since the rain started. So, forever.
+
+=== bouncer_first | talk: bouncer | needs: !met_bouncer | sets: met_bouncer
+Bouncer [neutral]: (PLACEHOLDER) ...
+Joshpyn [inquisitive]: (PLACEHOLDER) Can I go in?
+Bouncer [angry]: (PLACEHOLDER) No. The boss only lets in guests with chips. You got chips?
+Joshpyn [sad]: (PLACEHOLDER) ...No.
+
+=== bouncer_idle | talk: bouncer
+Bouncer [neutral]: (PLACEHOLDER) Still no.
+
+=== courier_first | talk: courier | needs: !met_courier | sets: met_courier
+Courier [surprised]: (PLACEHOLDER) Whoa, watch it! I've got deliveries all over the city.
+Courier [happy]: (PLACEHOLDER) Green District, Bangboo, the castle... if it's got a door, I've been to it.
+
+=== courier_idle | talk: courier
+Courier [neutral]: (PLACEHOLDER) Can't talk, I'm on the clock. Well. I can talk a little.
+
+=== gambler_first | talk: gambler | needs: !met_gambler | sets: met_gambler
+Gambler [sad]: (PLACEHOLDER) Everything. I put everything on red, darling.
+Gambler [angry]: (PLACEHOLDER) And that pig smiled at me the whole time.
+
+=== gambler_idle | talk: gambler
+Gambler [sad]: (PLACEHOLDER) Don't play her tables. Trust me.
+
+=== hacker_first | talk: hacker | needs: !met_hacker | sets: met_hacker
+Hacker [inquisitive]: (PLACEHOLDER) Is that a phone? Like an actual human-world phone?
+Hacker [happy]: (PLACEHOLDER) I could take a look at it some time. No promises.
+
+=== hacker_idle | talk: hacker
+Hacker [neutral]: (PLACEHOLDER) Signal's bad down here. Good for business.
+
+=== busker_first | talk: busker | needs: !met_busker | sets: met_busker
+Busker [happy]: (PLACEHOLDER) Ahh, lovely weather! Everyone else hides from it. More rain for me.
+Busker [inquisitive]: (PLACEHOLDER) You want a song? I only know songs about rain.
+
+=== busker_idle | talk: busker
+Busker [happy]: (PLACEHOLDER) La la la... rain on the roof... la la...

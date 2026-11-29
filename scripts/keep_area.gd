@@ -60,6 +60,22 @@ func _area_setup() -> void:
 	_build_walls()
 
 
+## The townsfolk (dialogue/valxendo_keep.txt). Face: degrees, 0 = looking north toward the keep,
+## 180 = south toward the gate, 90 = west. y = roughly the ground height there.
+const PEOPLE := [
+	{"id": "guard", "name": "Guard", "model": "bear_guard", "at": Vector3(2.4, 0.5, 26), "face": 180},
+	{"id": "jester", "name": "Jester", "model": "monkey_jester", "at": Vector3(-5.5, 0.5, 15), "face": -60},
+	{"id": "lady", "name": "Lady", "model": "deer_lady", "at": Vector3(3, 0.5, 9), "face": 160},
+	{"id": "smith", "name": "Smith", "model": "badger_smith", "at": Vector3(11, 0.5, 13), "face": 90},
+	{"id": "bard", "name": "Bard", "model": "goat_bard", "at": Vector3(-5, 0, 46), "face": -90},
+	{"id": "page", "name": "Page", "model": "mouse_page", "at": Vector3(2.5, 0.5, 18), "face": 120},
+]
+
+
+func _area_after_ground() -> void:
+	AmbientNPCs.spawn(self, PEOPLE)
+
+
 func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/breeze_loop.wav", -12.0)
 
