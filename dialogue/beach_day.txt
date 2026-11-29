@@ -1,0 +1,137 @@
+# ============================================================================
+#  LONE COVE, THE NEXT MORNING  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. The format is the same as beach_night.txt
+#  (see the top of that file for blocks, choices, flags and @ cues).
+#
+#  Names in this file: "Corporal" is the fox soldier, "Private" the squirrel,
+#  "Goldfish" the fishbowl leader (no names yet: rename them here when you've
+#  picked names, and tell Claude so the [E] prompts match).
+# ============================================================================
+#
+# THE QUEST
+#   1. Joshpyn wakes up on the beach chair (block "morning").
+#   2. Walking up to the cliff stairs, the soldiers stop him and fine him one
+#      gold sea shell for sleeping on the beach ("soldiers_stop", sets fined).
+#   3. The gold shell on the sand pops into the sand every time he presses E
+#      and comes up further along. Blocks shell_hop_1 .. shell_hop_3 play after
+#      each hop (delete one and that hop is silent). The 4th hop lands it with
+#      the goldfish ("shell_reaches_goldfish").
+#   4. The goldfish makes him win it in a shell game: three rounds in a row.
+#      @ shell_game          runs the game, switches on won_shell_game if he won
+#      @ eel_shock           the eels zap Joshpyn
+#      @ get_gold_shell      the shell goes into his items (has_gold_shell)
+#   5. Give it to the soldiers:
+#      @ take_item Gold Sea Shell   takes it out of his items
+#      @ soldiers_step_aside        they move off the stairs (sets paid_fine)
+#
+# STORY FLAGS THE GAME ITSELF CHECKS OR SETS
+#   woke_day, fined, shell_hop_1..4, goldfish_has_shell, won_shell_game,
+#   has_gold_shell, paid_fine
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Me | pitch: 1.1 | timbre: soft | volume: 0.45
+voice: Corporal | pitch: 0.95 | timbre: buzzy
+voice: Private | pitch: 1.5 | timbre: chirpy
+voice: Goldfish | pitch: 0.7 | timbre: soft
+
+=== morning
+@ fade_in 2
+Joshpyn [sad]: (PLACEHOLDER) Mmh... still here. Still a hedgehog.
+Joshpyn [neutral]: (PLACEHOLDER) Okay. Daylight. Let's find out where those stairs go.
+
+# --- the soldiers at the bottom of the cliff stairs ---
+
+=== soldiers_stop | sets: fined
+Corporal [angry]: (PLACEHOLDER) Halt! By order of the Green District militia!
+Private [inquisitive]: (PLACEHOLDER) That's him, Corporal. Slept on the beach all night. I saw it with my binoculars.
+Corporal [neutral]: (PLACEHOLDER) Sleeping on the beach is against the rules. That's a fine.
+Joshpyn [surprised]: (PLACEHOLDER) A fine?! I didn't even know where I was!
+Corporal [neutral]: (PLACEHOLDER) One gold sea shell. No shell, no stairs.
+Private [happy]: (PLACEHOLDER) There's usually one lying around on the sand somewhere!
+
+=== pay_fine
+Joshpyn [happy]: (PLACEHOLDER) One gold sea shell. Fine paid.
+@ take_item Gold Sea Shell
+Corporal [surprised]: (PLACEHOLDER) Well I'll be. A real one.
+Private [happy]: (PLACEHOLDER) Ooh, shiny!
+Corporal [neutral]: (PLACEHOLDER) Move along, citizen. The Green District is up the stairs.
+@ soldiers_step_aside
+
+=== corporal_pay | talk: corporal | needs: has_gold_shell, !paid_fine
+-> pay_fine
+
+=== private_pay | talk: private | needs: has_gold_shell, !paid_fine
+-> pay_fine
+
+=== corporal_after | talk: corporal | needs: paid_fine
+Corporal [neutral]: (PLACEHOLDER) No sleeping on the beach. We'll be watching.
+
+=== private_after | talk: private | needs: paid_fine
+Private [happy]: (PLACEHOLDER) Bye! Don't sleep on the beach!
+
+=== corporal_waiting | talk: corporal
+Corporal [angry]: (PLACEHOLDER) Gold sea shell. Then you can go up.
+
+=== private_waiting | talk: private
+Private [inquisitive]: (PLACEHOLDER) Have you looked on the sand? Shells wash up all the time.
+
+# --- the gold shell that won't be picked up (one block per hop) ---
+
+=== shell_hop_1
+Joshpyn [surprised]: (PLACEHOLDER) Hey! It went into the sand!
+
+=== shell_hop_2
+Joshpyn [angry]: (PLACEHOLDER) Come back here!
+
+=== shell_hop_3
+Joshpyn [inquisitive]: (PLACEHOLDER) Is this shell... running away from me?
+
+=== shell_reaches_goldfish
+Goldfish [happy]: (PLACEHOLDER) Well, well. Looks like the tide brought me something shiny.
+Joshpyn [surprised]: (PLACEHOLDER) A goldfish... in a bowl... in a trench coat?
+Joshpyn [angry]: (PLACEHOLDER) Hey! That's my shell! I need it to pay a fine.
+Goldfish [neutral]: (PLACEHOLDER) Your shell? It came to me. Come over here if you want to talk about it.
+
+# --- the goldfish ---
+
+=== goldfish_won | talk: goldfish | needs: won_shell_game
+Goldfish [neutral]: (PLACEHOLDER) Don't push your luck, kid. The eels are still hungry.
+
+=== goldfish_ask | talk: goldfish | needs: goldfish_has_shell, !asked_goldfish | sets: asked_goldfish
+Joshpyn [inquisitive]: (PLACEHOLDER) Can I have that shell? Please? The soldiers won't let me up the stairs without it.
+Goldfish [happy]: (PLACEHOLDER) Nothing on this beach is free. You want it, you earn it.
+Goldfish [neutral]: (PLACEHOLDER) Three coconut shells. I hide the gold one under one of them and shuffle.
+Goldfish [neutral]: (PLACEHOLDER) Guess right three times in a row and it's yours.
+Goldfish [angry]: (PLACEHOLDER) Guess wrong, and my boys here give you a little tickle.
+-> goldfish_offer
+
+=== goldfish_again | talk: goldfish | needs: goldfish_has_shell
+Goldfish [happy]: (PLACEHOLDER) Back for more?
+-> goldfish_offer
+
+=== goldfish_offer
+? (PLACEHOLDER) Let's play. -> shell_game_play
+? (PLACEHOLDER) Not yet. -> goldfish_not_yet
+
+=== goldfish_not_yet
+Goldfish [neutral]: (PLACEHOLDER) The shell's not going anywhere. Unlike you.
+
+=== shell_game_play
+@ shell_game
+-> shell_game_won | needs: won_shell_game
+Goldfish [happy]: (PLACEHOLDER) Wrong! Boys?
+@ eel_shock
+Joshpyn [angry]: (PLACEHOLDER) OWWWW!! That really hurt!
+Goldfish [happy]: (PLACEHOLDER) Come back whenever you want another go. The streak starts over.
+
+=== shell_game_won
+Goldfish [surprised]: (PLACEHOLDER) Three in a row?! Nobody does three in a row.
+Goldfish [angry]: (PLACEHOLDER) ...Fine. A deal's a deal.
+@ get_gold_shell
+You got the Gold Sea Shell!
+Joshpyn [happy]: (PLACEHOLDER) Time to pay that fine.
+
+=== goldfish_idle | talk: goldfish
+Goldfish [neutral]: (PLACEHOLDER) Can I help you? No? Then keep walking.

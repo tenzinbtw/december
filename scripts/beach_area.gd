@@ -1,9 +1,13 @@
 extends Game
 ## Lone Cove: sets up the imported beach (PS1 materials, collision, lights),
 ## the bonfire, the waves, the kickable ball, the wading limit and the intro.
+## The daytime Lone Cove (beach_day_area.gd) extends this and reuses the
+## beach setup, the walls and the fog exit.
 
 @onready var beach: Node3D = $Beach
-@onready var fire_light: OmniLight3D = $FireLight
+@onready var fire_light: OmniLight3D = get_node_or_null("FireLight")
+## Night: the tiki torches at the stairs are lit.
+var torches_lit := true
 
 var _fire_base := 0.0
 var _foam: Array[Node3D] = []
@@ -158,7 +162,7 @@ func _build_walls() -> void:
 	add.call(Vector3(34.5, 2.0, 12.0), Vector3(1.0, 12.0, 70.0))    # right end
 	add.call(Vector3(0.0, 6.0, 44.0), Vector3(70.0, 12.0, 1.0))     # back of the cliff top
 	# warm light from the tiki torches at the bottom of the stairs
-	for x in [-6.6, -3.4]:
+	for x in ([-6.6, -3.4] if torches_lit else []):
 		var q := PhysicsRayQueryParameters3D.create(Vector3(x, 10, 11.5), Vector3(x, -10, 11.5), 1)
 		var hit := space.intersect_ray(q)
 		var l := OmniLight3D.new()
@@ -173,7 +177,8 @@ func _area_process(delta: float) -> void:
 	_t += delta
 	# bonfire flicker, stepped so it feels low-framerate
 	var step := floorf(_t * 12.0)
-	fire_light.light_energy = _fire_base * (0.85 + 0.15 * sin(step * 1.7) * sin(step * 0.63 + 1.0))
+	if fire_light:
+		fire_light.light_energy = _fire_base * (0.85 + 0.15 * sin(step * 1.7) * sin(step * 0.63 + 1.0))
 	# foam lines lap in and out
 	for i in _foam.size():
 		_foam[i].position.z = _foam_z[i] + sin(_t * 0.8 + i * 1.3) * 0.25

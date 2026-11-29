@@ -401,6 +401,35 @@ func _jump_test() -> void:
 
 
 func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--looks="):
+			# dev: --looks="ex,ey,ez,ax,ay,az;..." one screenshot from each eye toward each point
+			await wait(1.0)
+			var i := 0
+			for l in a.trim_prefix("--looks=").split(";"):
+				var v := l.split_floats(",")
+				i += 1
+				await closeup("look_%d" % i, Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
+			get_tree().quit()
+			return
+		if a.begins_with("--probe="):
+			# dev: --probe=x0,x1,z0,z1 prints a map of what's underfoot (. sand, # rock, | other)
+			await wait(1.0)
+			var r := a.trim_prefix("--probe=").split_floats(",")
+			var space := game.get_world_3d().direct_space_state
+			for z in range(int(r[3]), int(r[2]) - 1, -1):
+				var row := "%4d " % z
+				for x in range(int(r[0]), int(r[1]) + 1):
+					var q := PhysicsRayQueryParameters3D.create(Vector3(x, 20, z), Vector3(x, -20, z), 1, [game.player.get_rid()])
+					var hit := space.intersect_ray(q)
+					var nm: String = String(hit.collider.get_parent().name) if hit else ""
+					row += "." if nm.begins_with("sand") or nm.begins_with("wet") else ("#" if nm.contains("rock") else ("~" if hit and hit.position.y < -0.3 else "|"))
+				print(row)
+			get_tree().quit()
+			return
+	if OS.get_cmdline_user_args().has("--shell-quest"):
+		await _shell_quest()
+		return
 	if OS.get_cmdline_user_args().has("--phone-scene"):
 		await _phone_scene()
 		return
@@ -484,4 +513,111 @@ func _run() -> void:
 	await finish_dialogue(2, "show_phone")
 	await wait(0.5)
 	await wait(0.3)
+	get_tree().quit()
+
+
+## Drives a conversation that may include the shell game. wrong = pick wrong.
+func _play_through(label: String, wrong := false, every := 1) -> void:
+	var sg: ShellGame = game.get_node_or_null("ShellGame")
+	var k := 0
+	var shot_game := 0
+	while game.busy:
+		await wait(0.25)
+		if sg and sg.picking:
+			await wait(0.3)
+			await shot("%s_pick_%d" % [label, shot_game])
+			shot_game += 1
+			var a := sg.answer()
+			sg.pick((a + 1) % 3 if wrong else a)
+			await wait(0.6)
+			await shot("%s_reveal_%d" % [label, shot_game])
+			continue
+		if game.box.visible:
+			await wait(0.7)
+			k += 1
+			if k % every == 0:
+				await shot("%s_%02d" % [label, k])
+			await press_interact()
+		elif sg and sg._layer.visible and shot_game == 0:
+			await wait(1.2)
+			await shot("%s_shuffle" % label)
+			shot_game = -10
+		elif game.cues and game.get("_flash") and game._flash.color.a > 0.0:
+			await shot("%s_zap" % label)
+
+
+func _shell_quest() -> void:
+	# dev: Lone Cove the next morning: wake up, the soldiers' fine, the gold
+	# shell hopping to the goldfish, a lost and a won shell game, paying the fine
+	await wait(0.6)
+	if not game.scene_file_path.ends_with("beach_day.tscn"):
+		print("arrived in ", game.scene_file_path)
+		await wait(1.0)
+		await shot("arrived")
+		get_tree().quit()
+		return
+	var pl: Player = game.player
+	if not GameState.flags.get("slept", false):
+		# started straight in the morning scene: pretend the night's story happened
+		for f in ["woke_up", "met_tenturong", "has_phone", "saw_reflection", "tenturong_left", "slept"]:
+			GameState.flags[f] = true
+		var fog := pl.model.get_node_or_null("HeadFog")
+		if fog:
+			fog.queue_free()
+	await _play_through("morning")
+	await shot("morning")
+	await closeup("overview", Vector3(4, 9, -16), Vector3(4, 0.5, 4))
+	await closeup("soldiers", Vector3(-4.2, 1.6, 6.8), Vector3(-5, 0.8, 10.3))
+	var gf: Node3D = game.get_node("Goldfish")
+	var g := gf.global_position
+	await closeup("goldfish", g + Vector3(-3.2, 1.4, 0.8), g + Vector3(0, 0.8, 0))
+	await closeup("goldfish_close", g + Vector3(-1.3, 1.3, 0.3), g + Vector3(0, 1.1, 0))
+	await walk_to(Vector3(-5, 0, 7.5), 8.0)
+	await walk_to(Vector3(-5, 0, 10.0), 3.0)
+	await _play_through("fine")
+	print("flags after fine ", GameState.flags)
+	await walk_to(Vector3(-5, 0, 13.0), 2.5)
+	print("tried the stairs, stopped at ", pl.global_position)
+	await shot("blocked")
+	var shell: HoppingShell = game.get_node("GoldShell")
+	for i in 4:
+		pl.global_position = shell.global_position + Vector3(-0.7, 0.3, 0.5)
+		await wait(0.5)
+		pl.face_towards(shell.global_position)
+		await shot("shell_%d" % i)
+		print("shell ", i, " at ", shell.global_position, " nearest ", pl.nearest)
+		await press_interact()
+		await wait(0.35)
+		await shot("shell_%d_pop" % i)
+		await wait(1.4)
+		await _play_through("hop_%d" % i)
+	await wait(0.5)
+	print("flags after hops ", GameState.flags)
+	await closeup("goldfish_has_shell", g + Vector3(-1.4, 1.1, 0.6), g + Vector3(0, 0.8, 0))
+	pl.global_position = gf.global_position + Vector3(-1.25, 0.3, 0.75)
+	await wait(0.5)
+	await press_interact()
+	await _play_through("ask", true)
+	print("after losing: won=", GameState.flags.get("won_shell_game"), " pos ", pl.global_position)
+	await press_interact()
+	await _play_through("again", false)
+	print("after winning: flags ", GameState.flags, " items ", GameState.inventory.map(func(i): return i.name))
+	await closeup("goldfish_after", g + Vector3(-1.4, 1.1, 0.6), g + Vector3(0, 0.8, 0))
+	game.cue_eel_shock([])   # once more, just for a look at the zap
+	await wait(0.45)
+	await shot("zap_a")
+	await wait(0.2)
+	await shot("zap_b")
+	await wait(1.4)
+	var corp: Node3D = game.get_node("Corporal")
+	pl.global_position = corp.global_position + Vector3(0.3, 0.3, -1.2)
+	await wait(0.5)
+	await press_interact()
+	await _play_through("pay")
+	print("after paying: flags ", GameState.flags, " items ", GameState.inventory.map(func(i): return i.name))
+	await shot("stairs_open")
+	await walk_to(Vector3(-5, 0, 13.0), 3.0)
+	await walk_to(Vector3(-5, 0, 19.6), 8.0)
+	print("after stairs ", pl.global_position)
+	await shot("top_of_stairs")
 	get_tree().quit()

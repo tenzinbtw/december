@@ -1,0 +1,348 @@
+extends "res://scripts/beach_area.gd"
+## Lone Cove the next morning (Joshpyn slept on the beach chair). Same beach
+## as the night, in daylight. The Green District militia (a fox corporal and a
+## squirrel private) block the cliff stairs until Joshpyn pays a fine of one
+## gold sea shell for sleeping on the beach. The only gold shell around keeps
+## popping into the sand, and ends up with the goldfish, who makes Joshpyn win
+## it in a shell game (three right in a row; a wrong guess gets him shocked by
+## the eels).
+##
+## Story flags (all also usable in the dialogue file, beach_day.txt):
+##   woke_day            the morning wake-up has played
+##   fined               the soldiers stopped him at the stairs
+##   shell_hop_1..4      how far the gold shell has hopped
+##   goldfish_has_shell  the shell reached the goldfish
+##   won_shell_game      three in a row: the goldfish hands it over
+##   has_gold_shell      it's in Joshpyn's items
+##   paid_fine           the soldiers took it and stepped aside
+
+@onready var corporal: NPC = $Corporal
+@onready var private: NPC = $Private
+@onready var goldfish: NPC = $Goldfish
+@onready var shell_game: ShellGame = $ShellGame
+@onready var gold_shell: HoppingShell = $GoldShell
+
+const SHELL_ITEM := "Gold Sea Shell"
+const SHELL_DESC := "(PLACEHOLDER) A sea shell made of real gold. Won fair and square from a goldfish in a bowl. The soldiers want it as a fine."
+const SHELL_ICON := preload("res://assets/props/gold_shell/icon_gold_shell.png")
+
+## Where the soldiers stand once they've been paid (either side of the stairs).
+const CORPORAL_ASIDE := Vector3(-7.4, 0, 10.2)
+const PRIVATE_ASIDE := Vector3(-2.6, 0, 10.2)
+
+var _held_shell: Node3D   # the shell in the goldfish's eel's mouth
+var _eel_faces: Dictionary = {}
+var _eel_mats: Array[ShaderMaterial] = []
+var _flash: ColorRect
+
+
+func _area_setup() -> void:
+	torches_lit = false
+	$Sun.basis = Basis.looking_at(Vector3(0.3, -0.75, 0.55))   # high over the sea
+	_setup_beach()
+	$CityExit.body_entered.connect(_on_city_exit)
+	$StairsCheckpoint.body_entered.connect(_on_checkpoint)
+	gold_shell.reached_goldfish.connect(_on_shell_reached_goldfish)
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 0.97, 0.7, 0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	$UI.add_child(_flash)
+	$UI.move_child(_flash, 0)
+
+
+func _area_ambience() -> void:
+	Sound.ambience("res://assets/audio/ambience/waves_loop.ogg", -4.0)
+
+
+func _area_after_ground() -> void:
+	for n: Node3D in [corporal, private, goldfish, shell_game]:
+		_snap_to_ground(n)
+	_setup_goldfish()
+	gold_shell.setup(_ground_y)
+	for n: NPC in [corporal, private, goldfish]:
+		n.rest()
+	if flags.get("paid_fine", false):
+		_soldiers_aside(true)
+	_hold_shell(flags.get("goldfish_has_shell", false) and not flags.get("won_shell_game", false))
+	_build_walls()
+
+
+func _start() -> void:
+	if flags.get("woke_day", false) or OS.get_cmdline_user_args().has("--skip-intro"):
+		flags["woke_day"] = true
+		fade.color.a = 0.0
+		player.frozen = false
+		return
+	# morning: comes up from black on the beach chair
+	fade.color.a = 1.0
+	player.frozen = true
+	if dialogue.blocks.has("morning"):
+		await play_block("morning")
+	flags["woke_day"] = true
+	if fade.color.a > 0.0:
+		var t := create_tween()
+		t.tween_property(fade, "color:a", 0.0, 1.0)
+		await t.finished
+
+
+## The item close-up from "@ get_gold_shell" stays up until the conversation ends.
+func play_block(block_name: String) -> void:
+	await super(block_name)
+	showcase.hide()
+
+
+func _ground_y(p: Vector3) -> float:
+	var from := Vector3(p.x, 20, p.z)
+	var ex: Array[RID] = [player.get_rid()]
+	for b in shell_game.find_children("*", "CollisionObject3D", true, false):
+		ex.append(b.get_rid())
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 40, 1, ex)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position.y if hit else p.y
+
+
+# ------------------------------------------------------------ the soldiers
+
+## Walking up to the stairs the first time: the soldiers stop him.
+func _on_checkpoint(body: Node3D) -> void:
+	if body != player or busy or flags.get("paid_fine", false) or flags.get("fined", false):
+		return
+	if not dialogue.blocks.has("soldiers_stop"):
+		return
+	player.velocity = Vector3.ZERO
+	corporal.attend(player)
+	private.attend(player)
+	player.face_towards(corporal.global_position)
+	rig.frame_conversation(player, corporal)
+	await play_block("soldiers_stop")
+	flags["fined"] = true
+	rig.end_conversation()
+	corporal.rest()
+	private.rest()
+
+
+## "@ soldiers_step_aside": they move off the stairs and let him through.
+func cue_soldiers_step_aside(_args: Array) -> void:
+	flags["paid_fine"] = true
+	await _soldiers_aside(false)
+
+
+func _soldiers_aside(instant: bool) -> void:
+	$StairBlock.queue_free()
+	var moves := [[corporal, CORPORAL_ASIDE], [private, PRIVATE_ASIDE]]
+	if instant:
+		for m in moves:
+			var n: NPC = m[0]
+			n.global_position = Vector3(m[1].x, _ground_y(m[1]), m[1].z)
+			n.model.rotation.y = 0.0
+		return
+	var froms: Array[Vector3] = [corporal.global_position, private.global_position]
+	for i in 2:
+		var n: NPC = moves[i][0]
+		var to: Vector3 = moves[i][1]
+		n.model.rotation.y = atan2(to.x - froms[i].x, to.z - froms[i].z) - n.rotation.y
+		n.model.play_anim("walk")
+	var steps := 12
+	for s in range(1, steps + 1):
+		for i in 2:
+			var n: NPC = moves[i][0]
+			var p := froms[i].lerp(moves[i][1], float(s) / steps)
+			p.y = _ground_y(p)
+			n.global_position = p
+		await get_tree().create_timer(0.1, false).timeout
+	for i in 2:
+		var n: NPC = moves[i][0]
+		n.face_towards(player.global_position)
+		n.model.play_anim("idle")
+	await get_tree().create_timer(0.3, false).timeout
+
+
+# ------------------------------------------------------------ the goldfish
+
+func _setup_goldfish() -> void:
+	for mi: MeshInstance3D in goldfish.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("HeadBowl") or mi.name.begins_with("HeadWaterBack"):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mesh := mi.mesh
+		if mesh == null:
+			continue
+		for i in mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m and m.resource_name.begins_with("EelFace"):
+				m = m.duplicate()
+				mi.set_surface_override_material(i, m)
+				_eel_mats.append(m)
+	for e in ["neutral", "happy", "angry", "surprised"]:
+		var p := "res://assets/characters/goldfish/eel_faces/eel_face_%s.png" % e
+		if ResourceLoader.exists(p):
+			_eel_faces[e] = load(p)
+	# the shell he holds in his right eel's mouth
+	var skel := goldfish.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel and skel.find_bone("handeel_r_2") >= 0:
+		var att := BoneAttachment3D.new()
+		skel.add_child(att)
+		att.bone_name = "handeel_r_2"
+		_held_shell = GoldShell.make(0.9)
+		att.add_child(_held_shell)
+		_held_shell.position = Vector3(0, 0.07, 0.02)
+		_held_shell.rotation = Vector3(deg_to_rad(80), 0, 0)
+	else:
+		_held_shell = GoldShell.make(0.9)
+		goldfish.add_child(_held_shell)
+		_held_shell.position = Vector3(0.36, 0.42, 0.3)
+
+
+func _hold_shell(on: bool) -> void:
+	if _held_shell:
+		_held_shell.visible = on
+
+
+func set_eel_faces(e: String) -> void:
+	if not _eel_faces.has(e):
+		return
+	for m in _eel_mats:
+		m.set_shader_parameter("albedo_tex", _eel_faces[e])
+		m.set_shader_parameter("has_albedo_tex", true)
+
+
+## The last hop: the shell pops up at the goldfish's feet and an eel snaps it up.
+func _on_shell_reached_goldfish() -> void:
+	busy = true
+	player.frozen = true
+	var fwd := goldfish.model.global_basis.z
+	fwd.y = 0
+	fwd = fwd.normalized()
+	var at := goldfish.global_position + fwd * 0.75 + fwd.cross(Vector3.UP) * -0.35
+	at.y = _ground_y(at)
+	player.face_towards(goldfish.global_position)
+	await gold_shell.surface_at(at)
+	# Joshpyn chases after it, up to the goldfish's crate
+	await _walk_player_to(shell_game.global_transform * Vector3(-0.9, 0, 0.9))
+	rig.frame_conversation(player, goldfish)
+	await get_tree().create_timer(0.5, false).timeout
+	set_eel_faces("happy")
+	Sound.play("shell_pop", 0.0, 2.0)
+	gold_shell._gone()
+	_hold_shell(true)
+	flags["goldfish_has_shell"] = true
+	await get_tree().create_timer(0.4, false).timeout
+	set_eel_faces("neutral")
+	busy = false
+	if dialogue.blocks.has("shell_reaches_goldfish"):
+		await play_block("shell_reaches_goldfish")
+	else:
+		player.frozen = false
+	rig.end_conversation()
+
+
+## Joshpyn hop-walks to `to` by himself (cutscenes).
+func _walk_player_to(to: Vector3) -> void:
+	var from := player.global_position
+	var d := to - from
+	d.y = 0
+	var steps := int(d.length() / 0.14)
+	if steps < 1:
+		return
+	player.face_towards(to)
+	player.model.hold_pose = true
+	player.model.play_anim("walk")
+	for i in range(1, steps + 1):
+		var p := from.lerp(to, float(i) / steps)
+		p.y = _ground_y(p) + 0.05
+		player.global_position = p
+		await get_tree().create_timer(1.0 / 30.0, false).timeout
+	player.model.hold_pose = false
+	player.model.play_anim("idle")
+	player.velocity = Vector3.ZERO
+
+
+## "@ shell_game": the goldfish puts the shell on the crate and the game runs.
+## Switches on won_shell_game if Joshpyn got three in a row.
+func cue_shell_game(_args: Array) -> void:
+	# Joshpyn steps up to the left end of the crate (out of the game camera's way)
+	var spot := shell_game.global_transform * Vector3(-0.85, 0, 0.15)
+	spot.y = _ground_y(spot) + 0.05
+	player.global_position = spot
+	player.velocity = Vector3.ZERO
+	player.face_towards(shell_game.global_position)
+	goldfish.face_towards(shell_game.global_transform * Vector3(0, 0, 2))
+	_hold_shell(false)
+	var won := await shell_game.play()
+	flags["won_shell_game"] = won
+	_hold_shell(not won)
+
+
+## "@ eel_shock": the eels zap Joshpyn.
+func cue_eel_shock(_args: Array) -> void:
+	set_eel_faces("happy")
+	var bolts := MeshInstance3D.new()
+	var im := ImmediateMesh.new()
+	bolts.mesh = im
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.95, 0.45)
+	mat.no_depth_test = true
+	bolts.material_override = mat
+	add_child(bolts)
+	var skel := goldfish.find_child("Skeleton3D", true, false) as Skeleton3D
+	var body: Node3D = player.model.get_child(0)
+	var home := body.position
+	player.model.set_expression("surprised")
+	player.model.play_anim("fight")
+	Sound.play("zap")
+	for f in 24:
+		var tips: Array[Vector3] = []
+		for b in ["handeel_l_2", "handeel_r_2"]:
+			var i := skel.find_bone(b) if skel else -1
+			if i >= 0:
+				tips.append(skel.global_transform * skel.get_bone_global_pose(i).origin)
+			else:
+				tips.append(goldfish.global_position + Vector3(0, 0.45, 0))
+		var target := player.global_position + Vector3(0, 0.55, 0)
+		im.clear_surfaces()
+		im.surface_begin(Mesh.PRIMITIVE_LINES)
+		for tip in tips:
+			_bolt(im, tip, target)
+			_bolt(im, tip, target + Vector3(randf_range(-0.2, 0.2), randf_range(-0.2, 0.3), randf_range(-0.2, 0.2)))
+		im.surface_end()
+		bolts.visible = f % 3 != 2
+		_flash.color.a = 0.55 if f % 4 < 2 else 0.0
+		body.position = home + Vector3(randf_range(-0.04, 0.04), randf_range(0.0, 0.05), randf_range(-0.04, 0.04))
+		if f == 12:
+			Sound.play("zap", 0.1)
+		await get_tree().create_timer(1.0 / 15.0, false).timeout
+	bolts.queue_free()
+	_flash.color.a = 0.0
+	body.position = home
+	player.model.play_anim("idle")
+	set_eel_faces("neutral")
+	await get_tree().create_timer(0.3, false).timeout
+
+
+func _bolt(im: ImmediateMesh, a: Vector3, b: Vector3) -> void:
+	var prev := a
+	var n := 7
+	for i in range(1, n + 1):
+		var p := a.lerp(b, float(i) / n)
+		if i < n:
+			p += Vector3(randf_range(-0.09, 0.09), randf_range(-0.09, 0.09), randf_range(-0.09, 0.09))
+		for o in [Vector3.ZERO, Vector3(0, 0.012, 0), Vector3(0.01, 0, 0.01)]:   # chunkier lines
+			im.surface_add_vertex(prev + o)
+			im.surface_add_vertex(p + o)
+		prev = p
+
+
+## "@ get_gold_shell": the goldfish hands it over; it goes in Joshpyn's items.
+func cue_get_gold_shell(_args: Array) -> void:
+	_hold_shell(false)
+	var model := Node3D.new()
+	var mesh := GoldShell.make(1.0)
+	model.add_child(mesh)
+	showcase.show_item(model, Vector3(deg_to_rad(50), 0, 0))
+	model.free()
+	Sound.play("pickup")
+	inventory.append({"name": SHELL_ITEM, "description": SHELL_DESC, "icon": SHELL_ICON})
+	_update_items()
+	flags["has_gold_shell"] = true
+	await get_tree().create_timer(0.6, false).timeout

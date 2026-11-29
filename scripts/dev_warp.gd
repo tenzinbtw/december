@@ -6,6 +6,7 @@ extends Node
 
 const AREAS := [
 	["Lone Cove", "res://scenes/main.tscn", "from_city"],
+	["Lone Cove (morning)", "res://scenes/beach_day.tscn", "morning"],
 	["The Green District", "res://scenes/overgrown_1.tscn", "from_beach"],
 	["Marakkis", "res://scenes/dune_bazaar_1.tscn", "from_highkeep"],
 	["Industry Island", "res://scenes/rust_yards_1.tscn", "from_city"],
@@ -39,7 +40,7 @@ func _ready() -> void:
 	_label.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	var lines := ["DEV WARP (F9 closes)"]
 	for i in AREAS.size():
-		lines.append("%d  %s" % [i + 1, AREAS[i][0]])
+		lines.append("%d  %s" % [(i + 1) % 10, AREAS[i][0]])   # the tenth is key 0
 	_label.text = "\n".join(lines)
 	_panel.add_child(_label)
 	_layer.visible = false
@@ -56,10 +57,14 @@ func _input(event: InputEvent) -> void:
 	if k == KEY_F9:
 		_layer.visible = not _layer.visible and not GameState.changing
 		get_viewport().set_input_as_handled()
-	elif _layer.visible and k >= KEY_1 and k < KEY_1 + AREAS.size():
+	elif _layer.visible and ((k >= KEY_1 and k <= KEY_9) or k == KEY_0) and (9 if k == KEY_0 else k - KEY_1) < AREAS.size():
 		get_viewport().set_input_as_handled()
 		_layer.visible = false
 		PauseMenu.resume(true)   # warping from the pause menu: unpause first
-		var a: Array = AREAS[k - KEY_1]
+		var a: Array = AREAS[9 if k == KEY_0 else k - KEY_1]
 		GameState.flags["woke_up"] = true   # don't replay the beach opening when warping there
+		if a[1].ends_with("beach_day.tscn"):
+			# the morning comes after the night's story: skip ahead past it
+			for f in ["met_tenturong", "has_phone", "saw_reflection", "tenturong_left", "slept"]:
+				GameState.flags[f] = true
 		GameState.change_area(a[1], a[2], a[0], "dev warp")

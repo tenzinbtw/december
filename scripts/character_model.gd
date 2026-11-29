@@ -5,6 +5,8 @@ extends Node3D
 
 ## Folder holding face_neutral.png, face_happy.png ... for this character.
 @export_dir var faces_dir: String
+## Keep alpha-blended materials see-through (the goldfish's bowl and water).
+@export var see_through := false
 ## Face shown when the game starts.
 @export var expression: String = "neutral"
 
@@ -17,7 +19,7 @@ var _anim: AnimationPlayer   # set when the .glb is rigged (has idle / walk)
 
 func _ready() -> void:
 	_model = get_child(0) as Node3D
-	PS1Materials.apply(self)
+	PS1Materials.apply(self, see_through)
 	var face := find_child("Face", true, false) as MeshInstance3D
 	if face:
 		# own copy, so changing this character's face doesn't touch anyone else

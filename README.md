@@ -10,7 +10,8 @@ files keep their original working names so nothing else has to move:
 
 | Area | Scenes / scripts | Leader |
 |---|---|---|
-| Lone Cove | `main.tscn`, `beach_area.gd` | goldfish |
+| Lone Cove (night) | `main.tscn`, `beach_area.gd` | goldfish |
+| Lone Cove (the next morning) | `beach_day.tscn`, `beach_day_area.gd`, `dialogue/beach_day.txt` | goldfish |
 | The Green District | `overgrown_1.tscn`, `city_area.gd` | turtle general |
 | Industry Island | `rust_yards_1.tscn`, `rust_yards_area.gd` | raccoon tinkerer |
 | Downtown Vancouver | `neon_1.tscn`, `neon_area.gd` | pig |
@@ -55,6 +56,31 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - Walk into the beach ball to kick it (`scripts/beach_ball.gd`; it bounces and floats).
 - Rebuild the beach: `NORENDER=1 python3 beach.py night` in `environments/source/`, then copy
   `beach-night.glb` to `assets/env/`.
+
+## Lone Cove, the next morning (the gold shell quest)
+- Sleeping on the beach chair (after Tenturong leaves) now wakes Joshpyn on the same beach in
+  daylight (`scenes/beach_day.tscn`, model `assets/env/beach-day.glb` from `beach.py day`).
+  Coming back from the Green District after that also lands you here, not on the night beach.
+- The Green District militia (fox = "Corporal", squirrel = "Private") stand in front of the cliff
+  stairs. Walking up to them the first time plays `soldiers_stop`: a fine of one gold sea shell for
+  sleeping on the beach. An invisible wall (`StairBlock`) keeps you off the stairs until you pay.
+- The gold shell on the sand (near the stairs) won't be picked up: every [E] makes it pop into the
+  sand and come up further east (`ShellTrail` markers P0..P3 in the scene, `scripts/hopping_shell.gd`).
+  The fourth time it surfaces at the goldfish's feet on the open sand behind the east rocks, an
+  eel snaps it up, and Joshpyn runs over.
+- Shell game (`scripts/shell_game.gd`): three half coconut shells on an upturned crate. Watch which
+  one the shell goes under, follow the shuffle, then **A/D or the arrow keys** to choose and
+  **E / Space / Enter** (or 1, 2, 3) to pick. Three rounds in a row, each shuffle longer and faster.
+  One wrong pick: the eels shock Joshpyn and the game is over; talk to the goldfish to play again
+  from round 1. Winning puts the Gold Sea Shell in your items; give it to either soldier.
+- Everything said is in `dialogue/beach_day.txt` (all PLACEHOLDER). New stage directions there:
+  `@ shell_game`, `@ eel_shock`, `@ get_gold_shell`, `@ take_item Gold Sea Shell`,
+  `@ soldiers_step_aside`. Area scripts can add their own cues by writing a `cue_<name>(args)` function.
+- The goldfish's bowl and water are see-through now (`shaders/ps1_blend.gdshader`, switched on per
+  model with `see_through` on its Model node).
+- Dev: F9 has "Lone Cove (morning)" (key 2; Mount Muji moved to key 0). Autopilot test:
+  `godot --path . res://scenes/beach_day.tscn -- --capture=/tmp/sq --shell-quest`.
+  Sounds for it: `python3 tools/make_sfx_quest.py`.
 
 ## The Green District (area 1)
 - Walk into the fog on the cliff top (past the stairs) to go to the city. A loading screen
