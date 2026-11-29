@@ -1,0 +1,320 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/beach_day_area.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://assets/env/beach-day.glb" id="2_beach"]
+[ext_resource type="PackedScene" path="res://assets/characters/hedgehog/hedgehog.glb" id="3_hedgehog"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="5_player"]
+[ext_resource type="Script" path="res://scripts/character_model.gd" id="6_charmodel"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="7_rig"]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="8_npc"]
+[ext_resource type="Script" path="res://scripts/dialogue_box.gd" id="10_box"]
+[ext_resource type="Shader" path="res://shaders/day_sky.gdshader" id="11_sky"]
+[ext_resource type="Script" path="res://scripts/cues.gd" id="13_cues"]
+[ext_resource type="Script" path="res://scripts/footprints.gd" id="16_prints"]
+[ext_resource type="Script" path="res://scripts/inventory.gd" id="17_inv"]
+[ext_resource type="Script" path="res://scripts/fog_wall.gd" id="18_fog"]
+[ext_resource type="PackedScene" path="res://assets/characters/fox/fox.glb" id="20_fox"]
+[ext_resource type="PackedScene" path="res://assets/characters/squirrel/squirrel.glb" id="21_squirrel"]
+[ext_resource type="PackedScene" path="res://assets/characters/goldfish/goldfish.glb" id="22_goldfish"]
+[ext_resource type="Script" path="res://scripts/shell_game.gd" id="23_game"]
+[ext_resource type="Script" path="res://scripts/hopping_shell.gd" id="24_shell"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("11_sky")
+shader_parameter/sun_dir = Vector3(-0.3, 0.75, -0.55)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.84, 0.95, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.74, 0.87, 0.95, 1)
+fog_density = 0.006
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="CityExitShape"]
+size = Vector3(34, 3, 0.9)
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.3
+height = 1.2
+
+[sub_resource type="CylinderShape3D" id="NpcShape"]
+radius = 0.4
+height = 1.4
+
+[sub_resource type="BoxShape3D" id="StairBlockShape"]
+size = Vector3(3.8, 5, 0.4)
+
+[sub_resource type="BoxShape3D" id="CheckpointShape"]
+size = Vector3(4.6, 3, 1.8)
+
+[node name="BeachDay" type="Node3D"]
+script = ExtResource("1_game")
+dialogue_file = "res://dialogue/beach_day.txt"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_bias = 0.4
+shadow_normal_bias = 4.0
+directional_shadow_max_distance = 40.0
+
+[node name="Beach" parent="." instance=ExtResource("2_beach")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+collision_mask = 15
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0.6)
+script = ExtResource("5_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Model" type="Node3D" parent="Player"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_charmodel")
+faces_dir = "res://assets/characters/hedgehog/faces"
+
+[node name="hedgehog" parent="Player/Model" instance=ExtResource("3_hedgehog")]
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("7_rig")
+target = NodePath("../Player")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.97437, 0.22495, 0, -0.22495, 0.97437, 0, 0, 0)
+collision_mask = 1
+spring_length = 4.4
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+fov = 55.0
+near = 0.1
+far = 200.0
+
+[node name="Corporal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 1, 10.25)
+script = ExtResource("8_npc")
+npc_id = "corporal"
+display_name = "Corporal"
+rest_facing = NodePath("../Spots/SeaView")
+
+[node name="Model" type="Node3D" parent="Corporal"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_charmodel")
+faces_dir = "res://assets/characters/fox/faces"
+
+[node name="fox" parent="Corporal/Model" instance=ExtResource("20_fox")]
+
+[node name="Body" type="StaticBody3D" parent="Corporal"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Corporal/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="Private" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.45, 1, 10.25)
+script = ExtResource("8_npc")
+npc_id = "private"
+display_name = "Private"
+rest_facing = NodePath("../Spots/SeaView")
+
+[node name="Model" type="Node3D" parent="Private"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_charmodel")
+faces_dir = "res://assets/characters/squirrel/faces"
+
+[node name="squirrel" parent="Private/Model" instance=ExtResource("21_squirrel")]
+
+[node name="Body" type="StaticBody3D" parent="Private"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Private/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="Goldfish" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 1, 6.0)
+script = ExtResource("8_npc")
+npc_id = "goldfish"
+display_name = "Goldfish"
+rest_facing = NodePath("../Spots/GoldfishLook")
+
+[node name="Model" type="Node3D" parent="Goldfish"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+script = ExtResource("6_charmodel")
+faces_dir = "res://assets/characters/goldfish/faces"
+see_through = true
+
+[node name="goldfish" parent="Goldfish/Model" instance=ExtResource("22_goldfish")]
+
+[node name="Body" type="StaticBody3D" parent="Goldfish"]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Goldfish/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("NpcShape")
+
+[node name="ShellGame" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.85, 1, 6.0)
+script = ExtResource("23_game")
+
+[node name="GoldShell" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, 6.5)
+script = ExtResource("24_shell")
+trail = NodePath("../ShellTrail")
+
+[node name="ShellTrail" type="Node3D" parent="."]
+
+[node name="P0" type="Marker3D" parent="ShellTrail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, 6.5)
+
+[node name="P1" type="Marker3D" parent="ShellTrail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.5, 4.6)
+
+[node name="P2" type="Marker3D" parent="ShellTrail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, 5.4)
+
+[node name="P3" type="Marker3D" parent="ShellTrail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.5, 6.8)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="SeaView" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 0)
+
+[node name="GoldfishLook" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, 6)
+
+[node name="StairBlock" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 10.95)
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StairBlock"]
+shape = SubResource("StairBlockShape")
+
+[node name="StairsCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 8.9)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StairsCheckpoint"]
+shape = SubResource("CheckpointShape")
+
+[node name="FogWall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 20)
+script = ExtResource("18_fog")
+fog_color = Color(0.86, 0.92, 0.97, 1)
+width = 70.0
+height = 4.3
+
+[node name="FogWallWest" type="Node3D" parent="."]
+transform = Transform3D(-0.496, 0, -0.868, 0, 1, 0, 0.868, 0, -0.496, -20, 3.6, 17)
+script = ExtResource("18_fog")
+fog_color = Color(0.86, 0.92, 0.97, 1)
+width = 8.5
+height = 4.3
+layers = 4
+clip_min_z = 12.6
+
+[node name="FogWallEast" type="Node3D" parent="."]
+transform = Transform3D(-0.496, 0, 0.868, 0, 1, 0, -0.868, 0, -0.496, 10, 3.6, 17)
+script = ExtResource("18_fog")
+fog_color = Color(0.86, 0.92, 0.97, 1)
+width = 8.5
+height = 4.3
+layers = 4
+clip_min_z = 12.6
+
+[node name="CityExit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, 20.75)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CityExit"]
+shape = SubResource("CityExitShape")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="morning" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-0.72, 0, 0.69, 0, 1, 0, -0.69, 0, -0.72, 5, 1, 0.6)
+
+[node name="from_city" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.8, 18.6)
+
+[node name="Footprints" type="Node3D" parent="."]
+script = ExtResource("16_prints")
+
+[node name="Cues" type="Node" parent="."]
+script = ExtResource("13_cues")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Items" type="Label" parent="UI"]
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 200.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.7, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+text = "[I] Items: 0"
+
+[node name="Help" type="Label" parent="UI"]
+offset_left = 6.0
+offset_top = 254.0
+offset_right = 474.0
+offset_bottom = 268.0
+theme_override_colors/font_color = Color(0.7, 0.75, 0.9, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+text = "WASD move  Space jump  E talk/pick up  I items  Mouse look  Esc menu"
+
+[node name="Prompt" type="Label" parent="UI"]
+offset_left = 140.0
+offset_top = 226.0
+offset_right = 340.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+text = "[E] Talk"
+
+[node name="DialogueBox" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10_box")
+
+[node name="Inventory" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("17_inv")
+
+[node name="Fade" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

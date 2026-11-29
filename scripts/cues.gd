@@ -19,10 +19,15 @@ extends Node
 ##   @ phone_screen_down   put the phone away
 ##   @ head_fog_clears     the black fog over Joshpyn's head blows away
 ##   @ tenturong_leaves    Tenturong walks off toward the stairs and is gone
-##   @ sleep_until_morning fade out on the beach chair, wake up in The Green District
+##   @ sleep_until_morning fade out on the beach chair, wake up in Lone Cove the next morning
+##   @ take_item Gold Sea Shell   remove an item from Joshpyn's items (by its name)
+##
+## An area script can add its own: "@ eel_shock" calls cue_eel_shock(args) on the
+## area if it has one (see beach_day_area.gd: shell_game, eel_shock,
+## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item"]
 
 @onready var game: Node3D = get_parent()
 
@@ -90,7 +95,18 @@ func run(cue: String, args: Array) -> void:
 				await _wait(0.3)
 		"tenturong_leaves": await _tenturong_leaves()
 		"sleep_until_morning": await _sleep_until_morning()
-		_: push_warning("Unknown cue '@ %s' in dialogue file" % cue)
+		"take_item":
+			var item_name := " ".join(args)
+			for i in range(game.inventory.size() - 1, -1, -1):
+				if game.inventory[i].name == item_name:
+					game.inventory.remove_at(i)
+					break
+			game._update_items()
+		_:
+			if game.has_method("cue_" + cue):
+				await game.call("cue_" + cue, args)
+			else:
+				push_warning("Unknown cue '@ %s' in dialogue file" % cue)
 
 
 # ------------------------------------------------------------ first person
@@ -295,14 +311,14 @@ func _tenturong_leaves() -> void:
 	await _fade(0.0, 0.8)
 
 
-## Joshpyn lies down on the beach chair; fade to black, then the next morning
-## in The Green District.
+## Joshpyn lies down on the beach chair; fade to black, then he wakes up in
+## Lone Cove the next morning (scenes/beach_day.tscn).
 func _sleep_until_morning() -> void:
 	await _fade(1.0, 1.6)
 	await _wait(1.0)
 	game.flags["slept"] = true
 	game.player.frozen = true
-	GameState.change_area("res://scenes/overgrown_1.tscn", "from_beach", "The Green District", "The next morning...")
+	GameState.change_area("res://scenes/beach_day.tscn", "morning", "Lone Cove", "The next morning...")
 
 
 func _ground(p: Vector3) -> float:

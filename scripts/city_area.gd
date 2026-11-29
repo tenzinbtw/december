@@ -63,7 +63,9 @@ func _on_beach_exit(body: Node3D) -> void:
 	if body != player or busy:
 		return
 	player.frozen = true
-	GameState.change_area("res://scenes/main.tscn", "from_city", "Lone Cove")
+	# after the night on the beach it's daytime there
+	var beach := "res://scenes/beach_day.tscn" if GameState.flags.get("slept", false) else "res://scenes/main.tscn"
+	GameState.change_area(beach, "from_city", "Lone Cove")
 
 
 ## The fog at the west end of the cross street leads to Industry Island.
