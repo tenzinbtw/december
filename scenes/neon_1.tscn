@@ -76,6 +76,7 @@ point_count = 2
 
 [node name="NeonDistrict" type="Node3D"]
 script = ExtResource("area")
+dialogue_file = "res://dialogue/downtown.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
