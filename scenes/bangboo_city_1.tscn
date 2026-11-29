@@ -80,6 +80,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [node name="BangbooCity" type="Node3D"]
 script = ExtResource("area")
+dialogue_file = "res://dialogue/bangboo_city.txt"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

@@ -71,6 +71,17 @@ func _run() -> void:
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="): only = a.trim_prefix("--only=")
+	if "--npc-check" in OS.get_cmdline_user_args():
+		# every townsperson: a portrait from the front and a wider look at where they stand
+		await wait(1.0)
+		for npc: NPC in get_tree().get_nodes_in_group("npc"):
+			var f := Vector3(sin(npc.model.rotation.y), 0, cos(npc.model.rotation.y))
+			var p := npc.global_position
+			print("npc ", npc.display_name, " at ", p)
+			await closeup("npc_" + npc.npc_id.replace(" ", "_"), p + f * 3.2 + Vector3(0, 1.3, 0), p + Vector3(0, 0.8, 0))
+			await closeup("npc_wide_" + npc.npc_id.replace(" ", "_"), p + f.rotated(Vector3.UP, 0.6) * 9.0 + Vector3(0, 4.0, 0), p + Vector3(0, 0.6, 0))
+		get_tree().quit()
+		return
 	var plan: Dictionary = game.capture_plan()
 	if "--walk-test" in OS.get_cmdline_user_args():
 		for w in plan.get("walks", []):

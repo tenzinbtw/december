@@ -1,0 +1,73 @@
+# ============================================================================
+#  BANGBOO CITY  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. Same format as beach_night.txt (see the top of
+#  that file for blocks, choices, flags and @ cues).
+#
+#  The townsfolk here have placeholder names (their job). To rename one, change
+#  the name in this file AND in the TOWNSFOLK table at the top of
+#  scripts/bangboo_area.gd (the name plate finds their face by that name).
+#  talk: is the name in lower case.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Lantern Maker | pitch: 1.4 | timbre: chirpy
+voice: Festival Vendor | pitch: 0.9 | timbre: buzzy
+voice: Teahouse Waitress | pitch: 1.3 | timbre: soft
+voice: Tea Lady | pitch: 1.15 | timbre: soft
+voice: Bridge Fisher | pitch: 0.75 | timbre: buzzy
+voice: Mansion Guard | pitch: 0.6 | timbre: buzzy
+
+# --- Lantern Maker (the red panda with a paper lantern) ---
+
+=== lantern_maker_first | talk: lantern maker | needs: !met_lantern_maker | sets: met_lantern_maker
+Lantern Maker [happy]: (PLACEHOLDER) Every lantern on this street? I painted half of them!
+Lantern Maker [inquisitive]: (PLACEHOLDER) Do you want one? They help you find your way at night.
+
+=== lantern_maker_again | talk: lantern maker
+Lantern Maker [neutral]: (PLACEHOLDER) Red paper, black rings, a little candle. Simple.
+
+# --- Festival Vendor (the tanuki vendor in a happi coat) ---
+
+=== festival_vendor_first | talk: festival vendor | needs: !met_festival_vendor | sets: met_festival_vendor
+Festival Vendor [happy]: (PLACEHOLDER) Step right up! Best snacks in the valley, festival prices every night!
+Festival Vendor [inquisitive]: (PLACEHOLDER) No money? Hm. Come back when you've got some.
+
+=== festival_vendor_again | talk: festival vendor
+Festival Vendor [happy]: (PLACEHOLDER) Hot and fresh! Hot and fresh!
+
+# --- Teahouse Waitress (the calico cat with a tea tray) ---
+
+=== teahouse_waitress_first | talk: teahouse waitress | needs: !met_teahouse_waitress | sets: met_teahouse_waitress
+Teahouse Waitress [happy]: (PLACEHOLDER) Welcome! Table for one? The tea's just been poured.
+Teahouse Waitress [neutral]: (PLACEHOLDER) The boss upstairs only drinks the green kind. Don't ask.
+
+=== teahouse_waitress_again | talk: teahouse waitress
+Teahouse Waitress [neutral]: (PLACEHOLDER) Careful, it's hot.
+
+# --- Tea Lady (the crane with a red parasol) ---
+
+=== tea_lady_first | talk: tea lady | needs: !met_tea_lady | sets: met_tea_lady
+Tea Lady [neutral]: (PLACEHOLDER) Hm. A stranger. The octopus doesn't like strangers, you know.
+Tea Lady [inquisitive]: (PLACEHOLDER) But you seem harmless enough.
+
+=== tea_lady_again | talk: tea lady
+Tea Lady [neutral]: (PLACEHOLDER) Lovely evening for a walk, isn't it.
+
+# --- Bridge Fisher (the frog fishing off the river bank) ---
+
+=== bridge_fisher_first | talk: bridge fisher | needs: !met_bridge_fisher | sets: met_bridge_fisher
+Bridge Fisher [neutral]: (PLACEHOLDER) Shh. You'll scare the fish.
+Bridge Fisher [inquisitive]: (PLACEHOLDER) ...Haven't caught one in three days. Don't tell anyone.
+
+=== bridge_fisher_again | talk: bridge fisher
+Bridge Fisher [neutral]: (PLACEHOLDER) Any minute now.
+
+# --- Mansion Guard (the bear guarding the mansion) ---
+
+=== mansion_guard_first | talk: mansion guard | needs: !met_mansion_guard | sets: met_mansion_guard
+Mansion Guard [angry]: (PLACEHOLDER) Halt. The mansion is closed to visitors.
+Mansion Guard [neutral]: (PLACEHOLDER) If the boss wants to see you, the boss will send for you.
+
+=== mansion_guard_again | talk: mansion guard
+Mansion Guard [neutral]: (PLACEHOLDER) Move along.
