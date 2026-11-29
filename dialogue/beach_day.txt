@@ -205,3 +205,71 @@ Bubbly Guppo [angry]: (PLACEHOLDER) ...Fine. A deal's a deal.
 @ get_gold_shell
 You got the Gold Sea Shell!
 Joshpyn [happy]: (PLACEHOLDER) Time to pay that fine.
+
+# ============================================================================
+#  TOWNSFOLK - placeholder names (their job). To rename one, change the name
+#  here AND in the TOWNSFOLK table in scripts/beach_day_area.gd (the name plate finds their
+#  face by that name). talk: is the name in lower case.
+# ============================================================================
+
+voice: Lifeguard | pitch: 0.95 | timbre: buzzy
+voice: Fisherman | pitch: 0.8 | timbre: soft
+voice: Snack Vendor | pitch: 0.65 | timbre: buzzy
+voice: Beach Kid | pitch: 1.8 | timbre: chirpy
+voice: Spiker | pitch: 1.35 | timbre: chirpy
+voice: Surfer | pitch: 1.05 | timbre: soft
+
+# --- Lifeguard (the sea lion in the red swimsuit by the tower) ---
+
+=== lifeguard_first | talk: lifeguard | needs: !met_lifeguard | sets: met_lifeguard
+Lifeguard [neutral]: (PLACEHOLDER) Whoa there. Swimming's between the flags only.
+Lifeguard [inquisitive]: (PLACEHOLDER) You look like you've never seen the sea before. You alright?
+
+=== lifeguard_again | talk: lifeguard
+Lifeguard [neutral]: (PLACEHOLDER) Eyes on the water. Always.
+
+# --- Fisherman (the pelican with the bucket hat by the rowboat) ---
+
+=== fisherman_first | talk: fisherman | needs: !met_fisherman | sets: met_fisherman
+Fisherman [happy]: (PLACEHOLDER) Morning! Nothing biting yet, but they always do eventually.
+Fisherman [neutral]: (PLACEHOLDER) Patience, kid. That's the whole trick.
+
+=== fisherman_again | talk: fisherman
+Fisherman [sad]: (PLACEHOLDER) Still nothing. Must be the tide.
+
+# --- Snack Vendor (the walrus with the striped tee and the boater) ---
+
+=== snack_vendor_first | talk: snack vendor | needs: !met_snack_vendor | sets: met_snack_vendor
+Snack Vendor [happy]: (PLACEHOLDER) Snacks! Cold drinks! Shells accepted, no credit!
+Snack Vendor [inquisitive]: (PLACEHOLDER) You hungry? You look hungry.
+
+=== snack_vendor_again | talk: snack vendor
+Snack Vendor [neutral]: (PLACEHOLDER) Come back when you've got shells.
+
+# --- Beach Kid (the little penguin with the pail) ---
+
+=== beach_kid_first | talk: beach kid | needs: !met_beach_kid | sets: met_beach_kid
+Beach Kid [surprised]: (PLACEHOLDER) Are you a hedgehog? A REAL one?
+Beach Kid [happy]: (PLACEHOLDER) Wanna help with my castle? You can be the moat guy.
+
+=== beach_kid_again | talk: beach kid
+Beach Kid [happy]: (PLACEHOLDER) The moat guy is back!
+
+# --- Spiker (the flamingo playing volleyball) ---
+
+=== spiker_first | talk: spiker | needs: !met_spiker | sets: met_spiker
+Spiker [happy]: (PLACEHOLDER) Can't chat long, the rally's on!
+Spiker [angry]: (PLACEHOLDER) He's been cheating on the line calls all morning.
+
+=== spiker_again | talk: spiker
+Spiker [neutral]: (PLACEHOLDER) Next point, then we'll talk.
+
+# --- Surfer (the kangaroo in the flower shirt playing volleyball) ---
+
+=== surfer_first | talk: surfer | needs: !met_surfer | sets: met_surfer
+Surfer [happy]: (PLACEHOLDER) Yo, little dude. Waves are flat, so it's volleyball today.
+Surfer [inquisitive]: (PLACEHOLDER) You play? You'd have to jump, like, a lot.
+
+=== surfer_again | talk: surfer
+Surfer [happy]: (PLACEHOLDER) Out! That was totally out.
+

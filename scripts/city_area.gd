@@ -67,6 +67,23 @@ func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/breeze_loop.wav", -10.0)
 
 
+## Townsfolk (see AreaNPCs): people getting on with life in the overgrown city.
+## Names are placeholders: Tenzin names them in dialogue/green_district.txt and
+## here (the name plate = the speaker name in the dialogue file).
+const TOWNSFOLK := [
+	{"id": "hen", "name": "Gardener", "x": -13.5, "z": -47.0, "look": [-15.5, -44.5], "anim": "idle", "y": 3.0},
+	{"id": "koala", "name": "Plant Collector", "x": 5.6, "z": -24.0, "look": [8.5, -24.5], "anim": "idle", "y": 3.0},
+	{"id": "porcupine", "name": "Veteran", "x": 3.6, "z": -56.2, "look": [0.0, -52.0], "anim": "idle", "y": 3.0},
+	{"id": "poodle", "name": "Painter", "x": -4.4, "z": -70.0, "look": [-10.0, -72.0], "anim": "idle", "y": 3.0},
+	{"id": "boar", "name": "Camp Cook", "x": 58.0, "z": -40.5, "look": [62.0, -45.0], "anim": "idle", "y": 3.0},
+	{"id": "sloth", "name": "Librarian", "x": -26.0, "z": -49.0, "look": [-26.0, -44.0], "anim": "idle", "y": 3.0},
+]
+
+
+func _area_after_ground() -> void:
+	AreaNPCs.spawn(self, TOWNSFOLK)
+
+
 func _area_process(_delta: float) -> void:
 	# the leaves fall all around Joshpyn wherever he goes (they keep their own
 	# positions once spawned, so moving the emitter doesn't drag them along)

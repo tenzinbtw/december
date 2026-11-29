@@ -1,0 +1,73 @@
+# ============================================================================
+#  INDUSTRY ISLAND  -  PLACEHOLDER DIALOGUE, not the real story.
+#  Tenzin is writing the story; every (PLACEHOLDER) line is a stand-in to test
+#  the systems. Replace freely. Same format as beach_night.txt (see the top of
+#  that file for blocks, choices, flags and @ cues).
+#
+#  The townsfolk here have placeholder names (their job). To rename one, change
+#  the name in this file AND in the TOWNSFOLK table in scripts/rust_yards_area.gd
+#  (the name plate finds their face by that name). talk: is the name in lower case.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Dockhand | pitch: 0.75 | timbre: buzzy
+voice: Mechanic | pitch: 1.3 | timbre: buzzy
+voice: Welder | pitch: 0.8 | timbre: buzzy
+voice: Scrapper | pitch: 1.45 | timbre: chirpy
+voice: Pipe Fitter | pitch: 0.9 | timbre: soft
+voice: Junk Trader | pitch: 1.2 | timbre: chirpy
+
+# --- Dockhand (the bulldog in the hi-vis vest on the quay) ---
+
+=== dockhand_first | talk: dockhand | needs: !met_dockhand | sets: met_dockhand
+Dockhand [angry]: (PLACEHOLDER) Oi, watch the edge. Water's colder than it looks.
+Dockhand [neutral]: (PLACEHOLDER) Boats come in, crates go out. That's the job.
+
+=== dockhand_again | talk: dockhand
+Dockhand [neutral]: (PLACEHOLDER) No boats today. Smog's too thick.
+
+# --- Mechanic (the opossum in the orange coverall by the workshop) ---
+
+=== mechanic_first | talk: mechanic | needs: !met_mechanic | sets: met_mechanic
+Mechanic [happy]: (PLACEHOLDER) You lost? Workshop's this way, boss is in there tinkering.
+Mechanic [inquisitive]: (PLACEHOLDER) You got any spare bolts on you? Any size.
+
+=== mechanic_again | talk: mechanic
+Mechanic [neutral]: (PLACEHOLDER) Still need bolts.
+
+# --- Welder (the hippo with the goggles pushed up) ---
+
+=== welder_first | talk: welder | needs: !met_welder | sets: met_welder
+Welder [neutral]: (PLACEHOLDER) Stand back. Sparks don't care who you are.
+Welder [happy]: (PLACEHOLDER) Ha, you jumped. They all jump.
+
+=== welder_again | talk: welder
+Welder [neutral]: (PLACEHOLDER) One more seam and this pipe'll hold. Probably.
+
+# --- Scrapper (the rat with the sack by the fire drums) ---
+
+=== scrapper_first | talk: scrapper | needs: !met_scrapper | sets: met_scrapper
+Scrapper [inquisitive]: (PLACEHOLDER) You selling? Buying? Just warming your paws?
+Scrapper [happy]: (PLACEHOLDER) Everything here was something else once.
+
+=== scrapper_again | talk: scrapper
+Scrapper [neutral]: (PLACEHOLDER) Fire's free. Scrap isn't.
+
+# --- Pipe Fitter (the mole in the hardhat with the lamp) ---
+
+=== pipe_fitter_first | talk: pipe fitter | needs: !met_pipe_fitter | sets: met_pipe_fitter
+Pipe Fitter [surprised]: (PLACEHOLDER) Who's that? Oh, a hedgehog. Can't see a thing up here.
+Pipe Fitter [neutral]: (PLACEHOLDER) Give me a pipe underground any day.
+
+=== pipe_fitter_again | talk: pipe fitter
+Pipe Fitter [neutral]: (PLACEHOLDER) Too bright out here. Too bright.
+
+# --- Junk Trader (the crow in the long patched coat) ---
+
+=== junk_trader_first | talk: junk trader | needs: !met_junk_trader | sets: met_junk_trader
+Junk Trader [happy]: (PLACEHOLDER) Shiny things, rare things, useful things! Mostly shiny.
+Junk Trader [inquisitive]: (PLACEHOLDER) What have you got for trade, little spines?
+
+=== junk_trader_again | talk: junk trader
+Junk Trader [neutral]: (PLACEHOLDER) Come back with something shiny.
+

@@ -163,6 +163,28 @@ func _curve(pts: Array) -> Curve:
 func _area_after_ground() -> void:
 	smog.mesh = _puff_mesh(Color(0.6, 0.53, 0.44), 4.5)
 	smog.color_ramp = _fade_ramp(0.16)
+	AreaNPCs.spawn(self, TOWNSFOLK)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
+
+
+## Townsfolk (see AreaNPCs): the yards' workers, on the walkways (y = where the
+## drop-to-ground ray starts, below any roof). Names are placeholders: Tenzin
+## names them in dialogue/industry_island.txt and here.
+const TOWNSFOLK := [
+	{"id": "bulldog", "name": "Dockhand", "x": 3.0, "z": -6.0, "look": [-2.0, -6.0], "anim": "idle", "y": 3.0},
+	{"id": "opossum", "name": "Mechanic", "x": -19.0, "z": -27.0, "look": [-24.0, -30.0], "anim": "idle", "y": 3.0},
+	{"id": "hippo", "name": "Welder", "x": -44.0, "z": 0.5, "look": [-44.0, -4.0], "anim": "idle", "y": 3.0},
+	{"id": "rat", "name": "Scrapper", "x": -58.5, "z": -1.5, "look": [-57.2, -4.2], "anim": "idle", "y": 3.0},
+	{"id": "mole", "name": "Pipe Fitter", "x": -16.0, "z": 0.5, "look": [-16.0, 4.0], "anim": "idle", "y": 3.0},
+	{"id": "crow", "name": "Junk Trader", "x": -63.0, "z": 6.0, "look": [-60.0, 6.0], "anim": "idle", "y": 3.0},
+]
+
+
+## Screenshot tour for scripts/area_capture.gd (dev only).
+func capture_plan() -> Dictionary:
+	return {"cams": [["cam_yards", Vector3(-10, 25, 25), Vector3(-35, 0, -5)]], "views": []}
 
 
 func _area_ambience() -> void:

@@ -81,6 +81,52 @@ func _area_after_ground() -> void:
 		_soldiers_aside(true)
 	_hold_shell(flags.get("goldfish_has_shell", false) and not flags.get("won_shell_game", false))
 	_build_walls()
+	_add_townsfolk()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
+
+
+# ------------------------------------------------------------ townsfolk
+
+## Beachgoers (see AreaNPCs). Names are placeholders: Tenzin names them in
+## dialogue/beach_day.txt and here (the name plate = the speaker name there).
+const TOWNSFOLK := [
+	{"id": "sea-lion", "name": "Lifeguard", "x": 12.0, "z": -2.2, "look": [12.0, -9.0], "anim": "idle"},
+	{"id": "pelican", "name": "Fisherman", "x": -11.0, "z": -2.9, "look": [-11.5, -10.0], "anim": "idle"},
+	{"id": "walrus", "name": "Snack Vendor", "x": -10.5, "z": 9.0, "look": [-5.0, 6.0], "anim": "idle"},
+	{"id": "penguin", "name": "Beach Kid", "x": -0.4, "z": -2.3, "look": [-1.6, -1.2], "anim": "idle"},
+	# the volleyball pair: placed by the Volleyball node (see _add_townsfolk)
+	{"id": "flamingo", "name": "Spiker", "x": 2.0, "z": 9.0, "anim": "idle"},
+	{"id": "kangaroo", "name": "Surfer", "x": 6.0, "z": 9.0, "anim": "idle"},
+]
+## Middle of the volleyball net. The court runs east-west between the shell's
+## trail and the cliff.
+const VOLLEYBALL_AT := Vector3(4.2, 0, 9.0)
+
+
+func _add_townsfolk() -> void:
+	var folk := AreaNPCs.spawn(self, TOWNSFOLK)
+	var vb := Volleyball.new()
+	vb.name = "Volleyball"
+	add_child(vb)
+	vb.global_position = Vector3(VOLLEYBALL_AT.x, _ground_y(VOLLEYBALL_AT), VOLLEYBALL_AT.z)
+	vb.setup(self, folk[4], folk[5])
+
+
+## Screenshot tour for scripts/area_capture.gd (dev only).
+func capture_plan() -> Dictionary:
+	return {
+		"cams": [
+			["cam_volleyball", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
+			["cam_volleyball_2", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
+			["cam_volleyball_3", Vector3(4.2, 3.2, 1.5), Vector3(4.2, 1.2, 9.0)],
+			["cam_volleyball_side", Vector3(-1.5, 2.6, 13.0), Vector3(4.2, 1.0, 9.0)],
+			["cam_beach_west", Vector3(2, 5, -3), Vector3(-10, 0.5, 3)],
+			["cam_beach_east", Vector3(4, 4, 2), Vector3(13, 0.5, -2)],
+		],
+		"views": [],
+	}
 
 
 func _start() -> void:

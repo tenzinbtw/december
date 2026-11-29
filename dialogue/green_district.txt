@@ -69,3 +69,71 @@ Spotter [angry]: (PLACEHOLDER) Him again! Get him!
 @ apprehended
 General [angry]: (PLACEHOLDER) You again?! Out. OUT.
 @ thrown_out
+
+# ============================================================================
+#  TOWNSFOLK - placeholder names (their job). To rename one, change the name
+#  here AND in the TOWNSFOLK table in scripts/city_area.gd (the name plate finds their
+#  face by that name). talk: is the name in lower case.
+# ============================================================================
+
+voice: Gardener | pitch: 1.4 | timbre: chirpy
+voice: Plant Collector | pitch: 1.0 | timbre: soft
+voice: Veteran | pitch: 0.7 | timbre: soft
+voice: Painter | pitch: 1.3 | timbre: chirpy
+voice: Camp Cook | pitch: 0.7 | timbre: buzzy
+voice: Librarian | pitch: 0.85 | timbre: soft
+
+# --- Gardener (the hen with the apron and rain boots) ---
+
+=== gardener_first | talk: gardener | needs: !met_gardener | sets: met_gardener
+Gardener [happy]: (PLACEHOLDER) Oh! Mind the seedlings, dear.
+Gardener [neutral]: (PLACEHOLDER) Everything grows here if you let it. Even through the road.
+
+=== gardener_again | talk: gardener
+Gardener [neutral]: (PLACEHOLDER) Tomatoes next week, if the weather holds.
+
+# --- Plant Collector (the koala with the satchel) ---
+
+=== plant_collector_first | talk: plant collector | needs: !met_plant_collector | sets: met_plant_collector
+Plant Collector [inquisitive]: (PLACEHOLDER) Have you seen a fern with purple stripes? Little one, about this big?
+Plant Collector [sad]: (PLACEHOLDER) I've been looking for three days.
+
+=== plant_collector_again | talk: plant collector
+Plant Collector [neutral]: (PLACEHOLDER) Still no purple fern. Keep an eye out?
+
+# --- Veteran (the old porcupine by the fountain) ---
+
+=== veteran_first | talk: veteran | needs: !met_veteran | sets: met_veteran
+Veteran [neutral]: (PLACEHOLDER) Hm. A new face. Don't see many of those.
+Veteran [sad]: (PLACEHOLDER) This square used to be full, back before the vines.
+
+=== veteran_again | talk: veteran
+Veteran [neutral]: (PLACEHOLDER) Sit a while, if you like. The fountain still sings.
+
+# --- Painter (the poodle with the paint-spattered apron) ---
+
+=== painter_first | talk: painter | needs: !met_painter | sets: met_painter
+Painter [happy]: (PLACEHOLDER) Don't move! Actually, do move, you're blocking my light.
+Painter [inquisitive]: (PLACEHOLDER) Do you think the moss needs more green? It always needs more green.
+
+=== painter_again | talk: painter
+Painter [neutral]: (PLACEHOLDER) Almost finished. Almost.
+
+# --- Camp Cook (the boar in the camp apron) ---
+
+=== camp_cook_first | talk: camp cook | needs: !met_camp_cook | sets: met_camp_cook
+Camp Cook [happy]: (PLACEHOLDER) Stew's not ready. Stew's never ready when you ask.
+Camp Cook [angry]: (PLACEHOLDER) And no, you can't have the General's portion.
+
+=== camp_cook_again | talk: camp cook
+Camp Cook [neutral]: (PLACEHOLDER) Come back at mess time. Bring a bowl.
+
+# --- Librarian (the sloth with the book and glasses) ---
+
+=== librarian_first | talk: librarian | needs: !met_librarian | sets: met_librarian
+Librarian [neutral]: (PLACEHOLDER) Shhh... oh. Sorry. Habit.
+Librarian [inquisitive]: (PLACEHOLDER) The library's roof fell in, so I read out here now. You read?
+
+=== librarian_again | talk: librarian
+Librarian [happy]: (PLACEHOLDER) Chapter twelve. It's getting good.
+
