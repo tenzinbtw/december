@@ -5,8 +5,8 @@
 #  (see the top of that file for blocks, choices, flags and @ cues).
 #
 #  Names in this file: "Corporal" is the fox soldier, "Private" the squirrel,
-#  "Bubbly Guppo" the goldfish leader, "Eel" his eels (they speak with a name
-#  plate but no portrait). Renaming a character with a portrait needs the
+#  "Bubbly Guppo" the goldfish leader, "Eel" his eels (their portrait is an
+#  eel's head; faces: neutral, happy, angry, surprised). Renaming a character with a portrait needs the
 #  scene changed too (tell Claude) so the name plate finds their face.
 # ============================================================================
 #
@@ -22,8 +22,8 @@
 #      @ shell_game          runs the game, switches on won_shell_game if he won
 #      @ eel_shock           the eels zap Joshpyn
 #      @ get_gold_shell      the shell goes into his items (has_gold_shell)
-#      @ eel_face happy      change the eels' faces (neutral, happy, angry,
-#                            surprised); the dialogue box stays open
+#      Eel [happy]: ...      the eels talk; the face in [ ] is the eels' face
+#                            (neutral, happy, angry, surprised)
 #   5. Give it to the soldiers:
 #      @ take_item Gold Sea Shell   takes it out of his items
 #      @ soldiers_step_aside        they move off the stairs (sets paid_fine)
@@ -56,6 +56,11 @@ Corporal [neutral]: (PLACEHOLDER) Sleeping on the beach is against the rules. Th
 Joshpyn [surprised]: (PLACEHOLDER) A fine?! I didn't even know where I was!
 Corporal [neutral]: (PLACEHOLDER) One gold sea shell. No shell, no stairs.
 Private [happy]: (PLACEHOLDER) There's usually one lying around on the sand somewhere!
+-> soldiers_stop_guppo | needs: goldfish_has_shell
+
+=== soldiers_stop_guppo
+Joshpyn [angry]: (PLACEHOLDER) There WAS one! A goldfish in a bowl took it.
+Corporal [neutral]: (PLACEHOLDER) Bubbly Guppo? Then go and get it back from him. Fine's a fine.
 
 === pay_fine
 Joshpyn [happy]: (PLACEHOLDER) One gold sea shell. Fine paid.
@@ -95,10 +100,19 @@ Joshpyn [angry]: (PLACEHOLDER) Come back here!
 Joshpyn [inquisitive]: (PLACEHOLDER) Is this shell... running away from me?
 
 === shell_reaches_goldfish
+-> shell_reaches_goldfish_early | needs: !fined
 Bubbly Guppo [happy]: (PLACEHOLDER) Well, well. Looks like the tide brought me something shiny.
 Joshpyn [surprised]: (PLACEHOLDER) A goldfish... in a bowl... in a trench coat?
 Joshpyn [angry]: (PLACEHOLDER) Hey! That's my shell! I need it to pay a fine.
 Bubbly Guppo [neutral]: (PLACEHOLDER) Your shell? It came to me. Come over here if you want to talk about it.
+
+# Joshpyn chased the shell before the soldiers fined him: he doesn't need it yet.
+=== shell_reaches_goldfish_early
+Bubbly Guppo [happy]: (PLACEHOLDER) Well, well. Looks like the tide brought me something shiny.
+Joshpyn [surprised]: (PLACEHOLDER) A goldfish... in a bowl... in a trench coat?
+Joshpyn [inquisitive]: (PLACEHOLDER) Hey, I was about to pick that up.
+Bubbly Guppo [neutral]: (PLACEHOLDER) It's mine. Everything that washes up on this beach is mine.
+Joshpyn [neutral]: (PLACEHOLDER) ...Fine. Keep your shiny shell.
 
 # --- Bubbly Guppo (the goldfish) and his eels ---
 # Talking to him always ends at "guppo_menu": the things Joshpyn can ask about.
@@ -107,18 +121,21 @@ Bubbly Guppo [neutral]: (PLACEHOLDER) Your shell? It came to me. Come over here 
 Bubbly Guppo [neutral]: (PLACEHOLDER) Don't push your luck, kid. The eels are still hungry.
 -> guppo_menu
 
-=== guppo_ask | talk: bubbly guppo | needs: goldfish_has_shell, !asked_goldfish | sets: asked_goldfish
+# he has the shell but Joshpyn hasn't been fined yet: nothing more to say
+# until the soldiers have told him about the fine
+=== guppo_mine | talk: bubbly guppo | needs: goldfish_has_shell, !fined
+Bubbly Guppo [neutral]: (PLACEHOLDER) It's mine. Go away.
+
+=== guppo_ask | talk: bubbly guppo | needs: goldfish_has_shell, fined, !asked_goldfish | sets: asked_goldfish
 Joshpyn [inquisitive]: (PLACEHOLDER) Can I have that shell? Please? The soldiers won't let me up the stairs without it.
 Bubbly Guppo [happy]: (PLACEHOLDER) Nothing on this beach is free. You want it, you earn it.
 Bubbly Guppo [neutral]: (PLACEHOLDER) Three coconut shells. I hide the gold one under one of them and shuffle.
 Bubbly Guppo [neutral]: (PLACEHOLDER) Guess right three times in a row and it's yours.
 Bubbly Guppo [angry]: (PLACEHOLDER) Guess wrong, and my boys here give you a little tickle.
-@ eel_face happy
-Eel: (PLACEHOLDER) Bzzzt. We've been SO bored. Please guess wrong.
-@ eel_face neutral
+Eel [happy]: (PLACEHOLDER) Bzzzt. We've been SO bored. Please guess wrong.
 -> guppo_menu
 
-=== guppo_again | talk: bubbly guppo | needs: goldfish_has_shell
+=== guppo_again | talk: bubbly guppo | needs: goldfish_has_shell, fined
 Bubbly Guppo [happy]: (PLACEHOLDER) Back for more?
 -> guppo_menu
 
@@ -152,50 +169,38 @@ Bubbly Guppo [neutral]: (PLACEHOLDER) Nope. But if anyone does, it's someone fur
 === guppo_charge | sets: asked_charge, eel_wants_gun
 Joshpyn [happy]: (PLACEHOLDER) Hey, my phone's battery is dead. You wouldn't have a charger, would you?
 Bubbly Guppo [inquisitive]: (PLACEHOLDER) A charger? Look at my arms, kid.
-@ eel_face happy
-Eel: (PLACEHOLDER) Ooh, a little battery! I can fill that right up. Zzzap.
+Eel [happy]: (PLACEHOLDER) Ooh, a little battery! I can fill that right up. Zzzap.
 Joshpyn [surprised]: (PLACEHOLDER) Really? Please!
-@ eel_face angry
-Eel: (PLACEHOLDER) Not for free. Get me a gun.
+Eel [angry]: (PLACEHOLDER) Not for free. Get me a gun.
 Joshpyn [surprised]: (PLACEHOLDER) A GUN?! What does an eel need a gun for?
-Eel: (PLACEHOLDER) Don't ask questions. Gun first, then I charge your little phone.
-@ eel_face neutral
+Eel [angry]: (PLACEHOLDER) Don't ask questions. Gun first, then I charge your little phone.
 Bubbly Guppo [neutral]: (PLACEHOLDER) Don't look at me. He's got his own ambitions.
 -> guppo_menu
 
 === guppo_gun
 -> guppo_gun_got | needs: has_gun
-@ eel_face angry
-Eel: (PLACEHOLDER) No gun, no charge. Go find one.
-@ eel_face neutral
+Eel [angry]: (PLACEHOLDER) No gun, no charge. Go find one.
 -> guppo_menu
 
 # (nothing gives Joshpyn the has_gun flag yet: this is where the trade would go)
 === guppo_gun_got
-@ eel_face happy
-Eel: (PLACEHOLDER) Now we're talking.
-@ eel_face neutral
+Eel [happy]: (PLACEHOLDER) Now we're talking.
 -> guppo_menu
 
 === shell_game_play
 @ shell_game
 -> shell_game_won | needs: won_shell_game
 Bubbly Guppo [happy]: (PLACEHOLDER) Wrong! Boys?
-@ eel_face happy
-Eel: (PLACEHOLDER) Finally! Hold still, hedgehog. This'll only tingle a little.
+Eel [happy]: (PLACEHOLDER) Finally! Hold still, hedgehog. This'll only tingle a little.
 Joshpyn [surprised]: (PLACEHOLDER) Wait, wait, wait...
 @ eel_shock
 Joshpyn [angry]: (PLACEHOLDER) OWWWW!! That really hurt!
-@ eel_face happy
-Eel: (PLACEHOLDER) Hehehe. Again tomorrow?
-@ eel_face neutral
+Eel [happy]: (PLACEHOLDER) Hehehe. Again tomorrow?
 Bubbly Guppo [happy]: (PLACEHOLDER) Come back whenever you want another go. The streak starts over.
 
 === shell_game_won
 Bubbly Guppo [surprised]: (PLACEHOLDER) Three in a row?! Nobody does three in a row.
-@ eel_face surprised
-Eel: (PLACEHOLDER) Aww. No zapping?
-@ eel_face neutral
+Eel [surprised]: (PLACEHOLDER) Aww. No zapping?
 Bubbly Guppo [angry]: (PLACEHOLDER) ...Fine. A deal's a deal.
 @ get_gold_shell
 You got the Gold Sea Shell!

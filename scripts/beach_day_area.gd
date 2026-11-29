@@ -34,6 +34,7 @@ var _held_shell: Node3D   # the shell in the goldfish's eel's mouth
 var _eel_faces: Dictionary = {}
 var _eel_mats: Array[ShaderMaterial] = []
 var _flash: ColorRect
+var _eel: EelSpeaker   # "Eel:" lines in the dialogue file
 
 
 func _area_setup() -> void:
@@ -55,10 +56,23 @@ func _area_ambience() -> void:
 	Sound.ambience("res://assets/audio/ambience/waves_loop.ogg", -4.0)
 
 
+## The eels can talk too ("Eel [happy]: ..."), with an eel-face portrait.
+func _speakers() -> Dictionary:
+	var s := super()
+	if _eel:
+		s["eel"] = _eel
+	return s
+
+
 func _area_after_ground() -> void:
 	for n: Node3D in [corporal, private, goldfish, shell_game]:
 		_snap_to_ground(n)
 	_setup_goldfish()
+	_eel = EelSpeaker.new()
+	_eel.name = "EelSpeaker"
+	_eel.area = self
+	_eel.fish = goldfish.model
+	goldfish.add_child(_eel)
 	_add_burnt_bonfire()
 	gold_shell.setup(_ground_y)
 	for n: NPC in [corporal, private, goldfish]:
