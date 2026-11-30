@@ -30,6 +30,17 @@ extends RefCounted
 ##   weld       torch held steady at a seam (the welder)
 ##   rummage    bent right over a scrap pile, now and then holding something up
 ##   crank      turning a big valve wheel paw over paw (the pipe fitter)
+## Downtown streets and inside the Golden Snout (2026-11-30):
+##   slots   sitting at a slot machine: pull the lever, watch the reels, tap the button
+##   cards   sitting at a card table, paws on the felt, now and then peeking at the hand
+##   deal    a dealer behind the table, dealing out to each side
+##   spin    the croupier: hand out over the wheel, a flick, watching it go round
+##   shake   the bartender shaking a cocktail by the shoulder, then pouring
+##   sip     standing with a drink, raising it now and then
+##   slump   sitting at the bar, bent right over it, head hanging (lost it all)
+##   phone   standing, head down over something held in both paws
+##   sing    arms spread, head back, swaying (the busker in the rain)
+##   mope    standing, head hung low, a slow shake of the head
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -122,6 +133,96 @@ const CLIPS := {
 		{"arm_L": [-66, -6], "arm_R": [-96, -20], "spine": [6, 0]},
 		{"arm_L": [-80, -10], "arm_R": [-82, -10], "spine": [8, 0]},
 	]],
+	# Downtown and the Golden Snout casino (2026-11-30)
+	"slots": [3.0, true, [        # right paw up on the lever, pull, then watch the reels spin
+		{"arm_R": [-128, -26], "arm_L": [-62, -6], "head": [-6, 0]},
+		{"arm_R": [-96, -22], "arm_L": [-62, -6], "head": [-6, 0]},
+		{"arm_R": [-60, -14], "arm_L": [-62, -6], "head": [-8, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-62, -6], "head": [-10, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-62, -6], "head": [-10, 0, 6]},
+		{"arm_R": [-30, -4], "arm_L": [-62, -6], "head": [-10, 0, -6]},
+		{"arm_R": [-30, -4], "arm_L": [-78, -10], "head": [-6, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-62, -6], "head": [-6, 0]},
+		{"arm_R": [-128, -26], "arm_L": [-62, -6], "head": [-6, 0]},
+	]],
+	"cards": [2.0, true, [        # paws on the table, a peek at the hand
+		{"arm": [-62, -14], "head": [8, 0], "spine": [6, 0]},
+		{"arm": [-62, -14], "head": [8, 0], "spine": [6, 0]},
+		{"arm_L": [-62, -14], "arm_R": [-96, -18], "head": [14, 0, 6], "spine": [8, 0]},
+		{"arm_L": [-62, -14], "arm_R": [-96, -18], "head": [14, 0, 6], "spine": [8, 0]},
+		{"arm": [-62, -14], "head": [2, 0, -10], "spine": [6, 0]},
+		{"arm": [-62, -14], "head": [6, 0], "spine": [6, 0]},
+	]],
+	"deal": [3.0, false, [         # deals out to the left and the right of the table
+		{"arm": [-64, -10], "spine": [10, 0], "head": [10, 0]},
+		{"arm_L": [-64, -10], "arm_R": [-76, 18], "spine": [10, 0, -6], "head": [10, 0, -14]},
+		{"arm_L": [-64, -10], "arm_R": [-80, 36], "spine": [10, 0, -8], "head": [10, 0, -20]},
+		{"arm": [-64, -10], "spine": [10, 0], "head": [10, 0]},
+		{"arm_R": [-64, -10], "arm_L": [-76, 18], "spine": [10, 0, 6], "head": [10, 0, 14]},
+		{"arm_R": [-64, -10], "arm_L": [-80, 36], "spine": [10, 0, 8], "head": [10, 0, 20]},
+	]],
+	"spin": [3.0, false, [         # croupier: a flick of the wheel, then watching the ball
+		{"arm_R": [-74, -14], "arm_L": [-10, 6], "spine": [10, 0], "head": [16, 0]},
+		{"arm_R": [-80, 26], "arm_L": [-10, 6], "spine": [10, 0], "head": [16, 0, -8]},
+		{"arm_R": [-30, 4], "arm_L": [-10, 6], "spine": [8, 0], "head": [18, 0, -14]},
+		{"arm_R": [-30, 4], "arm_L": [-10, 6], "spine": [8, 0], "head": [18, 0, 0]},
+		{"arm_R": [-30, 4], "arm_L": [-10, 6], "spine": [8, 0], "head": [18, 0, 14]},
+		{"arm_R": [-30, 4], "arm_L": [-10, 6], "spine": [8, 0], "head": [18, 0, 0]},
+		{"arm_R": [-58, 30], "arm_L": [-10, 6], "spine": [10, 0], "head": [-2, 0, 10]},   # waves the bets closed
+		{"arm_R": [-30, 4], "arm_L": [-10, 6], "spine": [8, 0], "head": [6, 0]},
+	]],
+	"shake": [6.0, false, [        # the cocktail shaker going by his shoulder, then a pour
+		{"arm": [-140, -26], "head": [-4, 0]},
+		{"arm": [-112, -18], "head": [-2, 0]},
+		{"arm": [-140, -26], "head": [-4, 0]},
+		{"arm": [-112, -18], "head": [-2, 0]},
+		{"arm": [-140, -26], "head": [-4, 0, 6]},
+		{"arm": [-112, -18], "head": [-2, 0, 6]},
+		{"arm": [-140, -26], "head": [-4, 0]},
+		{"arm": [-112, -18], "head": [-2, 0]},
+		{"arm_R": [-84, -6], "arm_L": [-50, -10], "spine": [10, 0], "head": [18, 0]},
+		{"arm_R": [-84, -6], "arm_L": [-50, -10], "spine": [10, 0], "head": [18, 0]},
+		{"arm_R": [-84, -6], "arm_L": [-50, -10], "spine": [10, 0], "head": [18, 0]},
+		{"arm": [-50, -10], "head": [4, 0]},
+	]],
+	"sip": [1.5, false, [          # drink in the right paw, now and then up to the mouth
+		{"arm_R": [-46, -8], "arm_L": [-6, 6], "head": [2, 0]},
+		{"arm_R": [-46, -8], "arm_L": [-6, 6], "head": [2, 0, 10]},
+		{"arm_R": [-46, -8], "arm_L": [-6, 6], "head": [2, 0, 10]},
+		{"arm_R": [-124, -34], "arm_L": [-6, 6], "head": [-10, 0]},
+		{"arm_R": [-46, -8], "arm_L": [-6, 6], "head": [2, 0]},
+		{"arm_R": [-46, -8], "arm_L": [-6, 6], "head": [2, 0, -10]},
+	]],
+	"slump": [1.0, true, [         # bent over the bar, head hanging
+		{"arm": [-70, -16], "spine": [26, 0], "head": [24, 0]},
+		{"arm": [-70, -16], "spine": [26, 0], "head": [24, 0]},
+		{"arm": [-70, -16], "spine": [28, 0], "head": [30, 0, 6]},
+		{"arm": [-70, -16], "spine": [26, 0], "head": [24, 0]},
+		{"arm": [-70, -16], "spine": [22, 0], "head": [10, 0]},   # a sigh
+	]],
+	"phone": [2.0, false, [        # head down over something in both paws
+		{"arm": [-56, -22], "head": [22, 0]},
+		{"arm_L": [-56, -22], "arm_R": [-60, -24], "head": [22, 0]},
+		{"arm": [-56, -22], "head": [22, 0]},
+		{"arm_L": [-60, -24], "arm_R": [-56, -22], "head": [24, 0, 4]},
+		{"arm": [-56, -22], "head": [22, 0]},
+		{"arm": [-56, -22], "head": [6, 0, -16]},   # looks up the street
+	]],
+	"sing": [2.0, false, [         # arms out, head back, swaying in the rain
+		{"arm": [-50, 42], "head": [-14, 0], "spine": [-4, 6]},
+		{"arm": [-58, 48], "head": [-16, 0, 6], "spine": [-4, 8]},
+		{"arm": [-50, 42], "head": [-14, 0], "spine": [-4, 0]},
+		{"arm": [-58, 48], "head": [-16, 0, -6], "spine": [-4, -8]},
+		{"arm_R": [-150, -10], "arm_L": [-40, 40], "head": [-18, 0], "spine": [-6, 0]},
+		{"arm": [-50, 42], "head": [-14, 0], "spine": [-4, -6]},
+	]],
+	"mope": [1.2, false, [         # head hung low, shakes it slowly
+		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0]},
+		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0]},
+		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0, 10]},
+		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0, -10]},
+		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0]},
+	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
 		{"arm": [-8, 18], "head": [3, 0], "spine": [2, 0]},
@@ -196,6 +297,16 @@ static func add_to(model: CharacterModel) -> void:
 			a.track_insert_key(tp, time, root_rest + Vector3(0, -drop, 0))
 			a.track_insert_key(ts, time, Vector3.ONE)
 		lib.add_animation(clip, a)
+
+
+## How high the hips sit above the feet's ground level in a sitting pose (the root drops
+## by 86% of the hip height), so a sitter can be lifted onto a stool: feet y = seat - this.
+static func seated_hips(model: Node3D) -> float:
+	var skel := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null or skel.find_bone("hips") < 0:
+		return 0.0
+	var hips_y := skel.get_bone_global_rest(skel.find_bone("hips")).origin.y
+	return hips_y * 0.14 * skel.global_basis.get_scale().y
 
 
 ## The rotation a pose gives one bone (also used to aim held props).

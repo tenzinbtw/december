@@ -3,7 +3,8 @@ extends Game
 ## rain. Lit by apartment windows, street lamps and shop signs; the wet streets reflect
 ## them as chunky pixel streaks (a mirrored camera renders into a tiny SubViewport and
 ## shaders/neon_wet.gdshader reads it back). The pink pig's casino is on the avenue
-## north of the square (Marker "CasinoSpot" by its doors is where he'll stand).
+## north of the square (Marker "CasinoSpot" by its doors is where she'll stand). Its doors
+## open: walking into them goes inside (scenes/golden_snout.tscn).
 
 @onready var district: Node3D = $District
 @onready var rain: CPUParticles3D = $Rain
@@ -91,6 +92,7 @@ func _area_setup() -> void:
 	$CityExit.body_entered.connect(_on_city_exit)
 	$KeepExit.body_entered.connect(_on_keep_exit)
 	$BangbooExit.body_entered.connect(_on_bangboo_exit)
+	$CasinoDoors.body_entered.connect(_on_casino_doors)
 
 
 ## One material per wet ground type: the PS1 look plus the reflection lookup.
@@ -205,23 +207,42 @@ func _add_steam(at: Vector3) -> void:
 	add_child(p)
 
 
-## The townsfolk (dialogue/downtown.txt). Face: degrees, 0 = looking north up the avenue, 90 = west.
+## The townsfolk (dialogue/downtown.txt), each at their job (poses in npc_poses.gd). AreaNPCs format;
+## "dir" = the round-one townsfolk models in assets/characters/npcs/. "y" = drop them from just
+## above head height so the ray misses awnings and lamps.
 const PEOPLE := [
-	{"id": "vendor", "name": "Vendor", "model": "cat_vendor", "at": Vector3(-5.2, 0, -51), "face": -90},
-	{"id": "bouncer", "name": "Bouncer", "model": "rhino_bouncer", "at": Vector3(5.2, 0, -74.5), "face": 90},
-	{"id": "courier", "name": "Courier", "model": "rabbit_courier", "at": Vector3(2.2, 0, -12), "face": 150},
-	{"id": "gambler", "name": "Gambler", "model": "sheep_highroller", "at": Vector3(2.8, 0, -66), "face": 160},
-	{"id": "hacker", "name": "Hacker", "model": "bat_hacker", "at": Vector3(-7.5, 0, -18.4), "face": -80},
-	{"id": "busker", "name": "Busker", "model": "gator_busker", "at": Vector3(4.5, 0, -41), "face": 200},
+	# the noodle vendor at the end of the RAMEN cart, stirring the pot; the skewer cook likewise at the
+	# DUMPLINGS cart (at the end, not behind: the carts are taller than they are)
+	{"id": "cat_vendor", "dir": "npcs/cat_vendor", "name": "Vendor", "x": 5.38, "z": -53.66, "look": [4.6, -52.6], "anim": "tinker", "y": 2.0},
+	{"id": "capybara", "name": "Skewer Cook", "x": -5.38, "z": -42.34, "look": [-4.6, -43.4], "anim": "tinker", "y": 2.0},
+	# the rhino keeps the south end of the casino forecourt
+	{"id": "rhino_bouncer", "dir": "npcs/rhino_bouncer", "name": "Bouncer", "x": 5.2, "z": -74.5, "look": [0.0, -74.5], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
+	# the courier waits on the west kerb, watching for a gap in the traffic
+	{"id": "rabbit_courier", "dir": "npcs/rabbit_courier", "name": "Courier", "x": -3.8, "z": -12.0, "look": [0.0, -12.0], "anim": "watch", "y": 3.0},
+	# the sheep who lost everything stares at the casino doors
+	{"id": "sheep_highroller", "dir": "npcs/sheep_highroller", "name": "Gambler", "x": 4.0, "z": -68.4, "look": [6.5, -71.0], "anim": "mope", "y": 3.0},
+	# the hacker in the west alley, nose in a gadget
+	{"id": "bat_hacker", "dir": "npcs/bat_hacker", "name": "Hacker", "x": -7.5, "z": -18.4, "look": [-4.0, -19.0], "anim": "phone", "y": 3.0},
+	# the busker singing in the rain on the east pavement south of the square
+	{"id": "gator_busker", "dir": "npcs/gator_busker", "name": "Busker", "x": 4.3, "z": -38.5, "look": [0.0, -38.5], "anim": "sing", "y": 3.0},
+	# the street sweeper on the west pavement
+	{"id": "goose", "name": "Street Sweeper", "x": -4.0, "z": -33.0, "look": [-3.2, -31.5], "anim": "sweep", "y": 3.0},
+	# a kid in the casino's promo vest handing out flyers south of the forecourt
+	{"id": "chipmunk", "name": "Flyer Kid", "x": 3.9, "z": -64.3, "look": [0.0, -63.5], "anim": "gesture", "y": 3.0},
+	# a patrol officer on the square's south-west corner, keeping an eye on things
+	{"id": "shepherd", "name": "Patrol Officer", "x": -2.6, "z": -39.6, "look": [0.0, -48.0], "anim": "watch", "y": 3.0},
+	# a commuter under her umbrella walking up and down the east pavement (route below)
+	{"id": "border-collie", "name": "Commuter", "x": 3.8, "z": -2.0, "look": [3.8, -10.0], "y": 3.0},
 ]
+const COMMUTER_ROUTE := [[3.8, -2.0], [3.8, -34.0]]   # between the kerbside scooters and the bikes by the walls
 
 
 ## The boss's family on the Golden Snout's forecourt (dialogue/downtown.txt): her nine piglets and
 ## her three bear bouncers. AreaNPCs format (models in assets/characters/<id>/); "y": 3 drops them
 ## from under the marquee canopy. The casino doors face west at x 8, z -80; red carpet x 5..8.
 const FAMILY := [
-	# her bears: the big one in the doorway, one each side of the velvet ropes, arms folded
-	{"id": "bear-head-bouncer", "name": "Head Bouncer", "x": 7.3, "z": -80.0, "look": [0.0, -80.0], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
+	# her bears: the big one at the door (stood aside so guests can go in: the doors are open now), one each side of the velvet ropes, arms folded
+	{"id": "bear-head-bouncer", "name": "Head Bouncer", "x": 7.3, "z": -78.35, "look": [0.0, -79.0], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
 	{"id": "bear-muscle", "name": "Muscle", "x": 6.7, "z": -76.7, "look": [0.0, -77.4], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
 	{"id": "bear-heavy", "name": "Heavy", "x": 6.7, "z": -83.3, "look": [0.0, -82.6], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
 	# the two eldest at the mouth of the red carpet, like they own it
@@ -240,7 +261,9 @@ const FAMILY := [
 
 
 func _area_after_ground() -> void:
-	AmbientNPCs.spawn(self, PEOPLE)
+	for n in AreaNPCs.spawn(self, PEOPLE):
+		if n.display_name == "Commuter":
+			Patrol.attach(n, self, COMMUTER_ROUTE, false, 1.0)
 	AreaNPCs.spawn(self, FAMILY)
 
 
@@ -277,6 +300,8 @@ func _start() -> void:
 		if a.begins_with("--neon-capture="):
 			var c: Node = load("res://scripts/neon_capture.gd").new()
 			add_child(c)
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
 
 
 ## The fog at the south end of the avenue leads back to the Green District.
@@ -301,3 +326,24 @@ func _on_bangboo_exit(body: Node3D) -> void:
 		return
 	player.frozen = true
 	GameState.change_area("res://scenes/bangboo_city_1.tscn", "from_city", "Bangboo City")
+
+
+## The Golden Snout's doors (east side of the avenue, behind the red carpet): walk in.
+func _on_casino_doors(body: Node3D) -> void:
+	if body != player or busy:
+		return
+	player.frozen = true
+	GameState.change_area("res://scenes/golden_snout.tscn", "from_downtown", "The Golden Snout")
+
+
+## Screenshot tour for scripts/area_capture.gd (dev only): `-- --area-capture=DIR [--npc-check]`,
+## `--cams=<file.json>` = {"cams": [[label, [eye], [at]]], "views": [[label, x, z, yaw, pitch]]}.
+func capture_plan() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cams="):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("--cams=")))
+			for c: Array in d.get("cams", []):
+				c[1] = Vector3(c[1][0], c[1][1], c[1][2])
+				c[2] = Vector3(c[2][0], c[2][1], c[2][2])
+			return d
+	return {"cams": [["cam_casino", Vector3(-3, 3, -72), Vector3(8, 1, -80)]], "views": []}

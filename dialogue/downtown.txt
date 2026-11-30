@@ -10,6 +10,12 @@
 #    Gambler  black-faced sheep in a fur-trimmed coat, lost big     (F)
 #    Hacker   bat in a purple hoodie, in the west alley             (F)
 #    Busker   alligator in a yellow raincoat, sings in the rain     (M)
+#  Added 2026-11-30 (models in assets/characters/<folder>/):
+#    Skewer Cook     capybara, the DUMPLINGS cart in the square         (M)
+#    Street Sweeper  Canada goose in hi-vis, west pavement              (M)
+#    Flyer Kid       chipmunk in the casino's promo vest                (M, small)
+#    Patrol Officer  German shepherd in a police raincoat, the square   (M)
+#    Commuter        border collie with an umbrella, walks the avenue   (F)
 #  The names are only labels. Renaming one means changing its entry in
 #  neon_area.gd too (tell Claude), so the name plate finds their face.
 # ============================================================================
@@ -21,6 +27,11 @@ voice: Courier | pitch: 1.55 | timbre: chirpy
 voice: Gambler | pitch: 1.05 | timbre: soft
 voice: Hacker | pitch: 1.4 | timbre: buzzy
 voice: Busker | pitch: 0.85 | timbre: soft
+voice: Skewer Cook | pitch: 0.75 | timbre: soft
+voice: Street Sweeper | pitch: 1.0 | timbre: buzzy
+voice: Flyer Kid | pitch: 1.65 | timbre: chirpy
+voice: Patrol Officer | pitch: 0.8 | timbre: buzzy
+voice: Commuter | pitch: 1.25 | timbre: soft
 
 === vendor_first | talk: vendor | needs: !met_vendor | sets: met_vendor
 Vendor [happy]: (PLACEHOLDER) Noodles! Hot noodles! Best thing for a rainy night.
@@ -33,11 +44,11 @@ Vendor [neutral]: (PLACEHOLDER) Broth's been going since the rain started. So, f
 === bouncer_first | talk: bouncer | needs: !met_bouncer | sets: met_bouncer
 Bouncer [neutral]: (PLACEHOLDER) ...
 Joshpyn [inquisitive]: (PLACEHOLDER) Can I go in?
-Bouncer [angry]: (PLACEHOLDER) No. The boss only lets in guests with chips. You got chips?
-Joshpyn [sad]: (PLACEHOLDER) ...No.
+Bouncer [neutral]: (PLACEHOLDER) Doors are open. Go lose some money like everyone else.
+Bouncer [angry]: (PLACEHOLDER) But you go near the VIP rope inside, you deal with me.
 
 === bouncer_idle | talk: bouncer
-Bouncer [neutral]: (PLACEHOLDER) Still no.
+Bouncer [neutral]: (PLACEHOLDER) In or out. Pick one.
 
 === courier_first | talk: courier | needs: !met_courier | sets: met_courier
 Courier [surprised]: (PLACEHOLDER) Whoa, watch it! I've got deliveries all over the city.
@@ -66,6 +77,42 @@ Busker [inquisitive]: (PLACEHOLDER) You want a song? I only know songs about rai
 
 === busker_idle | talk: busker
 Busker [happy]: (PLACEHOLDER) La la la... rain on the roof... la la...
+
+=== skewer_cook_first | talk: skewer cook | needs: !met_skewer_cook | sets: met_skewer_cook
+Skewer Cook [happy]: (PLACEHOLDER) Dumplings, skewers, dumplings on skewers. Nobody hurries at my cart.
+Skewer Cook [neutral]: (PLACEHOLDER) Rain, casino, noise. I just keep cooking. Very relaxing.
+
+=== skewer_cook_idle | talk: skewer cook
+Skewer Cook [happy]: (PLACEHOLDER) Mmm. Nearly done. Always nearly done.
+
+=== street_sweeper_first | talk: street sweeper | needs: !met_street_sweeper | sets: met_street_sweeper
+Street Sweeper [angry]: (PLACEHOLDER) HONK. Off the clean bit!
+Street Sweeper [neutral]: (PLACEHOLDER) Flyers, cups, chips nobody cashed. That casino makes more litter than money.
+
+=== street_sweeper_idle | talk: street sweeper
+Street Sweeper [neutral]: (PLACEHOLDER) Sweep, sweep. The rain does the mopping.
+
+=== flyer_kid_first | talk: flyer kid | needs: !met_flyer_kid | sets: met_flyer_kid
+Flyer Kid [happy]: (PLACEHOLDER) Golden Snout! Tonight! Every night! Free juice for first-timers!
+Joshpyn [inquisitive]: (PLACEHOLDER) Is it really free?
+Flyer Kid [inquisitive]: (PLACEHOLDER) ...The first one is. That's what they told me to say.
+
+=== flyer_kid_idle | talk: flyer kid
+Flyer Kid [happy]: (PLACEHOLDER) Take a flyer! Take two!
+
+=== patrol_officer_first | talk: patrol officer | needs: !met_patrol_officer | sets: met_patrol_officer
+Patrol Officer [neutral]: (PLACEHOLDER) Evening. Keep your nose clean, little one.
+Patrol Officer [inquisitive]: (PLACEHOLDER) The casino? Not my beat. Not anyone's beat, if you follow me.
+
+=== patrol_officer_idle | talk: patrol officer
+Patrol Officer [neutral]: (PLACEHOLDER) Move along. Nothing to see. There's never anything to see.
+
+=== commuter_first | talk: commuter | needs: !met_commuter | sets: met_commuter
+Commuter [surprised]: (PLACEHOLDER) Sorry, sorry, can't stop, late for the late shift.
+Commuter [sad]: (PLACEHOLDER) Every night is the late shift here.
+
+=== commuter_idle | talk: commuter
+Commuter [neutral]: (PLACEHOLDER) Up the avenue, down the avenue. Never get anywhere.
 
 # ============================================================================
 #  THE BOSS'S FAMILY at the Golden Snout's doors (scripts/neon_area.gd, FAMILY)
@@ -101,11 +148,11 @@ voice: Baby | pitch: 2.0 | timbre: chirpy
 === head_bouncer_first | talk: head bouncer | needs: !met_head_bouncer | sets: met_head_bouncer
 Head Bouncer [neutral]: (PLACEHOLDER) ...
 Joshpyn [inquisitive]: (PLACEHOLDER) Um. Is this the way in?
-Head Bouncer [angry]: (PLACEHOLDER) This is the way OUT. For you.
-Head Bouncer [neutral]: (PLACEHOLDER) Nobody sees the boss without an invitation. Move along, little spiky.
+Head Bouncer [angry]: (PLACEHOLDER) It's the way in for anyone who spends. Walk in, walk round, lose your shirt.
+Head Bouncer [neutral]: (PLACEHOLDER) Nobody sees the boss without an invitation, though. That rope at the back means you, little spiky.
 
 === head_bouncer_idle | talk: head bouncer
-Head Bouncer [neutral]: (PLACEHOLDER) Still here? Keep walking.
+Head Bouncer [neutral]: (PLACEHOLDER) In. Or along. Don't block my door.
 
 === muscle_first | talk: muscle | needs: !met_muscle | sets: met_muscle
 Muscle [angry]: (PLACEHOLDER) You're standing on the carpet. Nobody stands on the carpet.
