@@ -25,6 +25,10 @@ voice: Joshpyn | pitch: 1.2 | timbre: soft
 voice: General | pitch: 0.8 | timbre: buzzy
 voice: Sentry | pitch: 1.0 | timbre: buzzy
 voice: Spotter | pitch: 1.55 | timbre: chirpy
+voice: Trooper | pitch: 0.75 | timbre: buzzy | volume: 0.6
+voice: Sergeant | pitch: 0.9 | timbre: buzzy | volume: 0.6
+voice: Scout | pitch: 1.1 | timbre: buzzy | volume: 0.6
+voice: J. Otter | pitch: 1.35 | timbre: chirpy
 
 # --- the general at her map table ---
 
@@ -44,6 +48,31 @@ General [neutral]: (PLACEHOLDER) The tank stays on standby. The mortars stay aim
 
 === sentry_idle | talk: sentry
 Sentry [neutral]: (PLACEHOLDER) Militia camp. Keep your paws to yourself.
+Sentry [sad]: (PLACEHOLDER) And no, you can't enrol either. I've already told your friend.
+
+# --- J. Otter at the gate, trying to enrol (Tenzin, 2026-11-30) ---
+
+=== otter_first | talk: j. otter | needs: !met_otter_gate | sets: met_otter_gate
+J. Otter [happy]: (PLACEHOLDER) Oh! Hi! Don't mind me, I'm enrolling.
+Sentry [neutral]: (PLACEHOLDER) He is not enrolling.
+J. Otter [inquisitive]: (PLACEHOLDER) I've got boots. I've got a backpack. I've got very good eyesight with these glasses on.
+Sentry [angry]: (PLACEHOLDER) Recruitment is closed.
+J. Otter [sad]: (PLACEHOLDER) ...Closed for everyone, or closed for otters?
+Joshpyn [neutral]: (PLACEHOLDER) Good luck?
+
+=== otter_again | talk: j. otter
+J. Otter [inquisitive]: (PLACEHOLDER) I'm wearing him down. I can feel it.
+
+# --- the gas-mask soldiers (everything they say comes out muffled) ---
+
+=== trooper_idle | talk: trooper
+Trooper [neutral]: (PLACEHOLDER) Mmf. Hrrm mmf mf. *muffled* Move along, citizen.
+
+=== sergeant_idle | talk: sergeant
+Sergeant [neutral]: (PLACEHOLDER) *muffled* Masks stay on in the district. Orders.
+
+=== scout_idle | talk: scout
+Scout [neutral]: (PLACEHOLDER) *muffled* Mmf? Oh. Nothing to report. Mmf.
 
 === spotter_idle | talk: spotter
 Spotter [happy]: (PLACEHOLDER) I can see the whole district from the tower! Well, most of it.
