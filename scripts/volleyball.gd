@@ -56,6 +56,18 @@ func setup(g: Node3D, a: NPC, b: NPC) -> void:
 	_rally.call_deferred()
 
 
+## Leaving Lone Cove takes the court out of the tree a moment before it's freed.
+## The rally must stop right there: out of the tree there's no frame to wait for,
+## so a ball in mid-air would loop forever and freeze the game (the Green District
+## "crash", v.0027).
+func _exit_tree() -> void:
+	_running = false
+
+
+func _alive() -> bool:
+	return _running and is_inside_tree()
+
+
 func _process(_delta: float) -> void:
 	if _ball:
 		_ball.rotate_object_local(Vector3(1, 0.3, 0).normalized(), _delta * 7.0)
@@ -151,20 +163,28 @@ func _hit_point(i: int, feet: Vector3) -> Vector3:
 func _rally() -> void:
 	var feet: Array[Vector3] = [_home[0], _home[1]]
 	_ball.position = _hit_point(0, feet[0])
-	while _running and is_inside_tree():
+	while _alive():
 		while game and game.get("busy") == true:
+			if not _alive():
+				return
 			await get_tree().create_timer(0.3).timeout
+		if not _alive():
+			return
 		var from := _turn
 		var to := 1 - _turn
 		# where it'll come down on the other side: a little off their home spot
 		var land := _home[to] + Vector3(randf_range(-0.6, 0.5) * signf(_home[to].x), 0, randf_range(-1.2, 1.2))
 		await _hit(from)
+		if not _alive():
+			return
 		var a := _ball.position
 		var b := _hit_point(to, land)
 		# the receiver shuffles over while the ball is in the air
 		_shuffle(to, land, flight_time * 0.7)
 		var t := 0.0
 		while t < flight_time:
+			if not _alive():
+				return
 			t += get_process_delta_time()
 			var k := clampf(t / flight_time, 0.0, 1.0)
 			var p := a.lerp(b, k)
@@ -184,10 +204,16 @@ func _hit(i: int) -> void:
 	tw.tween_property(p.model, "position:y", 0.22, 0.12).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p.model, "position:y", 0.0, 0.16).set_ease(Tween.EASE_IN)
 	await get_tree().create_timer(0.12).timeout
+	if not _alive():
+		return
 	_sfx.global_position = _ball.global_position
 	_sfx.pitch_scale = randf_range(0.9, 1.15)
 	_sfx.play()
+	if not _alive():
+		return
 	await get_tree().create_timer(0.2).timeout
+	if not _alive():
+		return
 	if not (game and game.get("busy") == true):
 		p.model.play_anim("idle")
 
@@ -203,5 +229,7 @@ func _shuffle(i: int, to_local_feet: Vector3, secs: float) -> void:
 	var tw := create_tween()
 	tw.tween_property(p, "global_position", dest, secs).set_trans(Tween.TRANS_SINE)
 	await tw.finished
+	if not _alive():
+		return
 	if not (game and game.get("busy") == true):
 		p.model.play_anim("idle")
