@@ -73,7 +73,7 @@ const NIGHT_FOLK := [
 
 func _add_night_folk() -> void:
 	var folk := AreaNPCs.spawn(self, NIGHT_FOLK)
-	LoneCoveFolk.give_rod(folk[0])
+	LoneCoveFolk.give_rod(folk[0], SEA_Y)
 	LoneCoveFolk.lantern(self, Vector3(-12.3, 0.63, -3.55))
 
 
