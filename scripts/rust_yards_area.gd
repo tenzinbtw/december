@@ -163,27 +163,23 @@ func _curve(pts: Array) -> Curve:
 func _area_after_ground() -> void:
 	smog.mesh = _puff_mesh(Color(0.6, 0.53, 0.44), 4.5)
 	smog.color_ramp = _fade_ramp(0.16)
-	AreaNPCs.spawn(self, TOWNSFOLK)
+	# townsfolk at their jobs, the scrap robots, the walk-in workshop
+	IndustryIsland.spawn(self)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--area-capture="):
 			add_child(load("res://scripts/area_capture.gd").new())
 
 
-## Townsfolk (see AreaNPCs): the yards' workers, on the walkways (y = where the
-## drop-to-ground ray starts, below any roof). Names are placeholders: Tenzin
-## names them in dialogue/industry_island.txt and here.
-const TOWNSFOLK := [
-	{"id": "bulldog", "name": "Dockhand", "x": 3.0, "z": -6.0, "look": [-2.0, -6.0], "anim": "idle", "y": 3.0},
-	{"id": "opossum", "name": "Mechanic", "x": -19.0, "z": -27.0, "look": [-24.0, -30.0], "anim": "idle", "y": 3.0},
-	{"id": "hippo", "name": "Welder", "x": -44.0, "z": 0.5, "look": [-44.0, -4.0], "anim": "idle", "y": 3.0},
-	{"id": "rat", "name": "Scrapper", "x": -58.5, "z": -1.5, "look": [-57.2, -4.2], "anim": "idle", "y": 3.0},
-	{"id": "mole", "name": "Pipe Fitter", "x": -16.0, "z": 0.5, "look": [-16.0, 4.0], "anim": "idle", "y": 3.0},
-	{"id": "crow", "name": "Junk Trader", "x": -63.0, "z": 6.0, "look": [-60.0, 6.0], "anim": "idle", "y": 3.0},
-]
-
-
 ## Screenshot tour for scripts/area_capture.gd (dev only).
+## `-- --cams=<file.json>` swaps in another tour: {"cams": [[label, [eye], [at]]], "views": [...]}.
 func capture_plan() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cams="):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("--cams=")))
+			for c: Array in d.get("cams", []):
+				c[1] = Vector3(c[1][0], c[1][1], c[1][2])
+				c[2] = Vector3(c[2][0], c[2][1], c[2][2])
+			return d
 	return {"cams": [["cam_yards", Vector3(-10, 25, 25), Vector3(-35, 0, -5)]], "views": []}
 
 
@@ -257,6 +253,55 @@ func _splash(at: Vector3) -> void:
 func _start() -> void:
 	fade.color.a = 0.0
 	player.frozen = false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--robot-check"):
+			_robot_check()
+
+
+## Dev only (`-- --robot-check[=DIR]`): where every robot is now and 10 s later (the
+## working ones should have moved), a chat with a robot and the tinkerer (screenshots
+## into DIR), then off to the Green District (their jobs mustn't hold the change up).
+func _robot_check() -> void:
+	var dir := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--robot-check="):
+			dir = a.get_slice("=", 1)
+			DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(1.0).timeout
+	var before := {}
+	for n: NPC in get_tree().get_nodes_in_group("npc"):
+		before[n] = n.global_position
+	await get_tree().create_timer(10.0).timeout
+	for n: NPC in before:
+		print("%-12s %s -> %s %s" % [n.display_name, before[n], n.global_position, "job" if n.has_node("RobotTask") else ""])
+	for who in ["stacker bot", "tinkerer"]:
+		var n: NPC = null
+		for x: NPC in get_tree().get_nodes_in_group("npc"):
+			if x.npc_id == who:
+				n = x
+		player.global_position = n.global_position + n.model.global_basis.z.normalized() * 1.4 + Vector3(0, 0.2, 0)
+		await get_tree().physics_frame
+		var at := n.global_position
+		talk_to(n, player)
+		for k in 30:
+			await get_tree().create_timer(0.5).timeout
+			if k == 1 and dir != "":
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(dir.path_join("talk_%s.png" % who.replace(" ", "_")))
+			for on in [true, false]:
+				var e := InputEventAction.new()
+				e.action = "advance"
+				e.pressed = on
+				Input.parse_input_event(e)
+				await get_tree().process_frame
+			if not busy:
+				break
+		print("talked to ", who, ": moved while talking: ", n.global_position.distance_to(at) > 0.2)
+	var tree := get_tree()
+	tree.create_timer(8.0).timeout.connect(func():
+		print("scene now: ", tree.current_scene.name if tree.current_scene else "none")
+		tree.quit())
+	GameState.change_area("res://scenes/overgrown_1.tscn", "from_yards", "The Green District")
 
 
 ## The fog on the quay's east end leads back to the Green District.

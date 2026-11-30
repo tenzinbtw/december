@@ -24,6 +24,12 @@ extends RefCounted
 ## Downtown, the pig boss's door (2026-11-30):
 ##   crossed     big arms folded across the chest, eyes slowly sweeping the street (her bear bouncers)
 ##   loom        arms still folded, leaning in and glaring down (a bouncer while Joshpyn talks to him)
+## Industry Island workers (2026-11-30):
+##   clipboard  ticking crates off a clipboard (the dockhand)
+##   tinker     bent over a job, both paws busy (the mechanic, the raccoon tinkerer)
+##   weld       torch held steady at a seam (the welder)
+##   rummage    bent right over a scrap pile, now and then holding something up
+##   crank      turning a big valve wheel paw over paw (the pipe fitter)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -78,6 +84,42 @@ const CLIPS := {
 	"loom": [1.0, false, [
 		{"arm": [-74, 40], "spine": [8, 0], "head": [12, 0]},
 		{"arm": [-74, 40], "spine": [9, 0], "head": [14, 0, 4]},
+	# Industry Island workers (2026-11-30)
+	"clipboard": [2.0, false, [   # left paw holds the board, right paw writes, looks up now and then
+		{"arm_L": [-62, -22], "arm_R": [-52, -8], "head": [18, 0]},
+		{"arm_L": [-62, -22], "arm_R": [-58, -14], "head": [18, 0]},
+		{"arm_L": [-62, -22], "arm_R": [-52, -8], "head": [18, 0]},
+		{"arm_L": [-62, -22], "arm_R": [-58, -14], "head": [18, 0]},
+		{"arm_L": [-58, -22], "arm_R": [-20, 4], "head": [-4, 0, 14]},
+		{"arm_L": [-58, -22], "arm_R": [-20, 4], "head": [-4, 0, 14]},
+	]],
+	"tinker": [4.0, false, [      # bent over a job, both paws busy
+		{"arm_L": [-62, -12], "arm_R": [-48, -8], "spine": [22, 0], "head": [14, 0]},
+		{"arm_L": [-50, -10], "arm_R": [-64, -12], "spine": [22, 0], "head": [16, 0]},
+		{"arm_L": [-62, -12], "arm_R": [-56, -6], "spine": [24, 0], "head": [14, 0, 6]},
+		{"arm_L": [-56, -10], "arm_R": [-66, -14], "spine": [22, 0], "head": [16, 0, 6]},
+		{"arm_L": [-60, -12], "arm_R": [-48, -8], "spine": [20, 0], "head": [10, 0]},
+		{"arm_L": [-60, -12], "arm_R": [-48, -8], "spine": [20, 0], "head": [10, 0]},
+	]],
+	"weld": [6.0, false, [        # torch in the right paw held steady, a tiny jitter
+		{"arm_R": [-72, -10], "arm_L": [-46, -2], "spine": [26, 0], "head": [20, 0]},
+		{"arm_R": [-73, -11], "arm_L": [-46, -2], "spine": [26, 0], "head": [20, 0]},
+		{"arm_R": [-72, -9], "arm_L": [-47, -2], "spine": [27, 0], "head": [20, 0]},
+		{"arm_R": [-74, -10], "arm_L": [-46, -2], "spine": [26, 0], "head": [21, 0]},
+	]],
+	"rummage": [3.0, false, [     # bent right over, digging through a scrap pile
+		{"arm_L": [-38, -8], "arm_R": [-22, -6], "spine": [36, 0], "head": [18, 0]},
+		{"arm_L": [-24, -6], "arm_R": [-40, -8], "spine": [38, 0], "head": [20, 0, 8]},
+		{"arm_L": [-40, -10], "arm_R": [-26, -4], "spine": [36, 0], "head": [18, 0]},
+		{"arm_L": [-26, -6], "arm_R": [-42, -10], "spine": [38, 0], "head": [20, 0, -8]},
+		{"arm_L": [-70, -16], "arm_R": [-8, 6], "spine": [10, 0], "head": [-4, 0]},   # holds something up to look at it
+		{"arm_L": [-70, -16], "arm_R": [-8, 6], "spine": [10, 0], "head": [-2, 0, 10]},
+	]],
+	"crank": [3.0, false, [       # turning a big valve wheel round, paw over paw
+		{"arm_L": [-96, -20], "arm_R": [-66, -6], "spine": [6, 0]},
+		{"arm_L": [-82, -10], "arm_R": [-80, -10], "spine": [8, 0]},
+		{"arm_L": [-66, -6], "arm_R": [-96, -20], "spine": [6, 0]},
+		{"arm_L": [-80, -10], "arm_R": [-82, -10], "spine": [8, 0]},
 	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
