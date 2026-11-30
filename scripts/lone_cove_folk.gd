@@ -40,8 +40,9 @@ static func _cyl(parent: Node3D, r: float, h: float, m: Material, segs := 6) -> 
 
 
 ## A fishing rod in the NPC's right hand, held as in the "fish" pose: rod out
-## over the water, line hanging down to a red-and-white float.
-static func give_rod(npc: NPC) -> void:
+## over the water, the line cast out to a float bobbing on the sea (found by
+## feeling along the ground in front of them until it drops under sea_y).
+static func give_rod(npc: NPC, sea_y: float) -> void:
 	var skel := npc.model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skel == null:
 		return
@@ -59,24 +60,38 @@ static func give_rod(npc: NPC) -> void:
 	held.quaternion = q_arm.inverse()
 	held.scale = Vector3.ONE * k
 	# the rod: up and out in front (model +Z is forward)
-	var dir := Vector3(0.12, 0.62, 1.0).normalized()
+	var dir := Vector3(0.1, 0.55, 1.0).normalized()
 	var rod := Node3D.new()
 	held.add_child(rod)
 	rod.basis = Basis(Quaternion(Vector3.UP, dir))
-	var length := 1.7
+	var length := 1.9
 	var pole := _cyl(rod, 0.014, length, _mat(Color(0.36, 0.24, 0.14)))
 	pole.position.y = length * 0.5 - 0.15
 	var reel := _cyl(rod, 0.035, 0.05, _mat(Color(0.2, 0.22, 0.25)))
 	reel.position.y = 0.08
 	reel.rotation.z = PI / 2
-	# the line, straight down from the tip
-	var tip := held.to_local(rod.to_global(Vector3(0, length - 0.15, 0)))
-	var drop := 1.25
-	var line := _cyl(held, 0.004, drop, _mat(Color(0.9, 0.9, 0.85)), 4)
-	line.position = tip + Vector3(0, -drop * 0.5, 0)
-	var flo := _cyl(held, 0.03, 0.07, _mat(Color(0.9, 0.15, 0.12)))
-	flo.position = tip + Vector3(0, -drop, 0)
+	var tip := Marker3D.new()
+	tip.position = Vector3(0, length - 0.15, 0)
+	rod.add_child(tip)
 	PS1Materials.apply(held)
+	# where the line goes in: the first spot in front of them that's sea, a bit further out
+	var fwd := npc.model.global_basis.z
+	fwd.y = 0
+	fwd = fwd.normalized()
+	var space := npc.get_world_3d().direct_space_state
+	var from := npc.global_position
+	var water := from + fwd * 4.0
+	for i in 40:
+		var p := from + fwd * (2.0 + i * 0.4)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 5, 0), p + Vector3(0, -5, 0), 1))
+		if hit.is_empty() or hit.position.y < sea_y - 0.1:
+			water = p + fwd * 2.2
+			break
+	water.y = sea_y
+	var line := FishingLine.new()
+	line.name = "FishingLine"
+	npc.add_child(line)
+	line.setup(tip, water)
 
 
 ## A little camping lantern beside someone at night.

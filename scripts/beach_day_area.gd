@@ -117,7 +117,7 @@ const VOLLEYBALL_AT := Vector3(4.2, 0, 9.0)
 
 func _add_townsfolk() -> void:
 	var folk := AreaNPCs.spawn(self, TOWNSFOLK)
-	LoneCoveFolk.give_rod(folk[1])
+	LoneCoveFolk.give_rod(folk[1], SEA_Y)
 	var v := folk[2].global_position
 	var f := Vector3(TOWNSFOLK[2].look[0], 0, TOWNSFOLK[2].look[1]) - Vector3(v.x, 0, v.z)
 	LoneCoveFolk.snack_stand(self, v + f.normalized() * 0.3, f)
