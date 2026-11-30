@@ -43,6 +43,9 @@ height = 1.2
 [sub_resource type="BoxShape3D" id="CityExitShape"]
 size = Vector3(12, 4, 1.1)
 
+[sub_resource type="BoxShape3D" id="CasinoDoorShape"]
+size = Vector3(0.7, 3, 3)
+
 [sub_resource type="StandardMaterial3D" id="RainMat"]
 transparency = 1
 shading_mode = 0
@@ -164,6 +167,14 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BangbooExit"]
 shape = SubResource("CityExitShape")
 
+[node name="CasinoDoors" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 1.5, -80.5)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CasinoDoors"]
+shape = SubResource("CasinoDoorShape")
+
 [node name="CasinoSpot" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.08, -80)
 
@@ -177,6 +188,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3, -91)
 
 [node name="from_bangboo" type="Marker3D" parent="Spawns"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29, 0.3, -48)
+
+[node name="from_casino" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.7, 0.3, -80.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 collision_mask = 15

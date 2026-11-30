@@ -12,6 +12,8 @@ extends RefCounted
 ##   talk_anim = what they do while Joshpyn talks to them (default idle)
 ##   turn  = false: they don't turn round to talk (sitting on a ledge, fishing)
 ##   at_y  = exact height for their feet / seat instead of dropping onto the ground
+##   seat  = height of the stool / bench top they sit on (with a sitting anim): their hips land on it
+##   dir   = model folder under res://assets/characters/ when it isn't id/ (e.g. "npcs/cat_vendor")
 ## All NPC models are rigged, one atlas material + a face = 2 draw calls each.
 
 const NPC_SCRIPT := preload("res://scripts/npc.gd")
@@ -30,6 +32,8 @@ static func spawn(game: Node3D, list: Array) -> Array[NPC]:
 	shape.height = 1.4
 	for e: Dictionary in list:
 		var id: String = e.id
+		var dir: String = e.get("dir", id)
+		var file := dir.get_file()
 		var n := Node3D.new()
 		n.set_script(NPC_SCRIPT)
 		n.name = String(e.name).replace(" ", "")
@@ -41,8 +45,8 @@ static func spawn(game: Node3D, list: Array) -> Array[NPC]:
 		var m := Node3D.new()
 		m.set_script(CHAR_MODEL)
 		m.name = "Model"
-		m.faces_dir = "res://assets/characters/%s/faces" % id
-		m.add_child((load("res://assets/characters/%s/%s.glb" % [id, id]) as PackedScene).instantiate())
+		m.faces_dir = "res://assets/characters/%s/faces" % dir
+		m.add_child((load("res://assets/characters/%s/%s.glb" % [dir, file]) as PackedScene).instantiate())
 		n.add_child(m)
 		var body := StaticBody3D.new()
 		body.collision_layer = 2
@@ -58,6 +62,8 @@ static func spawn(game: Node3D, list: Array) -> Array[NPC]:
 		var y: float = e.at_y if e.has("at_y") else _ground_y(game, e.x, e.z, e.get("y", 40.0))
 		n.position = Vector3(e.x, y, e.z)
 		NpcPoses.add_to(m)
+		if e.has("seat"):
+			n.position.y = e.seat - NpcPoses.seated_hips(m)
 		var lk: Array = e.get("look", [e.x, e.z + 1.0])
 		look.position = Vector3(lk[0], n.position.y, lk[1])
 		n.rest_facing = n.get_path_to(look)

@@ -1,0 +1,130 @@
+# ============================================================================
+#  THE GOLDEN SNOUT (inside the casino, Downtown Vancouver)
+#  PLACEHOLDER DIALOGUE, not the real story. Tenzin is writing the story;
+#  every (PLACEHOLDER) line is a stand-in. Same format as beach_night.txt.
+#
+#  Who's in here (scripts/golden_snout_area.gd places them, models in assets/characters/<folder>/):
+#    Croupier       Siamese cat, spins the roulette wheel                 (F)  staff
+#    Dealer         greyhound, deals blackjack                             (M)  staff
+#    Bartender      toucan, shakes cocktails behind the bar                (M)  staff
+#    Waitress       brown rabbit with a tray, doing her rounds             (F)  staff
+#    High Roller    cheetah in a gold gown and pearls, at roulette         (F)
+#    Big Spender    gorilla in a cream suit and fedora, at roulette        (M, big)
+#    Hot Streak     hyena in purple sequins, cheering every spin           (F)
+#    Card Shark     ferret in a green eyeshade, at blackjack               (M)
+#    Lucky Charm    tiny chinchilla in a tux and top hat, at blackjack     (M, small)
+#    Slot Granny    panda in a lilac cardigan, on her lucky slot machine   (F)
+#    Tourist        pug in a flowery shirt, photographing everything       (M)
+#    Broke Gambler  donkey slumped over the bar                            (M)
+#    Date Night     arctic fox in green, waiting at the bar with a drink   (F)
+#  The names are only labels. Renaming one means changing its entry in
+#  golden_snout_area.gd too (tell Claude), so the name plate finds their face.
+#  The boss herself is NOT here yet; her VIP stage at the back is roped off.
+# ============================================================================
+
+voice: Joshpyn | pitch: 1.2 | timbre: soft
+voice: Croupier | pitch: 1.35 | timbre: soft
+voice: Dealer | pitch: 0.95 | timbre: soft
+voice: Bartender | pitch: 1.1 | timbre: chirpy
+voice: Waitress | pitch: 1.45 | timbre: chirpy
+voice: High Roller | pitch: 1.15 | timbre: soft
+voice: Big Spender | pitch: 0.55 | timbre: buzzy
+voice: Hot Streak | pitch: 1.3 | timbre: buzzy
+voice: Card Shark | pitch: 1.25 | timbre: buzzy
+voice: Lucky Charm | pitch: 1.7 | timbre: chirpy
+voice: Slot Granny | pitch: 1.2 | timbre: soft
+voice: Tourist | pitch: 1.0 | timbre: chirpy
+voice: Broke Gambler | pitch: 0.8 | timbre: soft
+voice: Date Night | pitch: 1.3 | timbre: soft
+
+=== croupier_first | talk: croupier | needs: !met_croupier | sets: met_croupier
+Croupier [neutral]: (PLACEHOLDER) Place your bets. ...You have no chips.
+Joshpyn [sad]: (PLACEHOLDER) I don't even have pockets.
+Croupier [inquisitive]: (PLACEHOLDER) Then watch. Watching is free. For now.
+
+=== croupier_idle | talk: croupier
+Croupier [neutral]: (PLACEHOLDER) No more bets.
+
+=== dealer_first | talk: dealer | needs: !met_dealer | sets: met_dealer
+Dealer [neutral]: (PLACEHOLDER) Table minimum is a hundred. House always wins, little one.
+Joshpyn [inquisitive]: (PLACEHOLDER) Then why does anyone play?
+Dealer [happy]: (PLACEHOLDER) Because sometimes it doesn't. That's all it takes.
+
+=== dealer_idle | talk: dealer
+Dealer [neutral]: (PLACEHOLDER) Hit or stand. Or walk.
+
+=== bartender_first | talk: bartender | needs: !met_bartender | sets: met_bartender
+Bartender [happy]: (PLACEHOLDER) Welcome to the Golden Snout! What'll it be? Kidding. You're far too fuzzy for the hard stuff.
+Bartender [inquisitive]: (PLACEHOLDER) Juice is on the house. Don't tell the boss.
+
+=== bartender_idle | talk: bartender
+Bartender [neutral]: (PLACEHOLDER) Shake, shake, shake. Pour. Repeat till sunrise. Not that the sun rises here.
+
+=== waitress_first | talk: waitress | needs: !met_waitress | sets: met_waitress
+Waitress [surprised]: (PLACEHOLDER) Oh! Careful, careful, full tray.
+Waitress [happy]: (PLACEHOLDER) Six tables, one bar, twelve hundred steps a shift. I count.
+
+=== waitress_idle | talk: waitress
+Waitress [neutral]: (PLACEHOLDER) Can't stop, drinks get warm.
+
+=== high_roller_first | talk: high roller | needs: !met_high_roller | sets: met_high_roller
+High Roller [neutral]: (PLACEHOLDER) Darling, you're standing in my light.
+High Roller [inquisitive]: (PLACEHOLDER) A hedgehog from the human world? How quaint. Is that where all the luck went?
+
+=== high_roller_idle | talk: high roller
+High Roller [happy]: (PLACEHOLDER) All on black. Again.
+
+=== big_spender_first | talk: big spender | needs: !met_big_spender | sets: met_big_spender
+Big Spender [happy]: (PLACEHOLDER) HA! Kid! You bring me luck? Stand right there. Don't move.
+Joshpyn [surprised]: (PLACEHOLDER) Um. Okay.
+
+=== big_spender_idle | talk: big spender
+Big Spender [angry]: (PLACEHOLDER) You moved. I lost. Coincidence? I think NOT.
+
+=== hot_streak_first | talk: hot streak | needs: !met_hot_streak | sets: met_hot_streak
+Hot Streak [happy]: (PLACEHOLDER) Seven wins in a row! SEVEN! Ha ha ha ha!
+Hot Streak [inquisitive]: (PLACEHOLDER) Why's that bear by the door looking at me like that?
+
+=== hot_streak_idle | talk: hot streak
+Hot Streak [happy]: (PLACEHOLDER) Eight! Okay, one more. Just one more.
+
+=== card_shark_first | talk: card shark | needs: !met_card_shark | sets: met_card_shark
+Card Shark [inquisitive]: (PLACEHOLDER) Don't look at my cards. Don't look at my face either. Actually, go away.
+
+=== card_shark_idle | talk: card shark
+Card Shark [neutral]: (PLACEHOLDER) Counting. Shh.
+
+=== lucky_charm_first | talk: lucky charm | needs: !met_lucky_charm | sets: met_lucky_charm
+Lucky Charm [happy]: (PLACEHOLDER) Hey, you're almost as small as me! Nobody notices us. That's the trick, see.
+Lucky Charm [inquisitive]: (PLACEHOLDER) They think the top hat's a joke. It's where I keep my winnings.
+
+=== lucky_charm_idle | talk: lucky charm
+Lucky Charm [happy]: (PLACEHOLDER) Blackjack! Again!
+
+=== slot_granny_first | talk: slot granny | needs: !met_slot_granny | sets: met_slot_granny
+Slot Granny [happy]: (PLACEHOLDER) This one's due, dear. I can feel it in my knees.
+Slot Granny [neutral]: (PLACEHOLDER) Forty years I've sat on this stool. Nobody else sits on it. NOBODY.
+
+=== slot_granny_idle | talk: slot granny
+Slot Granny [inquisitive]: (PLACEHOLDER) Cherry, cherry... diamond. Oh, fiddlesticks.
+
+=== tourist_first | talk: tourist | needs: !met_tourist | sets: met_tourist
+Tourist [happy]: (PLACEHOLDER) Look at that chandelier! The folks back home won't believe this. Say cheese!
+Joshpyn [surprised]: (PLACEHOLDER) ...Cheese?
+
+=== tourist_idle | talk: tourist
+Tourist [happy]: (PLACEHOLDER) Two hundred photos and I haven't even played yet!
+
+=== broke_gambler_first | talk: broke gambler | needs: !met_broke_gambler | sets: met_broke_gambler
+Broke Gambler [sad]: (PLACEHOLDER) Had a house once. Had a cart. Had a hat.
+Broke Gambler [sad]: (PLACEHOLDER) Now I've got this stool. And they want that back at closing.
+
+=== broke_gambler_idle | talk: broke gambler
+Broke Gambler [sad]: (PLACEHOLDER) ...
+
+=== date_night_first | talk: date night | needs: !met_date_night | sets: met_date_night
+Date Night [inquisitive]: (PLACEHOLDER) You're not my date. My date said nine. It's... what time is it here, anyway?
+Date Night [sad]: (PLACEHOLDER) If a stoat in a bow tie walks in, tell him I left. No, tell him I waited.
+
+=== date_night_idle | talk: date night
+Date Night [neutral]: (PLACEHOLDER) Still waiting.
