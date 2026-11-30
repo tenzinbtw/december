@@ -15,6 +15,12 @@ extends RefCounted
 ##   lookout  sitting leaning back on their hands, looking slowly left and right
 ##            (the lifeguard on her tower's deck, legs out over the edge)
 ##   ledge  lookout without looking around (while being talked to)
+## Standing ones (the Green District militia, 2026-11-30):
+##   watch       on guard, at ease, head slowly scanning left and right
+##   salute      right paw up at the helmet brim (at the flag)
+##   load        bent over a mortar tube, dropping a round in
+##   binoculars  both paws up at the face, looking out (the scout on the tower)
+##   gesture     talking with one paw, nodding (J. Otter pleading his case, the fox sentry)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -22,6 +28,41 @@ const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
 ## name -> [fps, drop (true = hips down to the ground), frames]
 ## Each frame: part -> [x, z] or [x, z, y] degrees; "head" etc. "arm" covers both arms.
 const CLIPS := {
+	"watch": [1.5, false, [
+		{"arm": [4, 8], "head": [0, 0, 0]},
+		{"arm": [4, 8], "head": [0, 0, 18]},
+		{"arm": [4, 8], "head": [0, 0, 18]},
+		{"arm": [4, 8], "head": [0, 0, 0]},
+		{"arm": [4, 8], "head": [0, 0, -18]},
+		{"arm": [4, 8], "head": [0, 0, -18]},
+	]],
+	"salute": [2.0, false, [
+		{"arm_R": [-152, -34], "arm_L": [0, 5], "head": [-3, 0], "spine": [-3, 0]},
+		{"arm_R": [-152, -34], "arm_L": [0, 5], "head": [-3, 0], "spine": [-3, 0]},
+	]],
+	"load": [3.0, false, [
+		{"arm": [-78, -12], "spine": [26, 0], "head": [14, 0]},
+		{"arm": [-78, -12], "spine": [26, 0], "head": [14, 0]},
+		{"arm": [-62, -12], "spine": [30, 0], "head": [18, 0]},
+		{"arm": [-20, 6], "spine": [4, 0], "head": [-6, 0]},
+		{"arm": [-20, 6], "spine": [2, 0], "head": [-10, 0]},
+		{"arm": [-50, -4], "spine": [12, 0], "head": [4, 0]},
+	]],
+	"binoculars": [1.5, false, [
+		{"arm": [-138, -24], "head": [-6, 0, 0], "spine": [-2, 0]},
+		{"arm": [-138, -24], "head": [-6, 0, 12], "spine": [-2, 0, 6]},
+		{"arm": [-138, -24], "head": [-6, 0, 12], "spine": [-2, 0, 6]},
+		{"arm": [-138, -24], "head": [-6, 0, -12], "spine": [-2, 0, -6]},
+		{"arm": [-138, -24], "head": [-6, 0, -12], "spine": [-2, 0, -6]},
+	]],
+	"gesture": [3.0, false, [
+		{"arm_R": [-40, -8], "arm_L": [-6, 6], "head": [4, 0]},
+		{"arm_R": [-58, -4], "arm_L": [-6, 6], "head": [0, 0]},
+		{"arm_R": [-34, -14], "arm_L": [-10, 6], "head": [5, 0, 6]},
+		{"arm_R": [-52, -2], "arm_L": [-6, 6], "head": [2, 0, 6]},
+		{"arm_R": [-12, 4], "arm_L": [-6, 6], "head": [0, 0]},
+		{"arm_R": [-12, 4], "arm_L": [-6, 6], "head": [3, 0]},
+	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
 		{"arm": [-8, 18], "head": [3, 0], "spine": [2, 0]},

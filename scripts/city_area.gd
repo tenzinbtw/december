@@ -82,6 +82,7 @@ const TOWNSFOLK := [
 
 func _area_after_ground() -> void:
 	AreaNPCs.spawn(self, TOWNSFOLK)
+	Militia.spawn(self)
 
 
 func _area_process(_delta: float) -> void:
@@ -96,8 +97,54 @@ func _start() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--area-capture="):
 			add_child(load("res://scripts/area_capture.gd").new())
+		if a == "--talk-test":
+			_talk_test()
+		if a == "--militia-check":
+			_militia_check()
 		if a == "--ladder-test":
 			add_child(load("res://scripts/ladder_test.gd").new())
+
+
+## Dev only: where every soldier is now and 8 s later (patrols should have moved).
+func _militia_check() -> void:
+	var before := {}
+	for n: NPC in get_tree().get_nodes_in_group("npc"):
+		before[n] = n.global_position
+	await get_tree().create_timer(8.0).timeout
+	for n: NPC in before:
+		print("%-10s %s -> %s %s" % [n.display_name, before[n], n.global_position, "patrol" if n.has_node("Patrol") else ""])
+	get_tree().quit()
+
+
+## Dev only: talk to J. Otter and a patrolling trooper, then leave for the beach
+## (patrols must not hold the scene change up).
+func _talk_test() -> void:
+	await get_tree().create_timer(1.0).timeout
+	for who in ["j. otter", "trooper"]:
+		var n: NPC = null
+		for x: NPC in get_tree().get_nodes_in_group("npc"):
+			if x.npc_id == who and (who != "trooper" or x.has_node("Patrol")):
+				n = x
+				break
+		player.global_position = n.global_position + Vector3(1.0, 0.2, 0)
+		var before := n.global_position
+		talk_to(n, player)
+		for k in 30:
+			await get_tree().create_timer(0.3).timeout
+			for on in [true, false]:
+				var e := InputEventAction.new()
+				e.action = "advance"
+				e.pressed = on
+				Input.parse_input_event(e)
+				await get_tree().process_frame
+			if not busy:
+				break
+		print("talked to ", who, ": flags=", flags, " moved while talking: ", n.global_position.distance_to(before) > 0.3)
+	var tree := get_tree()
+	tree.create_timer(8.0).timeout.connect(func():
+		print("scene now: ", tree.current_scene.name if tree.current_scene else "none")
+		tree.quit())
+	GameState.change_area("res://scenes/main.tscn", "from_city", "Lone Cove")
 
 
 ## Screenshot tour for scripts/area_capture.gd (dev only).
@@ -106,6 +153,12 @@ func capture_plan() -> Dictionary:
 		"cams": [
 			["cam_aerial", Vector3(-30, 70, 30), Vector3(20, 0, -55)],
 			["cam_camp", Vector3(45, 26, -22), Vector3(72, 0, -54)],
+			["cam_gate", Vector3(47.5, 2.6, -47.0), Vector3(53.0, 1.0, -50.0)],
+			["cam_mess", Vector3(57.5, 2.2, -46.5), Vector3(61.0, 0.6, -43.5)],
+			["cam_tower", Vector3(57.0, 7.5, -66.5), Vector3(55.0, 5.5, -71.0)],
+			["cam_flag", Vector3(56.0, 2.0, -57.5), Vector3(58.5, 1.2, -62.0)],
+			["cam_tank", Vector3(73.5, 2.6, -46.5), Vector3(78.0, 1.2, -50.5)],
+			["cam_mortar", Vector3(66.0, 2.4, -65.0), Vector3(63.5, 0.8, -69.5)],
 		],
 		"views": [
 			["arrival", 0, -2, 0, 4],
