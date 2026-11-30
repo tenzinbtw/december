@@ -29,6 +29,8 @@ const SHELL_ICON := preload("res://assets/props/gold_shell/icon_gold_shell.png")
 ## Where the soldiers stand once they've been paid (either side of the stairs).
 const CORPORAL_ASIDE := Vector3(-7.4, 0, 10.2)
 const PRIVATE_ASIDE := Vector3(-2.6, 0, 10.2)
+## Where he's sent back to if he sneaks round them before paying.
+const STAIRS_FRONT := Vector3(-5, 0, 8.2)
 
 var _held_shell: Node3D   # the shell in the goldfish's eel's mouth
 var _eel_faces: Dictionary = {}
@@ -43,6 +45,7 @@ func _area_setup() -> void:
 	_setup_beach()
 	$CityExit.body_entered.connect(_on_city_exit)
 	$StairsCheckpoint.body_entered.connect(_on_checkpoint)
+	$StairFoot.body_entered.connect(_on_stair_foot)
 	gold_shell.reached_goldfish.connect(_on_shell_reached_goldfish)
 	_flash = ColorRect.new()
 	_flash.color = Color(1, 0.97, 0.7, 0)
@@ -194,6 +197,47 @@ func _on_checkpoint(body: Node3D) -> void:
 	rig.end_conversation()
 	corporal.rest()
 	private.rest()
+
+
+## Sneaking round behind the soldiers to the foot of the stairs: until the
+## fine is paid they stop him (the first time, with the whole fine talk) and
+## send him back out in front of them. The StairBlock wall on the bottom steps
+## catches anything this misses.
+func _on_stair_foot(body: Node3D) -> void:
+	if body != player or busy or flags.get("paid_fine", false):
+		return
+	busy = true
+	player.frozen = true
+	player.velocity = Vector3.ZERO
+	corporal.attend(player)
+	private.attend(player)
+	player.face_towards(corporal.global_position)
+	busy = false
+	if not flags.get("fined", false) and dialogue.blocks.has("soldiers_stop"):
+		await play_block("soldiers_stop")
+		flags["fined"] = true
+	elif dialogue.blocks.has("soldiers_sneak"):
+		await play_block("soldiers_sneak")
+	busy = true
+	player.frozen = true
+	await _walk_player_to(STAIRS_FRONT)
+	player.face_towards(corporal.global_position)
+	corporal.rest()
+	private.rest()
+	busy = false
+	player.frozen = false
+
+
+## The front gate (the fog on the cliff top) stays shut until the fine is paid,
+## however he got up there.
+func _on_city_exit(body: Node3D) -> void:
+	if body == player and not busy and not flags.get("paid_fine", false):
+		player.global_position = Vector3(STAIRS_FRONT.x, _ground_y(STAIRS_FRONT) + 0.6, STAIRS_FRONT.z)
+		player.velocity = Vector3.ZERO
+		if dialogue.blocks.has("soldiers_sneak"):
+			await play_block("soldiers_sneak")
+		return
+	super(body)
 
 
 ## "@ soldiers_step_aside": they move off the stairs and let him through.

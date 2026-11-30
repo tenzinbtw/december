@@ -457,6 +457,20 @@ func _run() -> void:
 			await shot("dive_9_after")
 			get_tree().quit()
 			return
+		if a.begins_with("--heights="):
+			# dev: --heights=x0,x1,z0,z1 (in half metres) prints the ground height in half metres (layer 1 only)
+			await wait(1.0)
+			var hr := a.trim_prefix("--heights=").split_floats(",")
+			var hspace := game.get_world_3d().direct_space_state
+			for z in range(int(hr[3]), int(hr[2]) - 1, -1):
+				var row := "%5.1f " % (z * 0.5)
+				for x in range(int(hr[0]), int(hr[1]) + 1):
+					var q := PhysicsRayQueryParameters3D.create(Vector3(x, 30, z) * 0.5, Vector3(x, -40, z) * 0.5, 1, [game.player.get_rid()])
+					var hit := hspace.intersect_ray(q)
+					row += ("%2d" % roundi(hit.position.y * 2.0)) if hit else " ?"
+				print(row)
+			get_tree().quit()
+			return
 		if a.begins_with("--probe="):
 			# dev: --probe=x0,x1,z0,z1 prints a map of what's underfoot (. sand, # rock, | other)
 			await wait(1.0)
@@ -472,6 +486,9 @@ func _run() -> void:
 				print(row)
 			get_tree().quit()
 			return
+	if OS.get_cmdline_user_args().has("--sneak-test"):
+		await _sneak_test()
+		return
 	if OS.get_cmdline_user_args().has("--early-shell"):
 		await _early_shell()
 		return
@@ -719,4 +736,43 @@ func _early_shell() -> void:
 	await press_interact()
 	await _play_through("ask_after_fine", false, 1, ["Bye"])
 	print("after fine: asked_goldfish=", GameState.flags.get("asked_goldfish"))
+	get_tree().quit()
+
+
+func _sneak_test() -> void:
+	# dev: try to get past the soldiers without paying the fine
+	await wait(0.6)
+	for f in ["woke_up", "met_tenturong", "has_phone", "saw_reflection", "tenturong_left", "slept", "woke_day"]:
+		GameState.flags[f] = true
+	var pl: Player = game.player
+	var fog := pl.model.get_node_or_null("HeadFog")
+	if fog:
+		fog.queue_free()
+	await _play_through("morning")
+	# round the east side of the soldiers (missing the checkpoint), then up the steps
+	for leg in [[Vector3(-1.5, 0, 7.5), 0], [Vector3(-1.5, 0, 11.6), 1], [Vector3(-5, 0, 12.0), 2], [Vector3(-5, 0, 16.0), 3]]:
+		await walk_to(leg[0], 5.0)
+		await wait(0.2)
+		if game.busy:
+			await shot("sneak_%d" % leg[1])
+			await _play_through("sneak_%d" % leg[1])
+			await wait(0.6)
+	print("sneak 1: pos=", pl.global_position, " fined=", GameState.flags.get("fined"))
+	# again, now fined: round the west side
+	for leg in [[Vector3(-8.5, 0, 9.0), 4], [Vector3(-8.5, 0, 11.8), 5], [Vector3(-5, 0, 12.2), 6], [Vector3(-5, 0, 16.0), 7]]:
+		await walk_to(leg[0], 5.0)
+		await wait(0.2)
+		if game.busy:
+			await _play_through("sneak_%d" % leg[1])
+			await wait(0.6)
+	print("sneak 2: pos=", pl.global_position)
+	# dropped straight onto the stairs (past the foot trigger): the wall holds
+	pl.global_position = Vector3(-5, 2.0, 13.8)
+	await wait(0.3)
+	await walk_to(Vector3(-5, 0, 22.0), 5.0)
+	if game.busy:
+		await _play_through("sneak_fog")
+	await wait(0.3)
+	print("on stairs: pos=", pl.global_position, " area=", get_tree().current_scene.scene_file_path)
+	await shot("sneak_stairs")
 	get_tree().quit()
