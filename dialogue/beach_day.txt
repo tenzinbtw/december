@@ -242,13 +242,27 @@ Fisherman [neutral]: (PLACEHOLDER) Patience, kid. That's the whole trick.
 Fisherman [sad]: (PLACEHOLDER) Still nothing. Must be the tide.
 
 # --- Snack Vendor (the walrus with the striped tee and the boater) ---
+# He's the one who explains beads, the money. The game itself handles beads:
+# green = 1, blue = 5, yellow = 10, walk over one to pick it up, each one only
+# once. Where they lie is the PLACES table in scripts/beads.gd. (Nothing sells
+# for beads yet, his snacks included.)
 
 === snack_vendor_first | talk: snack vendor | needs: !met_snack_vendor | sets: met_snack_vendor
-Snack Vendor [happy]: (PLACEHOLDER) Snacks! Cold drinks! Shells accepted, no credit!
-Snack Vendor [inquisitive]: (PLACEHOLDER) You hungry? You look hungry.
+Snack Vendor [happy]: (PLACEHOLDER) Snacks! Cold drinks! Beads only, no credit!
+Joshpyn [inquisitive]: (PLACEHOLDER) Beads?
+Snack Vendor [surprised]: (PLACEHOLDER) Beads! Money! You've never seen a bead? Where'd you wash up from?
+-> snack_vendor_beads
+
+=== snack_vendor_beads | sets: knows_beads
+Snack Vendor [neutral]: (PLACEHOLDER) Little glowing ones. They turn up all over the place. Walk over one and it's yours.
+Snack Vendor [inquisitive]: (PLACEHOLDER) Green's worth one. Blue's worth five. Yellow's worth ten, and you won't find many of those lying in the middle of the road.
+Snack Vendor [happy]: (PLACEHOLDER) And once a bead's picked up, that's it. Nobody finds the same bead twice. So keep your eyes open.
+Snack Vendor [neutral]: (PLACEHOLDER) Come back with a pocketful and we'll talk snacks.
 
 === snack_vendor_again | talk: snack vendor
-Snack Vendor [neutral]: (PLACEHOLDER) Come back when you've got shells.
+Snack Vendor [neutral]: (PLACEHOLDER) Got beads yet?
+? What are beads again? -> snack_vendor_beads
+? Not yet. -> end
 
 # --- Beach Kid (the little penguin with the pail) ---
 

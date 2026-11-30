@@ -9,6 +9,22 @@ var inventory: Array[Dictionary] = []   # {name, description, icon}
 ## Name of the Marker3D (under the area's "Spawns" node) to appear at in the next area.
 var next_spawn := ""
 
+## Beads, the money (green 1, blue 5, yellow 10; see beads.gd). Picked-up beads
+## are remembered by id so each one only ever gets picked up once.
+signal beads_changed(total: int, added: int)
+var beads := 0
+var beads_taken: Dictionary = {}   # bead id -> true
+
+
+## Collect bead `id` worth `value`. False if it was already taken.
+func take_bead(id: String, value: int) -> bool:
+	if beads_taken.has(id):
+		return false
+	beads_taken[id] = true
+	beads += value
+	beads_changed.emit(beads, value)
+	return true
+
 var changing := false
 var _layer: CanvasLayer
 var _bg: ColorRect

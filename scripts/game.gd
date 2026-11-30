@@ -51,6 +51,7 @@ func _ready() -> void:
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	_update_items()
+	_add_bead_counter()
 	box.voices = dialogue.voices
 	player.stepped.connect(func(p: Vector3, _n, _y, _l, c: Object): _on_step(p, c))
 	player.kicked.connect(func(_b): Sound.play("kick", 0.08))
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_place_at_spawn()
 	_snap_to_ground(player)
 	_area_after_ground()
+	Bead.spawn(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED   # mouse looks around
 	rig.global_position = player.global_position + Vector3(0, rig.height_offset, 0)
 	for a in OS.get_cmdline_user_args():
@@ -297,4 +299,67 @@ func pick_up(item: PickupItem, _who: Node3D) -> void:
 
 func _update_items() -> void:
 	items_label.text = "[I] Items: %d" % inventory.size()
+
+
+# ------------------------------------------------------------ beads (the money)
+
+## The bead total (top left); hide it for cutscenes like items_label.
+var bead_hud: Control
+var _bead_label: Label
+var _bead_plus: Label
+var _bead_plus_tween: Tween
+
+## Top left, under the items: a yellow bead and the total. A "+5" pops up
+## next to it for a moment when one is picked up.
+func _add_bead_counter() -> void:
+	bead_hud = Control.new()
+	bead_hud.name = "Beads"
+	bead_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$UI.add_child(bead_hud)
+	$UI.move_child(bead_hud, items_label.get_index() + 1)
+	var icon := TextureRect.new()
+	icon.texture = ImageTexture.create_from_image(Bead._core_image(Bead.VALUES[10]))
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.position = Vector2(7, 20)
+	icon.size = Vector2(10, 10)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bead_hud.add_child(icon)
+	_bead_label = _hud_label(Vector2(20, 17), Color(0.95, 0.88, 0.7))
+	_bead_plus = _hud_label(Vector2(70, 17), Color(1, 1, 1))
+	_bead_plus.hide()
+	_show_beads()
+	GameState.beads_changed.connect(_on_beads_changed)
+
+
+func _hud_label(pos: Vector2, col: Color) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = Vector2(120, 14)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", DialogueBox.HUD_FONT)
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0))
+	bead_hud.add_child(l)
+	return l
+
+
+func _show_beads() -> void:
+	_bead_label.text = "Beads: %d" % GameState.beads
+
+
+func _on_beads_changed(_total: int, added: int) -> void:
+	_show_beads()
+	_bead_plus.text = "+%d" % added
+	_bead_plus.add_theme_color_override("font_color", Bead.VALUES.get(added, Color.WHITE).lightened(0.3))
+	_bead_plus.position.x = 24.0 + _bead_label.get_minimum_size().x
+	_bead_plus.position.y = 17
+	_bead_plus.modulate.a = 1.0
+	_bead_plus.show()
+	if _bead_plus_tween:
+		_bead_plus_tween.kill()
+	_bead_plus_tween = create_tween()
+	_bead_plus_tween.tween_interval(0.6)
+	_bead_plus_tween.tween_property(_bead_plus, "modulate:a", 0.0, 0.4)
+	_bead_plus_tween.tween_callback(_bead_plus.hide)
 
