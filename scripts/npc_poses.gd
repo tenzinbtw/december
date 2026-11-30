@@ -84,6 +84,7 @@ const CLIPS := {
 	"loom": [1.0, false, [
 		{"arm": [-74, 40], "spine": [8, 0], "head": [12, 0]},
 		{"arm": [-74, 40], "spine": [9, 0], "head": [14, 0, 4]},
+	]],
 	# Industry Island workers (2026-11-30)
 	"clipboard": [2.0, false, [   # left paw holds the board, right paw writes, looks up now and then
 		{"arm_L": [-62, -22], "arm_R": [-52, -8], "head": [18, 0]},
