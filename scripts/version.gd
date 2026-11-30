@@ -5,7 +5,7 @@ extends CanvasLayer
 ## The number is the pull request that ships the build, written with a dot and
 ## four digits: PR 14 = ".0014". BUMP IT in every PR: set NUMBER to that PR's number.
 
-const NUMBER := 32
+const NUMBER := 33
 
 
 static func text() -> String:
