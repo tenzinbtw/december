@@ -41,6 +41,14 @@ extends RefCounted
 ##   phone   standing, head down over something held in both paws
 ##   sing    arms spread, head back, swaying (the busker in the rain)
 ##   mope    standing, head hung low, a slow shake of the head
+## Marakkis, the desert bazaar (2026-11-30):
+##   scoop   spice seller scooping from a basket into a paper cone held in the other paw
+##   polish  holding a lantern up in the left paw, rubbing it with the right, now and then admiring it
+##   pour    tea seller: teapot raised high in the right paw, a long pour down into the glass in the left
+##   beat    beating a hanging rug with a stick, then a pause to look at it
+##   drum    sitting on a rug, slapping a drum in the lap with both paws, head bobbing
+##   sitsip  sitting on a cushion, a tea glass that comes up to the beak now and then
+##   fill    bent right over the oasis lip, dipping a jug, then lifting it out
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -222,6 +230,73 @@ const CLIPS := {
 		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0, 10]},
 		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0, -10]},
 		{"arm": [2, 4], "spine": [10, 0], "head": [20, 0]},
+	]],
+	# Marakkis (2026-11-30)
+	"scoop": [3.0, false, [
+		{"arm_R": [-42, -6], "arm_L": [-54, -12], "spine": [14, 0], "head": [14, 0]},
+		{"arm_R": [-30, -2], "arm_L": [-54, -12], "spine": [18, 0], "head": [16, 0]},
+		{"arm_R": [-30, -2], "arm_L": [-54, -12], "spine": [18, 0], "head": [16, 0]},
+		{"arm_R": [-62, -12], "arm_L": [-56, -14], "spine": [10, 0], "head": [10, 0]},
+		{"arm_R": [-70, -22], "arm_L": [-58, -14], "spine": [8, 0], "head": [12, 0, -6]},
+		{"arm_R": [-70, -22], "arm_L": [-58, -14], "spine": [8, 0], "head": [12, 0, -6]},
+		{"arm_R": [-20, 2], "arm_L": [-46, -10], "spine": [2, 0], "head": [0, 0, 8]},
+		{"arm_R": [-20, 2], "arm_L": [-46, -10], "spine": [2, 0], "head": [0, 0, 8]},
+	]],
+	"polish": [4.0, false, [
+		{"arm_L": [-70, -14], "arm_R": [-66, -26], "head": [12, 0]},
+		{"arm_L": [-70, -14], "arm_R": [-58, -8], "head": [12, 0]},
+		{"arm_L": [-70, -14], "arm_R": [-66, -26], "head": [12, 0]},
+		{"arm_L": [-70, -14], "arm_R": [-58, -8], "head": [12, 0]},
+		{"arm_L": [-70, -14], "arm_R": [-66, -26], "head": [12, 0, 4]},
+		{"arm_L": [-70, -14], "arm_R": [-58, -8], "head": [12, 0, 4]},
+		{"arm_L": [-124, -18], "arm_R": [-10, 4], "head": [-14, 0]},
+		{"arm_L": [-124, -18], "arm_R": [-10, 4], "head": [-14, 0, 8]},
+		{"arm_L": [-124, -18], "arm_R": [-10, 4], "head": [-14, 0, 8]},
+	]],
+	"pour": [2.0, false, [
+		{"arm_R": [-150, -22], "arm_L": [-50, -14], "head": [12, 0], "spine": [-2, 0]},
+		{"arm_R": [-150, -22], "arm_L": [-50, -14], "head": [14, 0], "spine": [-2, 0]},
+		{"arm_R": [-150, -22], "arm_L": [-50, -14], "head": [14, 0], "spine": [-2, 0]},
+		{"arm_R": [-104, -16], "arm_L": [-50, -14], "head": [10, 0], "spine": [0, 0]},
+		{"arm_R": [-60, -14], "arm_L": [-50, -14], "head": [6, 0], "spine": [2, 0]},
+		{"arm_R": [-60, -14], "arm_L": [-74, -18], "head": [-2, 0, 8], "spine": [0, 0]},
+	]],
+	"beat": [4.0, false, [
+		{"arm_R": [-160, -12], "arm_L": [-10, 6], "spine": [-4, 0], "head": [-4, 0]},
+		{"arm_R": [-70, -10], "arm_L": [-10, 6], "spine": [8, 0], "head": [2, 0]},
+		{"arm_R": [-160, -12], "arm_L": [-10, 6], "spine": [-4, 0], "head": [-4, 0]},
+		{"arm_R": [-70, -10], "arm_L": [-10, 6], "spine": [8, 0], "head": [2, 0]},
+		{"arm_R": [-160, -12], "arm_L": [-10, 6], "spine": [-4, 0], "head": [-4, 0]},
+		{"arm_R": [-70, -10], "arm_L": [-10, 6], "spine": [8, 0], "head": [2, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-10, 6], "spine": [0, 0], "head": [-2, 0, 10]},
+		{"arm_R": [-30, -4], "arm_L": [-10, 6], "spine": [0, 0], "head": [-2, 0, 10]},
+		{"arm_R": [-30, -4], "arm_L": [-10, 6], "spine": [0, 0], "head": [-2, 0, -10]},
+		{"arm_R": [-30, -4], "arm_L": [-10, 6], "spine": [0, 0], "head": [-2, 0, -10]},
+	]],
+	"drum": [6.0, true, [
+		{"arm_L": [-52, -16], "arm_R": [-34, -16], "head": [6, 0], "spine": [6, 0]},
+		{"arm_L": [-34, -16], "arm_R": [-34, -16], "head": [2, 0], "spine": [4, 0]},
+		{"arm_L": [-34, -16], "arm_R": [-52, -16], "head": [6, 0, 6], "spine": [6, 0]},
+		{"arm_L": [-34, -16], "arm_R": [-34, -16], "head": [2, 0, 6], "spine": [4, 0]},
+		{"arm_L": [-52, -16], "arm_R": [-34, -16], "head": [6, 0], "spine": [6, 0]},
+		{"arm_L": [-52, -16], "arm_R": [-52, -16], "head": [8, 0], "spine": [6, 0]},
+		{"arm_L": [-34, -16], "arm_R": [-34, -16], "head": [2, 0, -6], "spine": [4, 0]},
+		{"arm_L": [-34, -16], "arm_R": [-34, -16], "head": [2, 0, -6], "spine": [4, 0]},
+	]],
+	"sitsip": [1.5, true, [
+		{"arm_R": [-46, -10], "arm_L": [-20, 14], "head": [2, 0]},
+		{"arm_R": [-46, -10], "arm_L": [-20, 14], "head": [2, 0, 10]},
+		{"arm_R": [-46, -10], "arm_L": [-20, 14], "head": [2, 0, 10]},
+		{"arm_R": [-118, -32], "arm_L": [-20, 14], "head": [-10, 0]},
+		{"arm_R": [-46, -10], "arm_L": [-20, 14], "head": [2, 0]},
+		{"arm_R": [-46, -10], "arm_L": [-20, 14], "head": [4, 0, -12]},
+	]],
+	"fill": [1.5, false, [
+		{"arm": [-62, -10], "spine": [40, 0], "head": [18, 0]},
+		{"arm": [-56, -10], "spine": [44, 0], "head": [20, 0]},
+		{"arm": [-56, -10], "spine": [44, 0], "head": [20, 0]},
+		{"arm": [-80, -12], "spine": [18, 0], "head": [6, 0]},
+		{"arm": [-70, -12], "spine": [4, 0], "head": [-2, 0, 8]},
 	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},

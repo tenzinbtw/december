@@ -61,19 +61,11 @@ func _area_setup() -> void:
 	_build_walls()
 
 
-## The townsfolk (dialogue/marakkis.txt). Face: degrees, 0 = looking north, 90 = west, -90 = east.
-const PEOPLE := [
-	{"id": "merchant", "name": "Merchant", "model": "camel_merchant", "at": Vector3(16, 0, -2.2), "face": 180},
-	{"id": "herbalist", "name": "Herbalist", "model": "fennec_spiceseller", "at": Vector3(6, 0, 2.2), "face": 0},
-	{"id": "waterman", "name": "Waterman", "model": "gecko_waterseller", "at": Vector3(-24, 0, 21), "face": 20},
-	{"id": "gatekeeper", "name": "Gatekeeper", "model": "jackal_guard", "at": Vector3(33, 0, -3.5), "face": -90},
-	{"id": "seer", "name": "Seer", "model": "oryx_fortuneteller", "at": Vector3(-38, 0, -6), "face": -70},
-	{"id": "youngster", "name": "Youngster", "model": "meerkat_kid", "at": Vector3(-25, 0, -28), "face": 180},
-]
+## The townsfolk, their jobs and the market's set dressing: see marakkis_life.gd.
 
 
 func _area_after_ground() -> void:
-	AmbientNPCs.spawn(self, PEOPLE)
+	MarakkisLife.spawn(self)
 
 
 func _area_ambience() -> void:
@@ -93,6 +85,8 @@ func _start() -> void:
 		if a.begins_with("--bazaar-capture="):
 			var c: Node = load("res://scripts/bazaar_capture.gd").new()
 			add_child(c)
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())
 
 
 ## The fog on the east road leads to Valxendo Keep.
@@ -127,3 +121,16 @@ func _build_walls() -> void:
 			Vector2(76, 22), Vector2(32, 22), Vector2(32, 56), Vector2(-112, 56)]
 	for i in outline.size():
 		add.call(outline[i], outline[(i + 1) % outline.size()])
+
+
+
+## Screenshot tour / NPC check for scripts/area_capture.gd (dev only): -- --area-capture=DIR [--cams=file.json] [--npc-check]
+func capture_plan() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cams="):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("--cams=")))
+			for c: Array in d.get("cams", []):
+				c[1] = Vector3(c[1][0], c[1][1], c[1][2])
+				c[2] = Vector3(c[2][0], c[2][1], c[2][2])
+			return d
+	return {"cams": [["cam_square", Vector3(-5, 14, 14), Vector3(-25, 0, -8)]], "views": []}

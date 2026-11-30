@@ -10,6 +10,16 @@
 #    Gatekeeper  jackal guard with a spear, at the east gate          (M, tall)
 #    Seer        oryx fortune teller in a purple gown, on the square  (F)
 #    Youngster   meerkat girl, the elder's granddaughter              (F, tiny)
+#  Added 2026-11-30 (scripts/marakkis_life.gd places everyone, new models in assets/characters/<species>/):
+#    Tea Seller     hoopoe, pours tea at the corner by the souk mouth  (F)
+#    Old Timer      vulture in a red head-wrap, sipping tea there      (M)
+#    Lantern Seller sand cat in a fez, polishing lanterns in the souk  (M)
+#    Fruit Seller   mongoose in a blue head-wrap, at a square stall    (F)
+#    Scribe         ibis with glasses, at his desk below the hall      (M, tall)
+#    Drummer        rock hyrax in a fez, drumming by the obelisk       (M, small)
+#    Porter         aardvark with a pack, walks in from the east road  (M)
+#    Shopper        caracal, does her rounds through the souk          (F)
+#    Runner         jerboa boy, plays chase with the Youngster         (M, tiny)
 #  The names are only labels. Renaming one means changing its entry in
 #  bazaar_area.gd too (tell Claude), so the name plate finds their face.
 # ============================================================================
@@ -21,6 +31,15 @@ voice: Waterman | pitch: 1.1 | timbre: buzzy
 voice: Gatekeeper | pitch: 0.8 | timbre: buzzy
 voice: Seer | pitch: 0.95 | timbre: soft
 voice: Youngster | pitch: 1.75 | timbre: chirpy
+voice: Tea Seller | pitch: 1.35 | timbre: chirpy
+voice: Old Timer | pitch: 0.7 | timbre: buzzy
+voice: Lantern Seller | pitch: 1.05 | timbre: soft
+voice: Fruit Seller | pitch: 1.3 | timbre: soft
+voice: Scribe | pitch: 0.9 | timbre: soft
+voice: Drummer | pitch: 1.15 | timbre: buzzy
+voice: Porter | pitch: 0.85 | timbre: soft
+voice: Shopper | pitch: 1.25 | timbre: soft
+voice: Runner | pitch: 1.9 | timbre: chirpy
 
 === merchant_first | talk: merchant | needs: !met_merchant | sets: met_merchant
 Merchant [happy]: (PLACEHOLDER) Welcome, welcome! Finest rugs in Marakkis. Feel this weave!
@@ -67,3 +86,32 @@ Youngster [happy]: (PLACEHOLDER) You're not grumpy. You're just spiky.
 
 === youngster_idle | talk: youngster
 Youngster [happy]: (PLACEHOLDER) Grandma's in the big hall. She knows EVERYTHING.
+
+=== tea_seller_idle | talk: tea seller
+Tea Seller [happy]: (PLACEHOLDER) Mint tea, sweet as you like! Watch the pour, watch the pour...
+Tea Seller [neutral]: (PLACEHOLDER) Higher pour, better foam. Everyone knows that.
+
+=== old_timer_idle | talk: old timer
+Old Timer [neutral]: (PLACEHOLDER) Forty years I've sat in this corner. The tea's never once been on time.
+
+=== lantern_seller_idle | talk: lantern seller
+Lantern Seller [happy]: (PLACEHOLDER) Brass, glass, every colour of the sunset. Hold one up to the light!
+
+=== fruit_seller_idle | talk: fruit seller
+Fruit Seller [happy]: (PLACEHOLDER) Dates! Figs! Melons as big as your head! Bigger, actually.
+
+=== scribe_idle | talk: scribe
+Scribe [inquisitive]: (PLACEHOLDER) Name? Business? Reason for being a hedgehog? Everything goes in the ledger.
+
+=== drummer_idle | talk: drummer
+Drummer [happy]: (PLACEHOLDER) Doum, tek-tek, doum! A coin in the bowl keeps the beat going.
+
+=== porter_idle | talk: porter
+Porter [sad]: (PLACEHOLDER) All the way from the east road with this lot. Mind out, mind out.
+
+=== shopper_idle | talk: shopper
+Shopper [inquisitive]: (PLACEHOLDER) Have you seen the price of saffron today? Daylight robbery.
+
+=== runner_idle | talk: runner
+Runner [happy]: (PLACEHOLDER) Can't stop, she's IT! Round the pool, round the pool!
+
