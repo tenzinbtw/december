@@ -21,6 +21,9 @@ extends RefCounted
 ##   load        bent over a mortar tube, dropping a round in
 ##   binoculars  both paws up at the face, looking out (the scout on the tower)
 ##   gesture     talking with one paw, nodding (J. Otter pleading his case, the fox sentry)
+## Downtown, the pig boss's door (2026-11-30):
+##   crossed     big arms folded across the chest, eyes slowly sweeping the street (her bear bouncers)
+##   loom        arms still folded, leaning in and glaring down (a bouncer while Joshpyn talks to him)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -62,6 +65,19 @@ const CLIPS := {
 		{"arm_R": [-52, -2], "arm_L": [-6, 6], "head": [2, 0, 6]},
 		{"arm_R": [-12, 4], "arm_L": [-6, 6], "head": [0, 0]},
 		{"arm_R": [-12, 4], "arm_L": [-6, 6], "head": [3, 0]},
+	]],
+	"crossed": [1.2, false, [
+		{"arm": [-74, 40], "spine": [-4, 0], "head": [-2, 0, 0]},
+		{"arm": [-74, 40], "spine": [-4, 0], "head": [-2, 0, 0]},
+		{"arm": [-74, 40], "spine": [-4, 0, 4], "head": [-2, 0, 14]},
+		{"arm": [-74, 40], "spine": [-4, 0, 4], "head": [-2, 0, 14]},
+		{"arm": [-74, 40], "spine": [-4, 0], "head": [-2, 0, 0]},
+		{"arm": [-74, 40], "spine": [-4, 0, -4], "head": [-2, 0, -14]},
+		{"arm": [-74, 40], "spine": [-4, 0, -4], "head": [-2, 0, -14]},
+	]],
+	"loom": [1.0, false, [
+		{"arm": [-74, 40], "spine": [8, 0], "head": [12, 0]},
+		{"arm": [-74, 40], "spine": [9, 0], "head": [14, 0, 4]},
 	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
