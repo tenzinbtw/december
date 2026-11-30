@@ -85,6 +85,10 @@ Private [happy]: (PLACEHOLDER) Bye! Don't sleep on the beach!
 === corporal_waiting | talk: corporal
 Corporal [angry]: (PLACEHOLDER) Gold sea shell. Then you can go up.
 
+=== soldiers_sneak
+Corporal [angry]: (PLACEHOLDER) Oi! Not so fast. Nobody goes up without paying the fine.
+Private [inquisitive]: (PLACEHOLDER) One gold sea shell. Back you go.
+
 === private_waiting | talk: private
 Private [inquisitive]: (PLACEHOLDER) Have you looked on the sand? Shells wash up all the time.
 

@@ -51,7 +51,10 @@ radius = 0.4
 height = 1.4
 
 [sub_resource type="BoxShape3D" id="StairBlockShape"]
-size = Vector3(3.8, 5, 0.4)
+size = Vector3(3.2, 6, 0.6)
+
+[sub_resource type="BoxShape3D" id="StairFootShape"]
+size = Vector3(5, 3, 2.4)
 
 [sub_resource type="BoxShape3D" id="CheckpointShape"]
 size = Vector3(4.6, 3, 1.8)
@@ -201,7 +204,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, 6)
 
 [node name="StairBlock" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 10.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, 13.2)
 collision_layer = 8
 collision_mask = 0
 
@@ -215,6 +218,14 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StairsCheckpoint"]
 shape = SubResource("CheckpointShape")
+
+[node name="StairFoot" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 11.8)
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StairFoot"]
+shape = SubResource("StairFootShape")
 
 [node name="FogWall" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 20)
