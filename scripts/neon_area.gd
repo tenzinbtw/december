@@ -216,8 +216,32 @@ const PEOPLE := [
 ]
 
 
+## The boss's family on the Golden Snout's forecourt (dialogue/downtown.txt): her nine piglets and
+## her three bear bouncers. AreaNPCs format (models in assets/characters/<id>/); "y": 3 drops them
+## from under the marquee canopy. The casino doors face west at x 8, z -80; red carpet x 5..8.
+const FAMILY := [
+	# her bears: the big one in the doorway, one each side of the velvet ropes, arms folded
+	{"id": "bear-head-bouncer", "name": "Head Bouncer", "x": 7.3, "z": -80.0, "look": [0.0, -80.0], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
+	{"id": "bear-muscle", "name": "Muscle", "x": 6.7, "z": -76.7, "look": [0.0, -77.4], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
+	{"id": "bear-heavy", "name": "Heavy", "x": 6.7, "z": -83.3, "look": [0.0, -82.6], "anim": "crossed", "talk_anim": "loom", "y": 3.0},
+	# the two eldest at the mouth of the red carpet, like they own it
+	{"id": "piglet-heir", "name": "Eldest Son", "x": 4.5, "z": -77.0, "look": [2.0, -79.0], "y": 3.0},
+	{"id": "piglet-eldest-daughter", "name": "Eldest Daughter", "x": 4.5, "z": -83.0, "look": [2.4, -81.0], "y": 3.0},
+	# the twins chatting on the pavement south of the forecourt; the bookish one doing the sums by the wall
+	{"id": "piglet-twin-ace", "name": "Twin Ace", "x": 4.0, "z": -71.2, "look": [4.0, -72.4], "anim": "chat", "y": 3.0},
+	{"id": "piglet-twin-deuce", "name": "Twin Deuce", "x": 4.0, "z": -72.4, "look": [4.0, -71.2], "anim": "chat", "y": 3.0},
+	{"id": "piglet-bookish", "name": "Bookish Son", "x": 7.2, "z": -72.2, "look": [5.0, -73.0], "y": 3.0},
+	# the rebel sulking in the north corner; the little ones (and the baby) by the north pig statue
+	{"id": "piglet-rebel", "name": "Rebel Daughter", "x": 7.3, "z": -88.4, "look": [4.0, -87.0], "y": 3.0},
+	{"id": "piglet-little-daughter", "name": "Little Daughter", "x": 5.6, "z": -87.0, "look": [3.0, -86.0], "anim": "cheer", "y": 3.0},
+	{"id": "piglet-little-son", "name": "Little Son", "x": 4.6, "z": -88.3, "look": [5.6, -87.0], "y": 3.0},
+	{"id": "piglet-baby", "name": "Baby", "x": 5.4, "z": -89.1, "look": [5.4, -87.0], "anim": "sit", "talk_anim": "sit", "turn": false, "y": 3.0},
+]
+
+
 func _area_after_ground() -> void:
 	AmbientNPCs.spawn(self, PEOPLE)
+	AreaNPCs.spawn(self, FAMILY)
 
 
 func _area_ambience() -> void:

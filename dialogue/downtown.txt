@@ -66,3 +66,122 @@ Busker [inquisitive]: (PLACEHOLDER) You want a song? I only know songs about rai
 
 === busker_idle | talk: busker
 Busker [happy]: (PLACEHOLDER) La la la... rain on the roof... la la...
+
+# ============================================================================
+#  THE BOSS'S FAMILY at the Golden Snout's doors (scripts/neon_area.gd, FAMILY)
+#  Her nine piglets and her three bear bouncers. Names are only role labels:
+#  renaming one means changing its "name" in FAMILY too (tell Claude).
+#    Head Bouncer     grizzly, black suit, shades, earpiece, scar      (M, huge)
+#    Muscle           black bear, leather jacket, gold chain, torn ear (M, huge)
+#    Heavy            polar bear, black tank, tattoos, scar            (M, biggest)
+#    Eldest Son       slick hair, pinstripe suit, wants the business   (M)
+#    Eldest Daughter  red sequin dress, shades + hoops like mum        (F)
+#    Twin Ace         purple tracksuit                                 (M)
+#    Twin Deuce       teal tracksuit, cap backwards                    (M)
+#    Rebel Daughter   pink mohawk, leather jacket                      (F)
+#    Bookish Son      glasses, argyle vest, the family's ledger        (M)
+#    Little Daughter  pink frilly dress, pigtails, tiara               (F)
+#    Little Son       red hoodie with the family diamond, soda         (M)
+#    Baby             yellow onesie, sits on the forecourt             (M)
+# ============================================================================
+
+voice: Head Bouncer | pitch: 0.5 | timbre: buzzy
+voice: Muscle | pitch: 0.55 | timbre: buzzy
+voice: Heavy | pitch: 0.45 | timbre: soft
+voice: Eldest Son | pitch: 1.15 | timbre: soft
+voice: Eldest Daughter | pitch: 1.35 | timbre: soft
+voice: Twin Ace | pitch: 1.5 | timbre: chirpy
+voice: Twin Deuce | pitch: 1.45 | timbre: chirpy
+voice: Rebel Daughter | pitch: 1.3 | timbre: buzzy
+voice: Bookish Son | pitch: 1.4 | timbre: soft
+voice: Little Daughter | pitch: 1.75 | timbre: chirpy
+voice: Little Son | pitch: 1.7 | timbre: chirpy
+voice: Baby | pitch: 2.0 | timbre: chirpy
+
+=== head_bouncer_first | talk: head bouncer | needs: !met_head_bouncer | sets: met_head_bouncer
+Head Bouncer [neutral]: (PLACEHOLDER) ...
+Joshpyn [inquisitive]: (PLACEHOLDER) Um. Is this the way in?
+Head Bouncer [angry]: (PLACEHOLDER) This is the way OUT. For you.
+Head Bouncer [neutral]: (PLACEHOLDER) Nobody sees the boss without an invitation. Move along, little spiky.
+
+=== head_bouncer_idle | talk: head bouncer
+Head Bouncer [neutral]: (PLACEHOLDER) Still here? Keep walking.
+
+=== muscle_first | talk: muscle | needs: !met_muscle | sets: met_muscle
+Muscle [angry]: (PLACEHOLDER) You're standing on the carpet. Nobody stands on the carpet.
+Joshpyn [sad]: (PLACEHOLDER) Sorry! Sorry.
+Muscle [neutral]: (PLACEHOLDER) The last guy who touched the ropes lost an ear. ...Wasn't my ear, before you ask.
+
+=== muscle_idle | talk: muscle
+Muscle [neutral]: (PLACEHOLDER) Off the carpet.
+
+=== heavy_first | talk: heavy | needs: !met_heavy | sets: met_heavy
+Heavy [neutral]: (PLACEHOLDER) ...
+Heavy [neutral]: (PLACEHOLDER) ......
+Joshpyn [surprised]: (PLACEHOLDER) (He hasn't blinked once.)
+
+=== heavy_idle | talk: heavy
+Heavy [angry]: (PLACEHOLDER) Hrrnnh.
+
+=== eldest_son_first | talk: eldest son | needs: !met_eldest_son | sets: met_eldest_son
+Eldest Son [neutral]: (PLACEHOLDER) You know whose casino this is? My mother's. And one day, mine.
+Eldest Son [happy]: (PLACEHOLDER) Remember my face, hedgehog. You'll be paying me rent.
+
+=== eldest_son_idle | talk: eldest son
+Eldest Son [inquisitive]: (PLACEHOLDER) Do you think the suit says "heir"? It should say "heir".
+
+=== eldest_daughter_first | talk: eldest daughter | needs: !met_eldest_daughter | sets: met_eldest_daughter
+Eldest Daughter [neutral]: (PLACEHOLDER) Ugh. Don't drip on my dress.
+Eldest Daughter [inquisitive]: (PLACEHOLDER) Mum's shades, mum's hoops... I'm basically running this place already.
+
+=== eldest_daughter_idle | talk: eldest daughter
+Eldest Daughter [neutral]: (PLACEHOLDER) Shoo, darling.
+
+=== twin_ace_first | talk: twin ace | needs: !met_twin_ace | sets: met_twin_ace
+Twin Ace [happy]: (PLACEHOLDER) I'm Ace. That's Deuce. I'm the older one.
+Twin Ace [inquisitive]: (PLACEHOLDER) By four minutes. Four whole minutes.
+
+=== twin_ace_idle | talk: twin ace
+Twin Ace [happy]: (PLACEHOLDER) Bet you can't tell us apart. ...Okay, the hats. But apart from the hats.
+
+=== twin_deuce_first | talk: twin deuce | needs: !met_twin_deuce | sets: met_twin_deuce
+Twin Deuce [neutral]: (PLACEHOLDER) Don't listen to Ace. Four minutes doesn't count.
+Twin Deuce [inquisitive]: (PLACEHOLDER) Hey. Wanna bet on something? Anything. I'm bored.
+
+=== twin_deuce_idle | talk: twin deuce
+Twin Deuce [neutral]: (PLACEHOLDER) Heads or tails? Doesn't matter. I always win. House rules.
+
+=== rebel_daughter_first | talk: rebel daughter | needs: !met_rebel_daughter | sets: met_rebel_daughter
+Rebel Daughter [angry]: (PLACEHOLDER) What. You want an autograph from the casino princess?
+Rebel Daughter [sad]: (PLACEHOLDER) I'm not going in there. Chips, chains, chandeliers. So boring.
+
+=== rebel_daughter_idle | talk: rebel daughter
+Rebel Daughter [neutral]: (PLACEHOLDER) If you see a band playing anywhere in this city, tell me.
+
+=== bookish_son_first | talk: bookish son | needs: !met_bookish_son | sets: met_bookish_son
+Bookish Son [inquisitive]: (PLACEHOLDER) Hm? Oh. I keep the family books. Every chip in, every chip out.
+Bookish Son [neutral]: (PLACEHOLDER) The house always wins. I've checked. Many times.
+
+=== bookish_son_idle | talk: bookish son
+Bookish Son [neutral]: (PLACEHOLDER) Carry the seven... no, the nine...
+
+=== little_daughter_first | talk: little daughter | needs: !met_little_daughter | sets: met_little_daughter
+Little Daughter [happy]: (PLACEHOLDER) Hi hi hi! I'm a princess! Mummy says so!
+Little Daughter [inquisitive]: (PLACEHOLDER) Are you a hedgehog or a pincushion?
+
+=== little_daughter_idle | talk: little daughter
+Little Daughter [happy]: (PLACEHOLDER) Bow to the princess! Bow!
+
+=== little_son_first | talk: little son | needs: !met_little_son | sets: met_little_son
+Little Son [happy]: (PLACEHOLDER) The big bears let me ride on their shoulders. Not you though.
+Little Son [inquisitive]: (PLACEHOLDER) You want some of my soda? ...Too bad, it's mine.
+
+=== little_son_idle | talk: little son
+Little Son [neutral]: (PLACEHOLDER) *slurrrp*
+
+=== baby_first | talk: baby | needs: !met_baby | sets: met_baby
+Baby [surprised]: (PLACEHOLDER) Ba!
+Baby [happy]: (PLACEHOLDER) Babababa! Oink!
+
+=== baby_idle | talk: baby
+Baby [inquisitive]: (PLACEHOLDER) Ba?
