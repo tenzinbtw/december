@@ -16,6 +16,14 @@ voice: Welder | pitch: 0.8 | timbre: buzzy
 voice: Scrapper | pitch: 1.45 | timbre: chirpy
 voice: Pipe Fitter | pitch: 0.9 | timbre: soft
 voice: Junk Trader | pitch: 1.2 | timbre: chirpy
+voice: Tinkerer | pitch: 1.35 | timbre: soft
+voice: Stacker Bot | pitch: 1.9 | timbre: buzzy | volume: 0.7
+voice: Sweeper Bot | pitch: 2.1 | timbre: buzzy | volume: 0.7
+voice: Baler Bot | pitch: 1.6 | timbre: buzzy | volume: 0.7
+voice: Hauler Bot | pitch: 1.75 | timbre: buzzy | volume: 0.7
+voice: Fetch Bot | pitch: 2.2 | timbre: chirpy | volume: 0.7
+voice: Sleepy Bot | pitch: 1.5 | timbre: soft | volume: 0.6
+voice: Broken Bot | pitch: 1.3 | timbre: buzzy | volume: 0.6
 
 # --- Dockhand (the bulldog in the hi-vis vest on the quay) ---
 
@@ -71,3 +79,40 @@ Junk Trader [inquisitive]: (PLACEHOLDER) What have you got for trade, little spi
 === junk_trader_again | talk: junk trader
 Junk Trader [neutral]: (PLACEHOLDER) Come back with something shiny.
 
+
+# --- The Tinkerer (the raccoon leader, at his bench in the FIX-IT workshop) ---
+
+=== tinkerer_first | talk: tinkerer | needs: !met_tinkerer | sets: met_tinkerer
+Tinkerer [surprised]: (PLACEHOLDER) Mind the parts! Everything on that floor is somebody's arm.
+Tinkerer [happy]: (PLACEHOLDER) The bots? Built every one of them. They do the jobs nobody else wants.
+Tinkerer [inquisitive]: (PLACEHOLDER) You're not from round here, are you. Hold still, I want a look at you.
+
+=== tinkerer_again | talk: tinkerer
+Tinkerer [neutral]: (PLACEHOLDER) If it's broken, bring it here. If it's not broken, give it time.
+
+# --- The scrap robots (the raccoon built them; they only beep) ---
+
+=== stacker_bot | talk: stacker bot
+Stacker Bot [happy]: (PLACEHOLDER) Bweep! Bwoop-bwoop.
+Joshpyn [inquisitive]: (PLACEHOLDER) Didn't you just move those crates over here?
+Stacker Bot [neutral]: (PLACEHOLDER) Bwee.
+
+=== sweeper_bot | talk: sweeper bot
+Sweeper Bot [surprised]: (PLACEHOLDER) Bip! Bip-bip!
+Sweeper Bot [angry]: (PLACEHOLDER) Brrrt. (It sweeps right over your feet.)
+
+=== baler_bot | talk: baler bot
+Baler Bot [neutral]: (PLACEHOLDER) Krrrnch. Bwomp.
+
+=== hauler_bot | talk: hauler bot
+Hauler Bot [inquisitive]: (PLACEHOLDER) Bwoo? (It holds the bale out to you, then thinks better of it.)
+
+=== fetch_bot | talk: fetch bot
+Fetch Bot [happy]: (PLACEHOLDER) Dee-dee-dee! Bwip!
+
+=== sleepy_bot | talk: sleepy bot
+Sleepy Bot [sad]: (PLACEHOLDER) ...zzzt. ...zzzt.
+
+=== broken_bot | talk: broken bot
+Broken Bot [sad]: (PLACEHOLDER) Bw... oo... (A spring pings out of it.)
+Mechanic [angry]: (PLACEHOLDER) Don't poke him! He's had a rough week.
