@@ -486,6 +486,8 @@ const PINK_SHELL_DESC := "(PLACEHOLDER) A little pink shell from the Beach Kid, 
 const PINK_SHELL_ICON := preload("res://assets/props/pink_shell/icon_pink_shell.png")
 
 
+var _moat_auto_failed := false   # dev autopilot only
+
 ## "@ moat_game": the moat game (scripts/moat_game.gd). Switches on won_moat if
 ## all three rounds are done. A retry carries on from the round that went wrong.
 func cue_moat_game(_args: Array) -> void:
@@ -495,8 +497,9 @@ func cue_moat_game(_args: Array) -> void:
 		if a.begins_with("--moat-auto="):   # dev autopilot: --moat-auto=speed[,fail_round]
 			var v := a.get_slice("=", 1).split(",")
 			g.auto_speed = float(v[0])
-			if v.size() > 1 and int(flags.get("moat_round", 0)) == 0:
+			if v.size() > 1 and not _moat_auto_failed:
 				g.auto_fail_round = int(v[1]) - 1   # only on the first go
+				_moat_auto_failed = true
 	add_child(g)
 	var done: int = await g.play(int(flags.get("moat_round", 0)))
 	g.queue_free()
