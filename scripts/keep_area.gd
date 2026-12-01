@@ -74,6 +74,7 @@ const PEOPLE := [
 
 func _area_after_ground() -> void:
 	AmbientNPCs.spawn(self, PEOPLE)
+	KeepGuards.spawn(self)
 
 
 func _area_ambience() -> void:
@@ -95,6 +96,21 @@ func _start() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--keep-capture="):
 			add_child(load("res://scripts/keep_capture.gd").new())
+		if a.begins_with("--area-capture="):
+			add_child(load("res://scripts/area_capture.gd").new())   # --npc-check: every NPC's portrait
+
+
+## Screenshot tour for scripts/area_capture.gd (dev only): `-- --area-capture=DIR [--npc-check]`.
+func capture_plan() -> Dictionary:
+	return {"cams": [
+		["guards_courtyard", Vector3(0, 5, 22), Vector3(0, 1.5, 4)],
+		["guards_gate", Vector3(0, 2.5, 17), Vector3(0, 1.5, 26)],
+		["guards_terrace", Vector3(0, 6.8, 3), Vector3(0, 5.2, -8)],
+		["guards_keep_roof", Vector3(0, 9, -1), Vector3(0, 17, -12)],
+		["guards_wall_walk", Vector3(-6, 11, 18), Vector3(-17, 8, 26)],
+		["guards_wall_from_meadow", Vector3(-15, 5, 42), Vector3(-17, 8.5, 26)],
+		["guards_training", Vector3(-22, 2.5, 10), Vector3(-25.5, 1, 4)],
+	]}
 
 
 ## The fog on the south road leads back to Downtown Vancouver.
