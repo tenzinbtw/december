@@ -21,13 +21,15 @@ extends Node
 ##   @ tenturong_leaves    Tenturong walks off toward the stairs and is gone
 ##   @ sleep_until_morning fade out on the beach chair, wake up in Lone Cove the next morning
 ##   @ take_item Gold Sea Shell   remove an item from Joshpyn's items (by its name)
+##   @ buy Kelp Chips      pay beads for a snack (scripts/snacks.gd): sets the flag
+##                         "bought" if he could pay, "cant_afford" if not
 ##
 ## An area script can add its own: "@ eel_shock" calls cue_eel_shock(args) on the
 ## area if it has one (see beach_day_area.gd: shell_game, eel_shock,
 ## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy"]
 
 @onready var game: Node3D = get_parent()
 
@@ -102,11 +104,27 @@ func run(cue: String, args: Array) -> void:
 					game.inventory.remove_at(i)
 					break
 			game._update_items()
+		"buy": _buy(" ".join(args))
 		_:
 			if game.has_method("cue_" + cue):
 				await game.call("cue_" + cue, args)
 			else:
 				push_warning("Unknown cue '@ %s' in dialogue file" % cue)
+
+
+## "@ buy <snack>": pay for it in beads and put it in his items.
+func _buy(item_name: String) -> void:
+	var s: Dictionary = Snacks.MENU.get(item_name, {})
+	if s.is_empty():
+		push_warning("@ buy: nothing called '%s' in scripts/snacks.gd" % item_name)
+		return
+	var ok := GameState.spend_beads(int(s.price))
+	game.flags["bought"] = ok
+	game.flags["cant_afford"] = not ok
+	if ok:
+		Sound.play("pickup")
+		game.inventory.append({"name": item_name, "description": s.description, "icon": s.icon})
+		game._update_items()
 
 
 # ------------------------------------------------------------ first person

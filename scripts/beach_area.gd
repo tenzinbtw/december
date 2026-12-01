@@ -206,7 +206,9 @@ func _intro() -> void:
 	# first-person opening; everything it does is driven by the "intro" block
 	# in the dialogue file (its @ lines are handled in scripts/cues.gd)
 	items_label.hide()
+	bead_hud.hide()
 	cues.begin_first_person()
 	await play_block("intro")
 	cues.end_first_person()   # safety net if the block forgot "@ stand_up"
 	items_label.show()
+	bead_hud.show()
