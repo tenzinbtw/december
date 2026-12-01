@@ -25,6 +25,15 @@ func take_bead(id: String, value: int) -> bool:
 	beads_changed.emit(beads, value)
 	return true
 
+
+## Pay `price` beads. False (and nothing taken) if he hasn't got that many.
+func spend_beads(price: int) -> bool:
+	if price > beads:
+		return false
+	beads -= price
+	beads_changed.emit(beads, -price)
+	return true
+
 var changing := false
 var _layer: CanvasLayer
 var _bg: ColorRect

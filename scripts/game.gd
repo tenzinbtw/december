@@ -350,8 +350,9 @@ func _show_beads() -> void:
 
 func _on_beads_changed(_total: int, added: int) -> void:
 	_show_beads()
-	_bead_plus.text = "+%d" % added
-	_bead_plus.add_theme_color_override("font_color", Bead.VALUES.get(added, Color.WHITE).lightened(0.3))
+	_bead_plus.text = "%+d" % added
+	var col: Color = Bead.VALUES.get(added, Color(1, 0.55, 0.5) if added < 0 else Color.WHITE)
+	_bead_plus.add_theme_color_override("font_color", col.lightened(0.3))
 	_bead_plus.position.x = 24.0 + _bead_label.get_minimum_size().x
 	_bead_plus.position.y = 17
 	_bead_plus.modulate.a = 1.0

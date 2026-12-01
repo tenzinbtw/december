@@ -244,8 +244,10 @@ Fisherman [sad]: (PLACEHOLDER) Still nothing. Must be the tide.
 # --- Snack Vendor (the walrus with the striped tee and the boater) ---
 # He's the one who explains beads, the money. The game itself handles beads:
 # green = 1, blue = 5, yellow = 10, walk over one to pick it up, each one only
-# once. Where they lie is the PLACES table in scripts/beads.gd. (Nothing sells
-# for beads yet, his snacks included.)
+# once. Where they lie is the PLACES table in scripts/beads.gd.
+# His stand sells snacks for beads: "@ buy <name>" pays for one (names, prices
+# and descriptions are in scripts/snacks.gd; keep the menu lines below in step).
+# After it, the flag "bought" is on if Joshpyn could pay, "cant_afford" if not.
 
 === snack_vendor_first | talk: snack vendor | needs: !met_snack_vendor | sets: met_snack_vendor
 Snack Vendor [happy]: (PLACEHOLDER) Snacks! Cold drinks! Beads only, no credit!
@@ -257,12 +259,43 @@ Snack Vendor [surprised]: (PLACEHOLDER) Beads! Money! You've never seen a bead? 
 Snack Vendor [neutral]: (PLACEHOLDER) Little glowing ones. They turn up all over the place. Walk over one and it's yours.
 Snack Vendor [inquisitive]: (PLACEHOLDER) Green's worth one. Blue's worth five. Yellow's worth ten, and you won't find many of those lying in the middle of the road.
 Snack Vendor [happy]: (PLACEHOLDER) And once a bead's picked up, that's it. Nobody finds the same bead twice. So keep your eyes open.
-Snack Vendor [neutral]: (PLACEHOLDER) Come back with a pocketful and we'll talk snacks.
+-> snack_menu
 
 === snack_vendor_again | talk: snack vendor
-Snack Vendor [neutral]: (PLACEHOLDER) Got beads yet?
+Snack Vendor [happy]: (PLACEHOLDER) Back again! What'll it be?
+-> snack_menu
+
+=== snack_menu
+Snack Vendor [neutral]: (PLACEHOLDER) Kelp Chips, three beads. Sea Pop, five. Clam Bun, ten.
+? Kelp Chips (3 beads) -> buy_kelp_chips
+? Sea Pop (5 beads) -> buy_sea_pop
+? Clam Bun (10 beads) -> buy_clam_bun
 ? What are beads again? -> snack_vendor_beads
-? Not yet. -> end
+? Nothing, thanks. -> snack_goodbye
+
+=== buy_kelp_chips
+@ buy Kelp Chips
+-> snack_sold | needs: bought
+-> snack_too_poor
+
+=== buy_sea_pop
+@ buy Sea Pop
+-> snack_sold | needs: bought
+-> snack_too_poor
+
+=== buy_clam_bun
+@ buy Clam Bun
+-> snack_sold | needs: bought
+-> snack_too_poor
+
+=== snack_sold
+Snack Vendor [happy]: (PLACEHOLDER) Pleasure doing business! Don't eat it all at once.
+
+=== snack_too_poor
+Snack Vendor [sad]: (PLACEHOLDER) You're a few beads short, kid. Go have a look around.
+
+=== snack_goodbye
+Snack Vendor [neutral]: (PLACEHOLDER) Suit yourself. I'm here all day.
 
 # --- Beach Kid (the little penguin with the pail) ---
 

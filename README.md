@@ -46,7 +46,9 @@ Those poses (`sit`, `fish`, `dig`, `lookout`) are built in code from the townsfo
 Beads lie around every area except night Lone Cove: green = 1, blue = 5, yellow = 10. Walk
 over one to pick it up; the total shows top left under the items. Each bead can only be picked
 up once (they stay gone when you come back to an area). The walrus Snack Vendor on daytime Lone
-Cove explains them (`dialogue/beach_day.txt`). Nothing costs beads yet.
+Cove explains them (`dialogue/beach_day.txt`) and sells snacks for them: Kelp Chips 3, Sea Pop 5,
+Clam Bun 10 (placeholders in `scripts/snacks.gd`; the dialogue buys one with `@ buy <name>`).
+Snacks just go into his items for now.
 Where they lie is the `PLACES` table at the top of `scripts/beads.gd` (`[x, y, z, value]` per
 bead, one list per scene file). `tools/bead_scan.gd` picked the spots: run an area's scene with
 `-- --bead-scan=12` to print fresh ones, or `-- --bead-shots=<folder>` to screenshot every bead.
