@@ -10,6 +10,12 @@
 #    Smith    badger blacksmith in a leather apron                                    (F, stocky)
 #    Bard     goat with a lute and a feathered beret, out by the moat                 (M)
 #    Page     mouse page girl,   runs errands round the courtyard                     (F, tiny)
+#  The wolf king's guard (scripts/keep_guards.gd places them, models in assets/characters/<id>/):
+#    Knight       big fawn mastiff, plumed helmet, red cape, at the top of the grand stair  (M, captain)
+#    Swordsman    shepherd dog, kettle helmet, sword + round shield (door, stair, gate, patrols)  (M)
+#    Swordswoman  husky, same kit, red shield                                               (F)
+#    Archer       corgi (M) and border collie (F) in red tabards and berets, bow + quiver:
+#                 on the south wall walk, on the keep's roof, at the training-yard targets
 #  The names are only labels. Renaming one means changing its entry in
 #  keep_area.gd too (tell Claude), so the name plate finds their face.
 # ============================================================================
@@ -21,6 +27,10 @@ voice: Lady | pitch: 1.15 | timbre: soft
 voice: Smith | pitch: 0.9 | timbre: buzzy
 voice: Bard | pitch: 1.0 | timbre: soft
 voice: Page | pitch: 1.8 | timbre: chirpy
+voice: Knight | pitch: 0.6 | timbre: buzzy
+voice: Swordsman | pitch: 0.85 | timbre: buzzy | volume: 0.7
+voice: Swordswoman | pitch: 1.1 | timbre: buzzy | volume: 0.7
+voice: Archer | pitch: 1.3 | timbre: chirpy | volume: 0.7
 
 === guard_first | talk: guard | needs: !met_guard | sets: met_guard
 Guard [neutral]: (PLACEHOLDER) Halt! Who goes there?
@@ -66,3 +76,44 @@ Page [happy]: (PLACEHOLDER) ...I forgot what it was.
 
 === page_idle | talk: page
 Page [neutral]: (PLACEHOLDER) The king's in the keep, at the top of the big stairs.
+
+# ---------------------------------------------------------------- the guard (PLACEHOLDER)
+
+=== knight_first | talk: knight | needs: !met_knight | sets: met_knight
+Knight [neutral]: (PLACEHOLDER) Stand where you are, stranger. I am captain of the king's guard.
+Knight [inquisitive]: (PLACEHOLDER) Nobody climbs these stairs without the king's leave. Who sent you?
+? (PLACEHOLDER) Nobody sent me. I'm lost. -> knight_lost
+? (PLACEHOLDER) I just want to talk to the king. -> knight_king
+
+=== knight_lost
+Joshpyn [sad]: (PLACEHOLDER) Nobody. I'm lost. I'm trying to get home.
+Knight [neutral]: (PLACEHOLDER) Lost, he says. They all say that. Keep your paws where my archers can see them.
+
+=== knight_king
+Joshpyn [neutral]: (PLACEHOLDER) I just want to talk to the king.
+Knight [angry]: (PLACEHOLDER) Everyone wants to talk to the king. Few are worth his time. Prove you are, and we'll see.
+
+=== knight_idle | talk: knight
+Knight [neutral]: (PLACEHOLDER) The tower has never fallen. Not on my watch.
+
+=== swordsman_first | talk: swordsman | needs: !met_swordsman | sets: met_swordsman
+Swordsman [neutral]: (PLACEHOLDER) Move along. Nothing to see here but a very well guarded castle.
+Joshpyn [inquisitive]: (PLACEHOLDER) Is that sword real?
+Swordsman [angry]: (PLACEHOLDER) Real enough. Move along.
+
+=== swordsman_idle | talk: swordsman
+Swordsman [neutral]: (PLACEHOLDER) Long live the king.
+
+=== swordswoman_first | talk: swordswoman | needs: !met_swordswoman | sets: met_swordswoman
+Swordswoman [inquisitive]: (PLACEHOLDER) You're not from round here. Your spikes aren't regulation.
+Swordswoman [happy]: (PLACEHOLDER) Relax. If the captain wanted you gone, you'd be in the moat by now.
+
+=== swordswoman_idle | talk: swordswoman
+Swordswoman [neutral]: (PLACEHOLDER) Eyes front. Shield up. That's the whole job, really.
+
+=== archer_first | talk: archer | needs: !met_archer | sets: met_archer
+Archer [surprised]: (PLACEHOLDER) Whoa, don't sneak up on an archer!
+Archer [happy]: (PLACEHOLDER) I can hit an apple off a wolf's head from the top of the tower. Haven't been allowed to try yet.
+
+=== archer_idle | talk: archer
+Archer [neutral]: (PLACEHOLDER) Nobody gets across that drawbridge without us seeing them first.
