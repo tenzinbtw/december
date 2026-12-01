@@ -291,8 +291,10 @@ Fisherman [sad]: (PLACEHOLDER) Still nothing. Not while that stork's standing in
 # He's the one who explains beads, the money. The game itself handles beads:
 # green = 1, blue = 5, yellow = 10, walk over one to pick it up, each one only
 # once. Where they lie is the PLACES table in scripts/beads.gd.
-# His stand sells snacks for beads: "@ buy <name>" pays for one (names, prices
-# and descriptions are in scripts/snacks.gd; keep the menu lines below in step).
+# His stand sells snacks for beads. "@ snack_shop" opens the shop screen: every
+# snack with its price, his beads, and Buy buttons (names, prices and
+# descriptions are in scripts/snacks.gd). It sets "bought" if he bought
+# anything. "@ buy <name>" still buys one straight from a line, without the screen.
 # After it, the flag "bought" is on if Joshpyn could pay, "cant_afford" if not.
 
 === snack_vendor_first | talk: snack vendor | needs: !met_snack_vendor | sets: met_snack_vendor
@@ -312,13 +314,16 @@ Snack Vendor [happy]: (PLACEHOLDER) Back again! What'll it be?
 -> snack_menu
 
 === snack_menu
-Snack Vendor [neutral]: (PLACEHOLDER) Kelp Chips, three beads. Sea Pop, five. Clam Bun, ten.
-? Kelp Chips (3 beads) -> buy_kelp_chips
-? Sea Pop (5 beads) -> buy_sea_pop
-? Clam Bun (10 beads) -> buy_clam_bun
+Snack Vendor [neutral]: (PLACEHOLDER) Have a look. Everything's priced up.
+? Let's see the snacks. -> snack_shop
 ? Swap the Pink Shell -> trade_pink_shell | needs: has_pink_shell
 ? What are beads again? -> snack_vendor_beads
 ? Nothing, thanks. -> snack_goodbye
+
+=== snack_shop
+@ snack_shop
+-> snack_sold | needs: bought
+-> snack_goodbye
 
 === buy_kelp_chips
 @ buy Kelp Chips

@@ -730,17 +730,22 @@ func _place_stork_ashore() -> void:
 	_give_stork_candy()
 
 
-## The jawbreaker, stuck on the end of his beak. It follows his face every
-## frame (CharacterModel.face_point / face_forward), so it stays on the beak
-## whatever his head is doing.
-func _give_stork_candy() -> void:
+## The jawbreaker, held in his open beak (StorkBeak cuts his beak in two and
+## hinges the bottom half open round it). It rides on his head bone, so it
+## stays in his beak whatever his head is doing.
+const STORK_CANDY_R := 0.06
+var _stork_beak: StorkBeak
+
+func _give_stork_candy(animate := false) -> void:
 	if _stork_candy and is_instance_valid(_stork_candy):
+		if _stork_beak and not animate:
+			_stork_beak.set_open()
 		return
 	_stork_candy = MeshInstance3D.new()
 	_stork_candy.name = "StorkJawbreaker"
 	var sm := SphereMesh.new()
-	sm.radius = 0.06
-	sm.height = 0.12
+	sm.radius = STORK_CANDY_R
+	sm.height = STORK_CANDY_R * 2.0
 	sm.radial_segments = 8
 	sm.rings = 4
 	_stork_candy.mesh = sm
@@ -755,25 +760,27 @@ func _give_stork_candy() -> void:
 	_stork_candy.material_override = m
 	_stork.add_child(_stork_candy)
 	PS1Materials.apply(_stork_candy)
-	_stork_candy.top_level = true
-	get_tree().process_frame.connect(_stick_stork_candy)
-	_stick_stork_candy()
-
-
-## How far in front of / below the middle of his face the beak tip is (m).
-const STORK_BEAK_TIP := Vector2(0.24, -0.16)
-
-func _stick_stork_candy() -> void:
-	if not is_instance_valid(_stork_candy):
-		return
-	var cm := _stork.model as CharacterModel
-	_stork_candy.global_position = cm.face_point() + cm.face_forward() * STORK_BEAK_TIP.x + Vector3(0, STORK_BEAK_TIP.y, 0)
+	_stork_beak = StorkBeak.fit(_stork.model, _stork_candy, STORK_CANDY_R)
+	if _stork_beak == null:
+		push_warning("stork: couldn't find his beak; the jawbreaker floats in front of his face")
+		_stork_candy.top_level = true
+		var cm := _stork.model as CharacterModel
+		_stork_candy.global_position = cm.face_point() + cm.face_forward() * 0.24 + Vector3(0, -0.16, 0)
+	elif animate:
+		await _stork_beak.open()
+	else:
+		_stork_beak.set_open()
 
 
 ## "@ stork_leaves": with the jawbreaker in his beak he wades out of the water
 ## and stands on the sand, out of the fish's way.
 func cue_stork_leaves(_args: Array) -> void:
-	_give_stork_candy()
+	# he opens his beak, the jawbreaker goes in, a moment to enjoy it
+	await _give_stork_candy(true)
+	Sound.play("pickup", 0.0, -6.0)
+	await get_tree().create_timer(0.6, false).timeout
+	if not is_inside_tree():
+		return
 	var from := _stork.global_position
 	var to := STORK_ASHORE
 	to.y = _ground_y(to)

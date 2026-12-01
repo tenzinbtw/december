@@ -17,8 +17,11 @@ extends CharacterBody3D
 @export var dive_speed := 4.6       # forward speed when he launches the dive
 @export var dive_lift := 1.3        # little upward kick so the dive arcs
 @export var slide_friction := 4.0   # how fast the belly slide slows (m/s per s)
-@export var flop_rest := 0.078      # lying flat for a moment before getting up
-@export var getup_time := 0.036   # rest + get-up 4.5x quicker than at first (0.51 s -> 0.11 s)
+## The slide ends once it's slower than this: the last crawl to a stop took
+## 0.15 s and only covered 4 cm, so he pops up instead of inching along.
+@export var slide_stop_speed := 0.6
+@export var flop_rest := 0.033      # lying flat for a moment before getting up
+@export var getup_time := 0.02    # v.0039: rest + get-up 0.11 s -> 0.05 s (was 0.51 s at first)
 ## Ladders: walk into one to grab it, W/S climb, Space lets go.
 @export var climb_speed := 1.9
 
@@ -178,7 +181,7 @@ func _dive_physics(delta: float, dir: Vector3) -> void:
 			velocity.z = _dive_dir.z * _slide_speed
 			velocity.y = -0.5 if is_on_floor() else velocity.y - _gravity * delta
 			move_and_slide()
-			if _slide_speed <= 0.05 or get_slide_collision_count() > 0 and _hit_wall():
+			if _slide_speed <= slide_stop_speed or get_slide_collision_count() > 0 and _hit_wall():
 				dive = Dive.REST
 				_dive_t = 0.0
 		Dive.REST:

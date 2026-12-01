@@ -501,6 +501,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--fish-test"):
 		await _fish_test()
 		return
+	if OS.get_cmdline_user_args().has("--shop-test"):
+		await _shop_test()
+		return
 	if OS.get_cmdline_user_args().has("--phone-scene"):
 		await _phone_scene()
 		return
@@ -852,12 +855,74 @@ func _fish_test() -> void:
 	var sp := stork.global_position
 	await closeup("stork_candy", sp + Vector3(-1.0, 1.3, -1.4), sp + Vector3(0, 1.1, 0))
 	await closeup("stork_candy_side", sp + Vector3(1.4, 1.2, -1.0), sp + Vector3(0, 1.1, 0))
+	var fw: Vector3 = (stork.model as CharacterModel).face_forward()
+	var fp: Vector3 = (stork.model as CharacterModel).face_point()
+	await closeup("stork_beak_profile", fp + fw.cross(Vector3.UP).normalized() * 0.9 + Vector3(0, 0.1, 0), fp + fw * 0.2)
+	await closeup("stork_beak_front", fp + fw * 1.0 + fw.cross(Vector3.UP).normalized() * 0.4 + Vector3(0, 0.15, 0), fp + fw * 0.1)
 	pl.global_position = fisher.global_position + Vector3(1.6, 0.3, 0.6)
 	await wait(0.5)
 	pl.nearest = fisher
 	await press_interact()
 	await _moat_through("fisher", ["How", "fish!", "Later"])
 	print("after fishing: beads ", GameState.beads, " flags ", GameState.flags)
+	get_tree().quit()
+
+
+## The walrus's shop screen: buy what 12 beads will stretch to, then leave.
+func _shop_test() -> void:
+	await wait(0.8)
+	var walrus: NPC = null
+	for o in get_tree().get_nodes_in_group("npc"):
+		if o.npc_id == "snack vendor":
+			walrus = o
+	GameState.earn_beads(12)
+	game.flags["met_snack_vendor"] = true
+	game.player.global_position = walrus.global_position + Vector3(1.0, 0.3, 0.8)
+	await wait(0.5)
+	game.player.nearest = walrus
+	await press_interact()
+	var k := 0
+	while game.busy:
+		await wait(0.25)
+		var shop: SnackShop = game.get_node_or_null("SnackShop")
+		if shop and shop.visible:
+			await wait(0.4)
+			await shot("shop_01_open")
+			shop._move(1)
+			await wait(0.3)
+			await shot("shop_02_sea_pop")
+			shop.buy(1)
+			await wait(0.15)
+			await shot("shop_03_bought")
+			await wait(0.6)
+			shop.buy(2)
+			await wait(0.1)
+			await shot("shop_04_too_dear")
+			await wait(0.6)
+			shop._point(shop._buy_rect(0).get_center())
+			await wait(0.2)
+			await shot("shop_05_hover_buy")
+			shop.buy(0)
+			await wait(0.6)
+			await shot("shop_06_after")
+			shop.close()
+			continue
+		if game.box._choosing:
+			await wait(0.3)
+			for i in game.box._option_labels.size():
+				if "snacks" in game.box._option_labels[i].text:
+					game.box._sel = i
+			game.box._paint_options()
+			k += 1
+			await shot("shop_choice_%02d" % k)
+			await press_interact()
+			continue
+		if game.box.visible:
+			await wait(0.6)
+			k += 1
+			await shot("shop_talk_%02d" % k)
+			await press_interact()
+	print("shop: beads ", GameState.beads, " items ", game.inventory.map(func(i): return i.name), " bought ", game.flags.get("bought"))
 	get_tree().quit()
 
 
