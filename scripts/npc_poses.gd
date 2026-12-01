@@ -54,6 +54,9 @@ extends RefCounted
 ##               back to the chin, hold, loose, lower, look around
 ##   guard       swordsman: sword paw a little forward, shield arm up across the body, eyes scanning
 ##   sword_rest  the knight: both paws forward on the pommel of the planted sword, slow look round
+## Joshpyn fishing (the fishing minigame, 2026-12-01):
+##   rod    standing, both paws forward on the rod, now and then a little twitch
+##   reel   standing, rod up, winding the reel hard, leaning back
 ## (In practice a POSITIVE Z brings an arm in across the body, as in "crossed".)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
@@ -366,6 +369,22 @@ const CLIPS := {
 		{"arm": [24, 22], "spine": [-6, 0], "head": [4, 0, -26]},
 		{"arm": [24, 22], "spine": [-6, 0], "head": [4, 0, -16]},
 	]],
+	"rod": [4.0, false, [
+		{"arm": [-50, -14], "head": [10, 0], "spine": [3, 0]},
+		{"arm": [-50, -14], "head": [10, 0], "spine": [3, 0]},
+		{"arm": [-50, -14], "head": [12, 0], "spine": [4, 0]},
+		{"arm": [-50, -14], "head": [10, 0], "spine": [3, 0]},
+		{"arm": [-50, -14], "head": [10, 0], "spine": [3, 0]},
+		{"arm": [-58, -14], "head": [6, 0], "spine": [1, 0]},
+		{"arm": [-52, -14], "head": [8, 0], "spine": [2, 0]},
+		{"arm": [-50, -14], "head": [10, 0], "spine": [3, 0]},
+	]],
+	"reel": [10.0, false, [
+		{"arm_R": [-72, -14], "arm_L": [-48, -18], "head": [0, 0], "spine": [-8, 0]},
+		{"arm_R": [-68, -14], "arm_L": [-40, -10], "head": [2, 0], "spine": [-7, 0]},
+		{"arm_R": [-72, -14], "arm_L": [-52, -22], "head": [0, 0], "spine": [-8, 0]},
+		{"arm_R": [-76, -14], "arm_L": [-44, -14], "head": [-2, 0], "spine": [-9, 0]},
+]],
 }
 
 

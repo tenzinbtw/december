@@ -8,6 +8,10 @@ const SEGMENTS := 8
 var tip: Node3D            # end of the rod
 var float_at: Vector3      # where the float sits on the water (world)
 var sag := 0.35            # how far the middle of the line droops (m)
+## Joshpyn's line in the fishing minigame (fishing_game.gd) uses these:
+var cast_out := true       # false = reeled in: the float hangs just under the rod tip
+var in_air := false        # the float is flying out (no bobbing, no ripple)
+var dip := 0.0             # how far a bite pulls the float under (m)
 
 var _segs: Array[MeshInstance3D] = []
 var _float: MeshInstance3D
@@ -72,8 +76,13 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	var bob := sin(_t * 2.3) * 0.015
-	var f := float_at + Vector3(0, 0.02 + bob, 0)
+	var f := float_at + Vector3(0, 0.02 + bob - dip, 0)
+	if not cast_out:
+		f = tip.global_position + Vector3(0, -0.45, 0)
+	elif in_air:
+		f = float_at
 	_float.global_position = f
+	_ripple.visible = cast_out and not in_air
 	var k := fmod(_t, 1.8) / 1.8
 	_ripple.global_position = float_at + Vector3(0, 0.005, 0)
 	_ripple.scale = Vector3.ONE * (0.6 + k * 1.6)
@@ -82,7 +91,8 @@ func _process(delta: float) -> void:
 	var prev := a
 	for i in SEGMENTS:
 		var s := float(i + 1) / SEGMENTS
-		var p := a.lerp(f, s) + Vector3(0, -sag * 4.0 * s * (1.0 - s), 0)
+		var droop := sag if cast_out and not in_air else 0.0
+		var p := a.lerp(f, s) + Vector3(0, -droop * 4.0 * s * (1.0 - s), 0)
 		var seg := _segs[i]
 		var mid := (prev + p) * 0.5
 		var d := p - prev
