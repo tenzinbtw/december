@@ -106,12 +106,25 @@ func run(cue: String, args: Array) -> void:
 					break
 			game._update_items()
 		"buy": _buy(" ".join(args))
+		"snack_shop": await _snack_shop()
 		"trade": _trade(" ".join(args))
 		_:
 			if game.has_method("cue_" + cue):
 				await game.call("cue_" + cue, args)
 			else:
 				push_warning("Unknown cue '@ %s' in dialogue file" % cue)
+
+
+## "@ snack_shop": the walrus's shop screen (scripts/snack_shop.gd). Sets
+## "bought" if anything was bought, "cant_afford" if the last try was too dear.
+func _snack_shop() -> void:
+	var shop := SnackShop.new()
+	shop.name = "SnackShop"
+	game.add_child(shop)
+	await shop.open(game.inventory, game._update_items)
+	game.flags["bought"] = shop.bought_any
+	game.flags["cant_afford"] = not shop.bought_any and shop._flash_bad
+	shop.queue_free()
 
 
 ## "@ buy <snack>": pay for it in beads and put it in his items.

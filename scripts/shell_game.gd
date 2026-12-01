@@ -14,10 +14,14 @@ signal _picked(slot: int)
 
 const ROUNDS := 3
 ## Per round: how many swaps, and seconds per swap (faster every round).
-const SWAPS := [6, 9, 9]
-const SWAP_TIME := [0.38, 0.27, 0.3]   # the last round is a touch slower (Tenzin: easier)
+## The last round is the hardest (Tenzin, v.0039: it used to feel easier than round 2).
+const SWAPS := [6, 9, 12]
+const SWAP_TIME := [0.38, 0.27, 0.22]
 ## Chance a swap moves the coconut hiding the shell (more = harder to follow).
-const SHELL_SWAP_CHANCE := [0.5, 0.6, 0.5]
+const SHELL_SWAP_CHANCE := [0.5, 0.6, 0.7]
+## Chance a swap is a quick one (QUICK_SCALE of the normal time).
+const QUICK_CHANCE := [0.0, 0.3, 0.4]
+const QUICK_SCALE := 0.7
 const SLOT_X := [-0.27, 0.0, 0.27]
 const TOP := 0.52     # crate top height
 const LIFT := 0.2
@@ -177,8 +181,8 @@ func play() -> bool:
 			if randf() < SHELL_SWAP_CHANCE[r]:
 				a = cups.find(shell_cup)
 			var b := (a + 1 + randi() % 2) % 3
-			# round 2: some swaps are quicker still
-			var t: float = SWAP_TIME[r] * (0.7 if r == 1 and randf() < 0.3 else 1.0)
+			# rounds 2 and 3: some swaps are quicker still
+			var t: float = SWAP_TIME[r] * (QUICK_SCALE if randf() < QUICK_CHANCE[r] else 1.0)
 			await _swap(a, b, t)
 		# pick one
 		_hint.text = "A/D or arrows to choose, E to pick"

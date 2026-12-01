@@ -53,6 +53,10 @@ const BAR_W := 7.0
 const WOOD_HI := Color8(170, 120, 70)
 const WOOD_LO := Color8(120, 80, 46)
 const WOOD_EDGE := Color8(60, 38, 22)
+## Corner rounding in screen pixels (stepped, see PixelUI): the wooden boards,
+## and the water / gauges set into them.
+const FRAME_R := 6
+const INNER_R := 3
 const WATER_TOP := Color8(70, 150, 190)
 const WATER_BOT := Color8(26, 62, 104)
 const SAND := Color8(214, 188, 132)
@@ -470,13 +474,14 @@ func _draw_power(c: Control) -> void:
 	var y := TRACK_Y + 40.0
 	var h := TRACK_H - 60.0
 	_frame(c, Rect2(x - 3, y - 3, TRACK_W + 6, h + 6))
-	c.draw_rect(Rect2(x, y, TRACK_W, h), Color8(30, 40, 52))
+	PixelUI.round_rect(c, Rect2(x, y, TRACK_W, h), Color8(30, 40, 52), INNER_R)
 	var p := _power_value()
 	var fill := roundf(h * p)
 	for i in int(fill):
 		var k := float(i) / h
 		var col := Color8(236, 92, 64).lerp(Color8(250, 214, 90), clampf(k * 1.6, 0, 1)).lerp(Color8(120, 220, 110), clampf(k * 2.0 - 1.0, 0, 1))
 		c.draw_rect(Rect2(x + 2, y + h - 1 - i, TRACK_W - 4, 1), col if (i % 6) != 0 else col.darkened(0.2))
+	PixelUI.mask_corners(c, Rect2(x, y, TRACK_W, h), WOOD_LO, INNER_R)
 	# notches
 	for k in [0.25, 0.5, 0.75]:
 		c.draw_rect(Rect2(x - 3, y + h * (1.0 - k), 4, 1), WOOD_EDGE)
@@ -489,8 +494,8 @@ func _draw_bang(c: Control) -> void:
 	var at := cam.unproject_position(head.global_position + Vector3(0, 1.75, 0))
 	at = at.round() + Vector2(0, -roundf(absf(sin(_t * 14.0)) * 3.0))
 	var r := Rect2(at - Vector2(7, 11), Vector2(14, 20))
-	c.draw_rect(r.grow(1), Color8(40, 20, 16))
-	c.draw_rect(r, Color8(250, 236, 120))
+	PixelUI.round_rect(c, r.grow(1), Color8(40, 20, 16), 5)
+	PixelUI.round_rect(c, r, Color8(250, 236, 120), 4)
 	c.draw_rect(Rect2(at + Vector2(-2, -8), Vector2(4, 10)), Color8(200, 50, 40))
 	c.draw_rect(Rect2(at + Vector2(-2, 4), Vector2(4, 3)), Color8(200, 50, 40))
 
@@ -532,31 +537,30 @@ func _draw_meter(c: Control) -> void:
 	# the fish: a dark shape (you don't see what it is until it's caught);
 	# bigger shapes are the rarer ones
 	Fish.draw_sprite(c, _fish, Vector2(x + TRACK_W * 0.5, roundf(y + _fish_y)), 1.0, _t, true)
+	# round off the water's corners (the wood shows through)
+	PixelUI.mask_corners(c, Rect2(x, y, TRACK_W, TRACK_H), WOOD_LO, INNER_R)
 	# the catch bar
 	var bx := BAR_X + off.x
-	c.draw_rect(Rect2(bx, y, BAR_W, TRACK_H), Color8(26, 22, 20))
+	PixelUI.round_rect(c, Rect2(bx, y, BAR_W, TRACK_H), Color8(26, 22, 20), 3)
 	var fill := roundf(TRACK_H * _catch)
 	var fc := Color8(226, 80, 60).lerp(Color8(244, 200, 70), clampf(_catch * 2.0, 0, 1)).lerp(Color8(110, 210, 100), clampf(_catch * 2.0 - 1.0, 0, 1))
 	c.draw_rect(Rect2(bx + 1, y + TRACK_H - fill, BAR_W - 2, fill), fc)
 	c.draw_rect(Rect2(bx + 1, y + TRACK_H - fill, BAR_W - 2, 1), fc.lightened(0.35))
+	PixelUI.mask_corners(c, Rect2(bx + 1, y + 1, BAR_W - 2, TRACK_H - 2), Color8(26, 22, 20), 2)
 
 
 func _draw_card(c: Control) -> void:
 	var r := Rect2(140, 64, 200, 140)
 	_frame(c, r)
-	c.draw_rect(r.grow(-3), Color8(34, 52, 70))
+	PixelUI.round_rect(c, r.grow(-3), Color8(34, 52, 70), INNER_R + 1)
 	# the fish on a little patch of water
-	c.draw_rect(Rect2(r.position.x + 40, r.position.y + 10, 120, 46), Color8(52, 92, 120))
-	c.draw_rect(Rect2(r.position.x + 40, r.position.y + 48, 120, 8), Color8(44, 80, 106))
+	var pool := Rect2(r.position.x + 40, r.position.y + 10, 120, 46)
+	PixelUI.round_rect(c, pool, Color8(52, 92, 120), 5)
+	c.draw_rect(Rect2(pool.position.x, pool.position.y + 38, 120, 8), Color8(44, 80, 106))
+	PixelUI.mask_corners(c, pool, Color8(34, 52, 70), 5)
 	Fish.draw_sprite(c, _fish, Vector2(r.position.x + 100, r.position.y + 33), 3.0, _t)
 
 
+## A wooden board with pixel-stepped round corners (PixelUI) and rope ties.
 func _frame(c: Control, r: Rect2) -> void:
-	c.draw_rect(r.grow(1), WOOD_EDGE)
-	c.draw_rect(r, WOOD_LO)
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), WOOD_HI)
-	c.draw_rect(Rect2(r.position, Vector2(2, r.size.y)), WOOD_HI)
-	# rope lashings at the corners
-	for p: Vector2 in [r.position, Vector2(r.end.x - 5, r.position.y), Vector2(r.position.x, r.end.y - 5), r.end - Vector2(5, 5)]:
-		c.draw_rect(Rect2(p, Vector2(5, 5)), Color8(214, 190, 140))
-		c.draw_rect(Rect2(p + Vector2(0, 2), Vector2(5, 1)), Color8(150, 120, 80))
+	PixelUI.wood_panel(c, r, FRAME_R, WOOD_HI, WOOD_LO, WOOD_EDGE)

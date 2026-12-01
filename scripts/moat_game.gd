@@ -13,7 +13,7 @@ extends CanvasLayer
 ## TUNING: the numbers per round are the arrays just below.
 
 ## Seconds per round (the tide bar at the bottom).
-const TIME := [13.0, 12.0, 11.0]
+const TIME := [11.0, 11.0, 11.0]
 ## Half the width of the track between the dotted lines, in screen pixels
 ## (the game draws at 480 x 270, so 1 pixel here = 3 on a 1440 wide window).
 const HALF_WIDTH := [13.0, 10.0, 8.0]
