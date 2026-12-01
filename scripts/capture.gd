@@ -498,6 +498,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--moat-test"):
 		await _moat_test()
 		return
+	if OS.get_cmdline_user_args().has("--fish-test"):
+		await _fish_test()
+		return
 	if OS.get_cmdline_user_args().has("--phone-scene"):
 		await _phone_scene()
 		return
@@ -823,6 +826,41 @@ func _moat_test() -> void:
 	get_tree().quit()
 
 
+## dev: the stork takes the jawbreaker, then the fisherman's fishing game.
+## Run with --skip-intro and --fish-auto=<skill 0..1>[,<fish id>] so the first
+## fish plays itself.
+func _fish_test() -> void:
+	await wait(0.8)
+	var stork: NPC = null
+	var fisher: NPC = null
+	for o in get_tree().get_nodes_in_group("npc"):
+		if o.npc_id == "stork":
+			stork = o
+		elif o.npc_id == "fisherman":
+			fisher = o
+	var pl: Player = game.player
+	GameState.flags["has_jawbreaker"] = true
+	game.inventory.append({"name": "Jawbreaker", "description": "test", "icon": Snacks.TRADES["Jawbreaker"].icon})
+	await closeup("stork_wading", Vector3(-7.4, 1.3, -4.6), Vector3(-9.2, 0.4, -6.9))
+	pl.global_position = stork.global_position + Vector3(1.0, 0.3, 0.8)
+	await wait(0.5)
+	pl.nearest = stork
+	await press_interact()
+	await _moat_through("stork", ["Jawbreaker"])
+	print("after the stork: flags ", GameState.flags, " items ", game.inventory.map(func(i): return i.name))
+	await closeup("stork_ashore", Vector3(-6.4, 1.2, 1.2), Vector3(-8.4, 0.6, -0.6))
+	var sp := stork.global_position
+	await closeup("stork_candy", sp + Vector3(-1.0, 1.3, -1.4), sp + Vector3(0, 1.1, 0))
+	await closeup("stork_candy_side", sp + Vector3(1.4, 1.2, -1.0), sp + Vector3(0, 1.1, 0))
+	pl.global_position = fisher.global_position + Vector3(1.6, 0.3, 0.6)
+	await wait(0.5)
+	pl.nearest = fisher
+	await press_interact()
+	await _moat_through("fisher", ["How", "fish!", "Later"])
+	print("after fishing: beads ", GameState.beads, " flags ", GameState.flags)
+	get_tree().quit()
+
+
 func _moat_through(label: String, picks: Array) -> void:
 	var k := 0
 	var last_game_shot := -10.0
@@ -830,6 +868,23 @@ func _moat_through(label: String, picks: Array) -> void:
 	while game.busy:
 		await wait(0.25)
 		t += 0.25
+		var fg: FishingGame = game.get_node_or_null("FishingGame")
+		if fg and fg.visible:
+			if fg._state == FishingGame.WAIT and not label.ends_with("+"):
+				label += "+"
+				var p: Vector3 = game.player.global_position
+				await closeup("fishing_side", p + Vector3(2.4, 0.9, -0.9), p + Vector3(0, 0.7, -1.2))
+				await closeup("fishing_front", p + Vector3(0.6, 1.0, -3.0), p + Vector3(0, 0.6, 0))
+			if fg._state == FishingGame.BITE:
+				k += 1
+				await shot("%s_%02d_bite" % [label, k])
+				await wait(0.5)
+				continue
+			if t - last_game_shot > 0.7:
+				last_game_shot = t
+				k += 1
+				await shot("%s_%02d_fish" % [label, k])
+			continue
 		var mg: MoatGame = game.get_node_or_null("MoatGame")
 		if mg and mg.visible:
 			if t - last_game_shot > 0.9 or (mg._state == 3 and t - last_game_shot > 0.3):

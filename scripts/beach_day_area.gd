@@ -18,6 +18,9 @@ extends "res://scripts/beach_area.gd"
 ##   won_moat            the Beach Kid's moat game was won (after "@ moat_game")
 ##   built_moat          her sandcastle has its moat (stays dug for the day)
 ##   has_pink_shell      her prize; the walrus swaps it for a jawbreaker
+##   gave_jawbreaker     the stork got the jawbreaker and waded out of the fish's way:
+##                       the fisherman lends Joshpyn a rod ("@ fishing")
+##   fish_caught         how many fish he's caught (a number); fish_<id> per fish
 
 @onready var corporal: NPC = $Corporal
 @onready var private: NPC = $Private
@@ -114,7 +117,14 @@ const TOWNSFOLK := [
 	# the volleyball pair: placed by the Volleyball node (see _add_townsfolk)
 	{"id": "flamingo", "name": "Spiker", "x": 2.0, "z": 9.0, "anim": "idle"},
 	{"id": "kangaroo", "name": "Surfer", "x": 6.0, "z": 9.0, "anim": "idle"},
+	# wading in the shallows right where the fish are, scaring them off (and
+	# eating any that come close). The jawbreaker gets him out of the water.
+	{"id": "stork", "name": "Stork", "x": STORK_WADING.x, "z": STORK_WADING.z,
+		"look": [STORK_WADING.x - 0.5, STORK_WADING.z - 5.0], "anim": "watch"},
 ]
+## The stork: in the water before the jawbreaker, on the sand after it.
+const STORK_WADING := Vector3(-9.2, 0, -6.9)
+const STORK_ASHORE := Vector3(-8.4, 0, -0.6)
 ## Middle of the volleyball net. The court runs east-west between the shell's
 ## trail and the cliff.
 const VOLLEYBALL_AT := Vector3(4.2, 0, 9.0)
@@ -131,6 +141,9 @@ func _add_townsfolk() -> void:
 	add_child(vb)
 	vb.global_position = Vector3(VOLLEYBALL_AT.x, _ground_y(VOLLEYBALL_AT), VOLLEYBALL_AT.z)
 	vb.setup(self, folk[4], folk[5])
+	_stork = folk[6]
+	if flags.get("gave_jawbreaker", false):
+		_place_stork_ashore()
 
 
 ## Screenshot tour for scripts/area_capture.gd (dev only).
@@ -690,3 +703,152 @@ func _add_burnt_bonfire() -> void:
 	cs.position.y = 0.25
 	body.add_child(cs)
 	root.add_child(body)
+
+
+# ------------------------------------------------------------ the stork and the fishing
+
+## Where Joshpyn stands to fish: the sand by the rowboat, just short of the water
+## (the sea starts around z -6.5 here). He casts out to sea (-z).
+const FISH_SPOT := Vector3(-10.3, 0, -5.6)
+const FISH_DIR := Vector3(0.12, 0, -1)
+## How Joshpyn holds the rod (model space, +Z = in front of him): out over the water.
+const ROD_DIR := Vector3(0.05, 0.4, 1.0)
+
+var _stork: NPC
+var _stork_candy: Node3D
+
+
+func _place_stork_ashore() -> void:
+	var p := STORK_ASHORE
+	p.y = _ground_y(p)
+	_stork.global_position = p
+	var look := _stork.get_node_or_null(_stork.rest_facing) as Node3D
+	if look:
+		look.global_position = p + Vector3(-1.5, 0, -2.0)
+	_stork.rest_anim = "idle"
+	_stork.rest()
+	_give_stork_candy()
+
+
+## The jawbreaker, stuck on the end of his beak. It follows his face every
+## frame (CharacterModel.face_point / face_forward), so it stays on the beak
+## whatever his head is doing.
+func _give_stork_candy() -> void:
+	if _stork_candy and is_instance_valid(_stork_candy):
+		return
+	_stork_candy = MeshInstance3D.new()
+	_stork_candy.name = "StorkJawbreaker"
+	var sm := SphereMesh.new()
+	sm.radius = 0.06
+	sm.height = 0.12
+	sm.radial_segments = 8
+	sm.rings = 4
+	_stork_candy.mesh = sm
+	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)
+	var cols := [Color8(240, 80, 110), Color8(255, 200, 70), Color8(90, 190, 240), Color8(130, 220, 120)]
+	for y in 4:
+		for x in 4:
+			img.set_pixel(x, y, cols[(x + y) % 4])
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_stork_candy.material_override = m
+	_stork.add_child(_stork_candy)
+	PS1Materials.apply(_stork_candy)
+	_stork_candy.top_level = true
+	get_tree().process_frame.connect(_stick_stork_candy)
+	_stick_stork_candy()
+
+
+## How far in front of / below the middle of his face the beak tip is (m).
+const STORK_BEAK_TIP := Vector2(0.24, -0.16)
+
+func _stick_stork_candy() -> void:
+	if not is_instance_valid(_stork_candy):
+		return
+	var cm := _stork.model as CharacterModel
+	_stork_candy.global_position = cm.face_point() + cm.face_forward() * STORK_BEAK_TIP.x + Vector3(0, STORK_BEAK_TIP.y, 0)
+
+
+## "@ stork_leaves": with the jawbreaker in his beak he wades out of the water
+## and stands on the sand, out of the fish's way.
+func cue_stork_leaves(_args: Array) -> void:
+	_give_stork_candy()
+	var from := _stork.global_position
+	var to := STORK_ASHORE
+	to.y = _ground_y(to)
+	_stork.face_towards(to)
+	_stork.model.play_anim("walk")
+	var steps := int(from.distance_to(to) / 0.06)
+	for i in range(1, steps + 1):
+		if not is_inside_tree():
+			return
+		var p := from.lerp(to, float(i) / steps)
+		p.y = _ground_y(p)
+		_stork.global_position = p
+		await get_tree().create_timer(1.0 / 30.0, false).timeout
+	_place_stork_ashore()
+	await get_tree().create_timer(0.3, false).timeout
+
+
+var _fish_auto_done := false   # dev autopilot only
+
+## "@ fishing": Joshpyn takes the fisherman's spare rod to the water's edge and
+## fishes (scripts/fishing_game.gd) until he puts it down. Every catch is paid
+## for in beads straight away. Sets caught_fish if he caught anything this go.
+func cue_fishing(_args: Array) -> void:
+	var spot := FISH_SPOT
+	spot.y = _ground_y(spot) + 0.05
+	player.global_position = spot
+	player.velocity = Vector3.ZERO
+	player.face_towards(spot + FISH_DIR)
+	var m := player.model
+	NpcPoses.add_to(m)
+	m.hold_pose = true
+	m.play_anim("rod")
+	var tip := LoneCoveFolk.attach_rod(m, "rod", ROD_DIR)
+	var line := FishingLine.new()
+	line.name = "JoshpynLine"
+	add_child(line)
+	line.setup(tip, spot + FISH_DIR * 3.0)
+	line.cast_out = false
+	# a camera over his shoulder, looking out to sea (the meter goes on the right)
+	var prev := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 55.0
+	add_child(cam)
+	var side := Vector3(-FISH_DIR.z, 0, FISH_DIR.x).normalized()   # his right
+	var back := -FISH_DIR.normalized()
+	cam.global_position = spot + back * 2.7 + side * 3.0 + Vector3(0, 1.8, 0)
+	cam.look_at(spot + FISH_DIR.normalized() * 5.5 + side * 1.6 + Vector3(0, -0.2, 0))
+	cam.current = true
+	var g := FishingGame.new()
+	g.name = "FishingGame"
+	g.line = line
+	g.cast_from = spot
+	g.cast_dir = FISH_DIR.normalized()
+	g.sea_y = SEA_Y
+	g.cam = cam
+	g.head = player
+	g.model = m
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fish-auto=") and not _fish_auto_done:   # dev autopilot: --fish-auto=skill[,fish_id]
+			var v := a.get_slice("=", 1).split(",")
+			g.auto_skill = float(v[0])
+			if v.size() > 1:
+				g.auto_fish = v[1]
+			_fish_auto_done = true
+	add_child(g)
+	var caught: Array[String] = await g.play()
+	g.queue_free()
+	flags["caught_fish"] = not caught.is_empty()
+	# put the rod back
+	line.queue_free()
+	var hand := m.find_child("RodHand", true, false)
+	if hand:
+		hand.queue_free()
+	if prev:
+		prev.current = true
+	cam.queue_free()
+	m.hold_pose = false
+	m.play_anim("idle")

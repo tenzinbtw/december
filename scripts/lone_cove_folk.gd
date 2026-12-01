@@ -43,37 +43,9 @@ static func _cyl(parent: Node3D, r: float, h: float, m: Material, segs := 6) -> 
 ## over the water, the line cast out to a float bobbing on the sea (found by
 ## feeling along the ground in front of them until it drops under sea_y).
 static func give_rod(npc: NPC, sea_y: float) -> void:
-	var skel := npc.model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if skel == null:
+	var tip := attach_rod(npc.model, "fish")
+	if tip == null:
 		return
-	var arm := skel.find_bone("arm_R")
-	var hips := skel.find_bone("hips")
-	var arm_len := (skel.get_bone_global_rest(arm).origin.y - skel.get_bone_global_rest(hips).origin.y) * 1.05
-	var k := 1.0 / maxf(skel.global_basis.get_scale().y / npc.model.global_basis.get_scale().y, 0.001)
-	var att := BoneAttachment3D.new()
-	att.bone_name = "arm_R"
-	skel.add_child(att)
-	var held := Node3D.new()   # at the hand, in model space orientation
-	att.add_child(held)
-	held.position = Vector3(0, -arm_len, 0)
-	var q_arm := NpcPoses.bone_rot("fish", NpcPoses.CLIPS["fish"][2][0], "arm_R")
-	held.quaternion = q_arm.inverse()
-	held.scale = Vector3.ONE * k
-	# the rod: up and out in front (model +Z is forward)
-	var dir := Vector3(0.1, 0.55, 1.0).normalized()
-	var rod := Node3D.new()
-	held.add_child(rod)
-	rod.basis = Basis(Quaternion(Vector3.UP, dir))
-	var length := 1.9
-	var pole := _cyl(rod, 0.014, length, _mat(Color(0.36, 0.24, 0.14)))
-	pole.position.y = length * 0.5 - 0.15
-	var reel := _cyl(rod, 0.035, 0.05, _mat(Color(0.2, 0.22, 0.25)))
-	reel.position.y = 0.08
-	reel.rotation.z = PI / 2
-	var tip := Marker3D.new()
-	tip.position = Vector3(0, length - 0.15, 0)
-	rod.add_child(tip)
-	PS1Materials.apply(held)
 	# where the line goes in: the first spot in front of them that's sea, a bit further out
 	var fwd := npc.model.global_basis.z
 	fwd.y = 0
@@ -92,6 +64,45 @@ static func give_rod(npc: NPC, sea_y: float) -> void:
 	line.name = "FishingLine"
 	npc.add_child(line)
 	line.setup(tip, water)
+
+
+## A rod in a rigged model's right hand, held the way pose `clip` (npc_poses.gd)
+## holds its arm. Returns the rod tip (null if the model has no rig).
+## Also used for Joshpyn's rod in the fishing minigame (beach_day_area.gd).
+static func attach_rod(model: Node3D, clip: String, dir := Vector3(0.1, 0.55, 1.0)) -> Marker3D:
+	var skel := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return null
+	var arm := skel.find_bone("arm_R")
+	var hips := skel.find_bone("hips")
+	var arm_len := (skel.get_bone_global_rest(arm).origin.y - skel.get_bone_global_rest(hips).origin.y) * 1.05
+	var k := 1.0 / maxf(skel.global_basis.get_scale().y / model.global_basis.get_scale().y, 0.001)
+	var att := BoneAttachment3D.new()
+	att.name = "RodHand"
+	att.bone_name = "arm_R"
+	skel.add_child(att)
+	var held := Node3D.new()   # at the hand, in model space orientation
+	att.add_child(held)
+	held.position = Vector3(0, -arm_len, 0)
+	var q_arm := NpcPoses.bone_rot(clip, NpcPoses.CLIPS[clip][2][0], "arm_R")
+	held.quaternion = q_arm.inverse()
+	held.scale = Vector3.ONE * k
+	# the rod: up and out in front (model +Z is forward)
+	dir = dir.normalized()
+	var rod := Node3D.new()
+	held.add_child(rod)
+	rod.basis = Basis(Quaternion(Vector3.UP, dir))
+	var length := 1.9
+	var pole := _cyl(rod, 0.014, length, _mat(Color(0.36, 0.24, 0.14)))
+	pole.position.y = length * 0.5 - 0.15
+	var reel := _cyl(rod, 0.035, 0.05, _mat(Color(0.2, 0.22, 0.25)))
+	reel.position.y = 0.08
+	reel.rotation.z = PI / 2
+	var tip := Marker3D.new()
+	tip.position = Vector3(0, length - 0.15, 0)
+	rod.add_child(tip)
+	PS1Materials.apply(held)
+	return tip
 
 
 ## A little camping lantern beside someone at night.

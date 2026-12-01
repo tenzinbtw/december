@@ -26,6 +26,12 @@ func take_bead(id: String, value: int) -> bool:
 	return true
 
 
+## Beads paid to him (the fisherman buying a fish).
+func earn_beads(value: int) -> void:
+	beads += value
+	beads_changed.emit(beads, value)
+
+
 ## Pay `price` beads. False (and nothing taken) if he hasn't got that many.
 func spend_beads(price: int) -> bool:
 	if price > beads:

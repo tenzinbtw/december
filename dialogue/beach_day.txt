@@ -222,6 +222,7 @@ voice: Snack Vendor | pitch: 0.65 | timbre: buzzy
 voice: Beach Kid | pitch: 1.8 | timbre: chirpy
 voice: Spiker | pitch: 1.35 | timbre: chirpy
 voice: Surfer | pitch: 1.05 | timbre: soft
+voice: Stork | pitch: 0.9 | timbre: buzzy
 
 # --- Lifeguard (the sea lion in the red swimsuit by the tower) ---
 
@@ -233,13 +234,58 @@ Lifeguard [inquisitive]: (PLACEHOLDER) You look like you've never seen the sea b
 Lifeguard [neutral]: (PLACEHOLDER) Eyes on the water. Always.
 
 # --- Fisherman (the pelican with the bucket hat by the rowboat) ---
+# Nothing bites while the stork stands in the shallows. Once Joshpyn has given
+# the stork the jawbreaker (gave_jawbreaker), the fisherman lends him a rod:
+#   @ fishing      the fishing minigame (scripts/fishing_game.gd). He fishes until
+#                  he presses Q; the fisherman pays beads for each catch on the
+#                  spot. Afterwards caught_fish is on if he caught anything.
+# The fish, their bead values and how hard they fight are in scripts/fish.gd.
+
+=== fisherman_rod_first | talk: fisherman | needs: gave_jawbreaker, !fisherman_lent_rod | sets: fisherman_lent_rod, met_fisherman
+Fisherman [surprised]: (PLACEHOLDER) Would you look at that. The stork's out of the water and the fish are back!
+Fisherman [happy]: (PLACEHOLDER) That was you, wasn't it? Here, take my spare rod. Anything you catch, I'll buy off you. Beads on the spot.
+-> fisherman_fish_menu
+
+=== fisherman_rod_again | talk: fisherman | needs: fisherman_lent_rod
+Fisherman [happy]: (PLACEHOLDER) Back for another go?
+-> fisherman_fish_menu
+
+=== fisherman_fish_menu
+? Let's fish! -> fisherman_go_fish
+? How does it work? -> fisherman_how
+? What's out there? -> fisherman_what
+? Later. -> fisherman_later
+
+=== fisherman_how
+Fisherman [neutral]: (PLACEHOLDER) Cast when the bar's high and you'll reach the deep water. The good stuff lives out there.
+Fisherman [neutral]: (PLACEHOLDER) When the float goes under, strike! Quick as you like.
+Fisherman [inquisitive]: (PLACEHOLDER) Then hold to lift the net and let go to drop it. Keep the fish in the net till the bar's full.
+-> fisherman_fish_menu
+
+=== fisherman_what
+Fisherman [happy]: (PLACEHOLDER) Sprats and grunts, mostly. Puffballs, flounders. A mackerel if you're quick.
+Fisherman [inquisitive]: (PLACEHOLDER) Snappers and needlenoses if you're good. I've seen a Moonfin twice in forty years.
+Fisherman [surprised]: (PLACEHOLDER) And then there's Old Whiskers. Nobody's ever landed him.
+-> fisherman_fish_menu
+
+=== fisherman_go_fish
+@ fishing
+-> fisherman_after_catch | needs: caught_fish
+Fisherman [neutral]: (PLACEHOLDER) Nothing this time? They'll bite. Patience.
+
+=== fisherman_after_catch
+Fisherman [happy]: (PLACEHOLDER) Nice haul! Come back any time.
+
+=== fisherman_later
+Fisherman [neutral]: (PLACEHOLDER) Rod's here when you want it.
 
 === fisherman_first | talk: fisherman | needs: !met_fisherman | sets: met_fisherman
 Fisherman [happy]: (PLACEHOLDER) Morning! Nothing biting yet, but they always do eventually.
 Fisherman [neutral]: (PLACEHOLDER) Patience, kid. That's the whole trick.
+Fisherman [angry]: (PLACEHOLDER) Mind you, it'd help if that stork got out of the water. Eats everything that swims past him.
 
 === fisherman_again | talk: fisherman
-Fisherman [sad]: (PLACEHOLDER) Still nothing. Must be the tide.
+Fisherman [sad]: (PLACEHOLDER) Still nothing. Not while that stork's standing in the shallows.
 
 # --- Snack Vendor (the walrus with the striped tee and the boater) ---
 # He's the one who explains beads, the money. The game itself handles beads:
@@ -381,3 +427,34 @@ Surfer [inquisitive]: (PLACEHOLDER) You play? You'd have to jump, like, a lot.
 === surfer_again | talk: surfer
 Surfer [happy]: (PLACEHOLDER) Out! That was totally out.
 
+# --- Stork (wading in the shallows by the fisherman's rowboat) ---
+# He stands right where the fish are, so nothing bites for the fisherman. Give
+# him the jawbreaker (the walrus swaps it for the Beach Kid's pink shell) and
+# he wades out onto the sand with it in his beak ("@ stork_leaves"). Then the
+# fisherman lends Joshpyn a rod.
+
+=== stork_done | talk: stork | needs: gave_jawbreaker
+Stork [happy]: (PLACEHOLDER) Mmf. Besht thing I've ever eaten. Shtill eating it.
+
+=== stork_first | talk: stork | needs: !met_stork | sets: met_stork
+Stork [neutral]: (PLACEHOLDER) Shh. You'll scare my breakfast.
+Joshpyn [inquisitive]: (PLACEHOLDER) Your breakfast?
+Stork [inquisitive]: (PLACEHOLDER) Every fish in this cove swims past my feet sooner or later. And then, snap.
+Stork [sad]: (PLACEHOLDER) Mind you, I'm sick to death of fish. What I'd give for something sweet...
+-> stork_ask
+
+=== stork_again | talk: stork
+Stork [neutral]: (PLACEHOLDER) Still here. Still hungry. Still sick of fish.
+-> stork_ask
+
+=== stork_ask
+? Here, have this Jawbreaker. -> stork_give | needs: has_jawbreaker
+? See you. -> end
+
+=== stork_give | sets: gave_jawbreaker
+@ take_item Jawbreaker
+- has_jawbreaker
+Stork [surprised]: (PLACEHOLDER) Is that... a JAWBREAKER? For me?
+Stork [happy]: (PLACEHOLDER) Forget the fish! I'm going to go and sit on the sand and work on this for a week.
+@ stork_leaves
+Fisherman [surprised]: (PLACEHOLDER) Hey, kid! The water's clear! The fish are coming back!
