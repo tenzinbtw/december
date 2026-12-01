@@ -1,10 +1,10 @@
 extends Node
 ## Dev: how catchable each fish is for a player with human reactions.
-##   godot --headless --path . res://tools/fish_sim.tscn
+##   godot --headless --path . res://tools/fish_sim.tscn [-- fish_id ...]
 ## Plays every fish N times with a simulated player who sees the fish REACT
 ## seconds late and aims a little sloppily, and prints the catch rate.
 
-const N := 10
+const N := 20
 const REACT := [0.2]   # a sharp player, an average one
 
 class Sim:
@@ -36,7 +36,10 @@ class Sim:
 func _ready() -> void:
 	for d: float in REACT:
 		print("--- reaction %.2f s" % d)
+		var only := OS.get_cmdline_user_args()   # fish ids to test (none = all)
 		for f: Dictionary in Fish.LIST:
+			if not only.is_empty() and not String(f.id) in only:
+				continue
 			var won := 0
 			var secs := 0.0
 			for i in N:

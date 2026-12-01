@@ -41,10 +41,10 @@ const LIST := [
 	{"id": "needlenose", "name": "Needlenose", "beads": 18, "weight": 4.0, "diff": 74, "moves": "darting", "size": 1.15,
 		"body": Color8(60, 150, 140), "belly": Color8(190, 230, 210), "fin": Color8(40, 104, 110), "marks": "stripes",
 		"text": "(PLACEHOLDER) All nose. Goes like an arrow."},
-	{"id": "moonfin", "name": "Moonfin", "beads": 30, "weight": 1.6, "diff": 84, "moves": "sinker", "size": 1.25,
+	{"id": "moonfin", "name": "Moonfin", "beads": 30, "weight": 1.6, "diff": 82, "moves": "sinker", "size": 1.25,
 		"body": Color8(190, 200, 226), "belly": Color8(236, 240, 250), "fin": Color8(150, 160, 200), "marks": "glow",
 		"text": "(PLACEHOLDER) Pale as the moon. The fisherman says he's seen one twice."},
-	{"id": "old_whiskers", "name": "Old Whiskers", "beads": 60, "weight": 0.5, "diff": 93, "moves": "darting", "size": 1.4,
+	{"id": "old_whiskers", "name": "Old Whiskers", "beads": 60, "weight": 0.5, "diff": 82, "moves": "darting", "size": 1.4,
 		"body": Color8(84, 92, 70), "belly": Color8(160, 156, 120), "fin": Color8(60, 64, 50), "marks": "spots",
 		"text": "(PLACEHOLDER) The biggest fish in the cove. Older than the fisherman. Possibly older than the cove."},
 ]
