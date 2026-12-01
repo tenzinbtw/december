@@ -49,6 +49,12 @@ extends RefCounted
 ##   drum    sitting on a rug, slapping a drum in the lap with both paws, head bobbing
 ##   sitsip  sitting on a cushion, a tea glass that comes up to the beak now and then
 ##   fill    bent right over the oasis lip, dipping a jug, then lifting it out
+## Valxendo Keep guards (2026-12-01):
+##   aim         archer: bow arm up level (the bow, carried flat, stands upright), string paw drawn
+##               back to the chin, hold, loose, lower, look around
+##   guard       swordsman: sword paw a little forward, shield arm up across the body, eyes scanning
+##   sword_rest  the knight: both paws forward on the pommel of the planted sword, slow look round
+## (In practice a POSITIVE Z brings an arm in across the body, as in "crossed".)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
 const SIT_LEGS := {"leg": [-88, 4], "foot": [0, 0]}
@@ -297,6 +303,35 @@ const CLIPS := {
 		{"arm": [-56, -10], "spine": [44, 0], "head": [20, 0]},
 		{"arm": [-80, -12], "spine": [18, 0], "head": [6, 0]},
 		{"arm": [-70, -12], "spine": [4, 0], "head": [-2, 0, 8]},
+	]],
+	# Valxendo Keep guards (2026-12-01)
+	"aim": [1.5, false, [
+		{"arm_L": [-40, 2], "arm_R": [-40, 14], "head": [0, 0]},
+		{"arm_L": [-88, 0], "arm_R": [-86, 30], "head": [2, 0, 4]},
+		{"arm_L": [-90, 0], "arm_R": [-96, 46], "spine": [0, 0, 6], "head": [2, 0, 8]},
+		{"arm_L": [-90, 0], "arm_R": [-96, 46], "spine": [0, 0, 6], "head": [2, 0, 8]},
+		{"arm_L": [-90, 0], "arm_R": [-96, 46], "spine": [0, 0, 6], "head": [2, 0, 8]},
+		{"arm_L": [-92, 0], "arm_R": [-78, -14], "spine": [0, 0, 4], "head": [0, 0, 6]},   # loose!
+		{"arm_L": [-60, 0], "arm_R": [-30, 4], "head": [-4, 0]},
+		{"arm_L": [-10, 4], "arm_R": [-6, 6], "head": [0, 0, 14]},
+		{"arm_L": [-10, 4], "arm_R": [-6, 6], "head": [0, 0, -10]},
+	]],
+	"guard": [1.2, false, [
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, 16]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, 16]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, 0]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, -16]},
+		{"arm_R": [-30, -4], "arm_L": [-50, 8], "head": [0, 0, -16]},
+	]],
+	"sword_rest": [1.0, false, [
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 0]},
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 0]},
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 14]},
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 14]},
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 0]},
+		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, -14]},
 	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
