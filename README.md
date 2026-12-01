@@ -42,6 +42,19 @@ then), the snack vendor wipes the counter of his stand and the beach kid pats th
 Those poses (`sit`, `fish`, `dig`, `lookout`) are built in code from the townsfolk rig in
 `scripts/npc_poses.gd`; the rod, lantern and stand are in `scripts/lone_cove_folk.gd`.
 
+## Beads (the money)
+Beads lie around every area except night Lone Cove: green = 1, blue = 5, yellow = 10. Walk
+over one to pick it up; the total shows top left under the items. Each bead can only be picked
+up once (they stay gone when you come back to an area). The walrus Snack Vendor on daytime Lone
+Cove explains them (`dialogue/beach_day.txt`) and sells snacks for them: Kelp Chips 3, Sea Pop 5,
+Clam Bun 10 (placeholders in `scripts/snacks.gd`; the dialogue buys one with `@ buy <name>`).
+Snacks just go into his items for now.
+Where they lie is the `PLACES` table at the top of `scripts/beads.gd` (`[x, y, z, value]` per
+bead, one list per scene file). `tools/bead_scan.gd` picked the spots: run an area's scene with
+`-- --bead-scan=12` to print fresh ones, or `-- --bead-shots=<folder>` to screenshot every bead.
+The pickup chimes come from `tools/make_bead_sfx.py`.
+Like the story flags, beads last for one play session: there is no save game yet.
+
 ## Version number
 The top-right corner shows the build's version: the number of the pull request that shipped it,
 as a dot and four digits (PR 14 = `v.0014`). It lives in `scripts/version.gd` (`NUMBER`): every
