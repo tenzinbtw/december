@@ -495,6 +495,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--shell-quest"):
 		await _shell_quest()
 		return
+	if OS.get_cmdline_user_args().has("--moat-test"):
+		await _moat_test()
+		return
 	if OS.get_cmdline_user_args().has("--phone-scene"):
 		await _phone_scene()
 		return
@@ -776,3 +779,78 @@ func _sneak_test() -> void:
 	print("on stairs: pos=", pl.global_position, " area=", get_tree().current_scene.scene_file_path)
 	await shot("sneak_stairs")
 	get_tree().quit()
+
+
+## dev: the Beach Kid's moat game on daytime Lone Cove. Run with --skip-intro
+## and --moat-auto=<px per second>,<round to fail on the first go> so the
+## autopilot traces; then the retry, the pink shell and the walrus's trade.
+func _moat_test() -> void:
+	await wait(0.8)
+	var kid: NPC = null
+	var walrus: NPC = null
+	for o in get_tree().get_nodes_in_group("npc"):
+		if o.npc_id == "beach kid":
+			kid = o
+		elif o.npc_id == "snack vendor":
+			walrus = o
+	var pl: Player = game.player
+	await closeup("castle_before", Vector3(0.9, 1.2, -2.8), Vector3(-1.2, 0.2, -1.2))
+	pl.global_position = kid.global_position + Vector3(0.8, 0.3, 0.2)
+	await wait(0.5)
+	pl.nearest = kid
+	await press_interact()
+	await _moat_through("kid", ["Sure", "again"])
+	print("after the moat: flags ", GameState.flags, " items ", game.inventory.map(func(i): return i.name))
+	pl.global_position = kid.global_position + Vector3(2.5, 0.3, 2.0)
+	await wait(0.4)
+	await closeup("castle_moat", Vector3(-1.6, 1.4, -3.4), Vector3(-1.6, 0.1, -1.2))
+	await closeup("castle_moat_top", Vector3(-1.6, 2.6, 0.2), Vector3(-1.6, 0.0, -1.2))
+	pl.global_position = kid.global_position + Vector3(0.8, 0.3, 0.2)
+	await wait(0.4)
+	pl.nearest = kid
+	await press_interact()
+	await _moat_through("kid_after", [])
+	pl.global_position = walrus.global_position + Vector3(2.2, 0.3, -1.0)
+	await wait(0.5)
+	pl.nearest = walrus
+	await press_interact()
+	await _moat_through("walrus", ["Swap"])
+	print("after the trade: flags ", GameState.flags, " items ", game.inventory.map(func(i): return i.name))
+	await tap("inventory")
+	await wait(0.5)
+	await shot("inventory")
+	await tap("inventory")
+	get_tree().quit()
+
+
+func _moat_through(label: String, picks: Array) -> void:
+	var k := 0
+	var last_game_shot := -10.0
+	var t := 0.0
+	while game.busy:
+		await wait(0.25)
+		t += 0.25
+		var mg: MoatGame = game.get_node_or_null("MoatGame")
+		if mg and mg.visible:
+			if t - last_game_shot > 0.9 or (mg._state == 3 and t - last_game_shot > 0.3):
+				last_game_shot = t
+				k += 1
+				await shot("%s_%02d_moat" % [label, k])
+			continue
+		if game.box._choosing:
+			await wait(0.3)
+			k += 1
+			await shot("%s_%02d_choice" % [label, k])
+			if not picks.is_empty():
+				var want: String = picks.pop_front()
+				for i in game.box._option_labels.size():
+					if want in game.box._option_labels[i].text:
+						game.box._sel = i
+				game.box._paint_options()
+			await press_interact()
+			continue
+		if game.box.visible:
+			await wait(0.7)
+			k += 1
+			await shot("%s_%02d" % [label, k])
+			await press_interact()

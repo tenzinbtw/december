@@ -270,6 +270,7 @@ Snack Vendor [neutral]: (PLACEHOLDER) Kelp Chips, three beads. Sea Pop, five. Cl
 ? Kelp Chips (3 beads) -> buy_kelp_chips
 ? Sea Pop (5 beads) -> buy_sea_pop
 ? Clam Bun (10 beads) -> buy_clam_bun
+? Swap the Pink Shell -> trade_pink_shell | needs: has_pink_shell
 ? What are beads again? -> snack_vendor_beads
 ? Nothing, thanks. -> snack_goodbye
 
@@ -288,6 +289,15 @@ Snack Vendor [neutral]: (PLACEHOLDER) Kelp Chips, three beads. Sea Pop, five. Cl
 -> snack_sold | needs: bought
 -> snack_too_poor
 
+# The pink shell from the Beach Kid's moat game: the walrus swaps it for a
+# jawbreaker ("@ trade Jawbreaker", see Snacks.TRADES in scripts/snacks.gd).
+=== trade_pink_shell
+Snack Vendor [surprised]: (PLACEHOLDER) Is that... a pink one? Those are rare as anything!
+Snack Vendor [happy]: (PLACEHOLDER) Tell you what. That shell for my biggest jawbreaker. Deal?
+@ trade Jawbreaker
+You got the Jawbreaker!
+Snack Vendor [happy]: (PLACEHOLDER) Don't bite it. Nobody's ever bitten one and kept their teeth.
+
 === snack_sold
 Snack Vendor [happy]: (PLACEHOLDER) Pleasure doing business! Don't eat it all at once.
 
@@ -298,13 +308,60 @@ Snack Vendor [sad]: (PLACEHOLDER) You're a few beads short, kid. Go have a look 
 Snack Vendor [neutral]: (PLACEHOLDER) Suit yourself. I'm here all day.
 
 # --- Beach Kid (the little penguin with the pail) ---
+# She wants a moat dug round her sandcastle. Saying yes plays the moat game:
+#   @ moat_game        the game itself: trace the moat round the castle with the
+#                      mouse, inside the lines, before the tide comes. 3 rounds.
+#                      Switches on won_moat if all three are done. A retry
+#                      carries on from the round that went wrong.
+#   @ get_pink_shell   her prize goes into his items (has_pink_shell)
+# After winning, the moat stays dug round her castle (built_moat).
+# (Round times, track widths and shapes are at the top of scripts/moat_game.gd.)
+
+=== beach_kid_done | talk: beach kid | needs: built_moat
+Beach Kid [happy]: (PLACEHOLDER) Best moat on the whole beach. Nobody's getting in now!
 
 === beach_kid_first | talk: beach kid | needs: !met_beach_kid | sets: met_beach_kid
 Beach Kid [surprised]: (PLACEHOLDER) Are you a hedgehog? A REAL one?
 Beach Kid [happy]: (PLACEHOLDER) Wanna help with my castle? You can be the moat guy.
+-> moat_ask
 
 === beach_kid_again | talk: beach kid
 Beach Kid [happy]: (PLACEHOLDER) The moat guy is back!
+-> moat_ask
+
+=== moat_ask
+Beach Kid [inquisitive]: (PLACEHOLDER) A castle's no good without a moat. But you've gotta dig it before the tide comes in!
+? Sure, I'll dig your moat. -> moat_yes
+? Maybe later. -> moat_later
+
+=== moat_yes
+Beach Kid [happy]: (PLACEHOLDER) Yay! Here's my spade. I drew the lines already, so stay INSIDE them or the wall falls in.
+Beach Kid [neutral]: (PLACEHOLDER) Start at the flag and go all the way round. Three moats. Go go go!
+-> moat_play
+
+=== moat_play
+@ moat_game
+-> moat_won | needs: won_moat
+-> moat_lost
+
+=== moat_lost
+Beach Kid [sad]: (PLACEHOLDER) Aww, it's all squished. That's okay, sand's easy to fix.
+? Let me try again. -> moat_retry
+? I need a break. -> moat_later
+
+=== moat_retry
+Beach Kid [happy]: (PLACEHOLDER) Okay! Pick up where you left off!
+-> moat_play
+
+=== moat_later
+Beach Kid [sad]: (PLACEHOLDER) Okay... I'll keep the spade warm for you.
+
+=== moat_won | sets: built_moat
+Beach Kid [surprised]: (PLACEHOLDER) Look, the sea's coming in! It's a REAL moat!
+Beach Kid [happy]: (PLACEHOLDER) You can have my best shell. It's pink. Pink's the best colour.
+@ get_pink_shell
+You got the Pink Shell!
+Beach Kid [inquisitive]: (PLACEHOLDER) The walrus at the snack stand loves pink shells. Maybe he'll swap you something sweet for it.
 
 # --- Spiker (the flamingo playing volleyball) ---
 

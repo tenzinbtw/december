@@ -5,17 +5,20 @@ extends RefCounted
 ## Used by the hopping shell on the beach, the shell game and the goldfish's eel.
 
 const GOLD := Color(1.0, 0.76, 0.22)
+## The Beach Kid's pink shell (her prize for digging the moat): same shape, no glow.
+const PINK := Color(1.0, 0.62, 0.72)
 
 
-static func make(scale := 1.0) -> MeshInstance3D:
+static func make(scale := 1.0, colour := GOLD) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.name = "GoldShell"
+	mi.name = "GoldShell" if colour == GOLD else "Shell"
 	mi.mesh = _mesh(scale)
 	var m := ShaderMaterial.new()
 	m.shader = PS1Materials.CUTOUT   # two-sided, so winding never hides a facet
-	m.set_shader_parameter("albedo_color", GOLD)
-	m.set_shader_parameter("emission_color", Color(1.0, 0.7, 0.2))
-	m.set_shader_parameter("emission_energy", 0.35)
+	m.set_shader_parameter("albedo_color", colour)
+	if colour == GOLD:
+		m.set_shader_parameter("emission_color", Color(1.0, 0.7, 0.2))
+		m.set_shader_parameter("emission_energy", 0.35)
 	mi.material_override = m
 	return mi
 
