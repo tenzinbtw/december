@@ -15,6 +15,9 @@ extends "res://scripts/beach_area.gd"
 ##   won_shell_game      three in a row: the goldfish hands it over
 ##   has_gold_shell      it's in Joshpyn's items
 ##   paid_fine           the soldiers took it and stepped aside
+##   won_moat            the Beach Kid's moat game was won (after "@ moat_game")
+##   built_moat          her sandcastle has its moat (stays dug for the day)
+##   has_pink_shell      her prize; the walrus swaps it for a jawbreaker
 
 @onready var corporal: NPC = $Corporal
 @onready var private: NPC = $Private
@@ -85,6 +88,8 @@ func _area_after_ground() -> void:
 	_hold_shell(flags.get("goldfish_has_shell", false) and not flags.get("won_shell_game", false))
 	_build_walls()
 	_add_townsfolk()
+	if flags.get("built_moat", false):
+		_build_moat()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--area-capture="):
 			add_child(load("res://scripts/area_capture.gd").new())
@@ -470,6 +475,94 @@ func cue_get_gold_shell(_args: Array) -> void:
 	_update_items()
 	flags["has_gold_shell"] = true
 	await get_tree().create_timer(0.6, false).timeout
+
+
+# ------------------------------------------------------------ the Beach Kid's moat
+
+## The middle of her sandcastle (castle_base in the beach model).
+const SANDCASTLE_AT := Vector3(-1.6, 0, -1.2)
+const PINK_SHELL_ITEM := "Pink Shell"
+const PINK_SHELL_DESC := "(PLACEHOLDER) A little pink shell from the Beach Kid, for digging her moat. The walrus at the snack stand has his eye on it."
+const PINK_SHELL_ICON := preload("res://assets/props/pink_shell/icon_pink_shell.png")
+
+
+## "@ moat_game": the moat game (scripts/moat_game.gd). Switches on won_moat if
+## all three rounds are done. A retry carries on from the round that went wrong.
+func cue_moat_game(_args: Array) -> void:
+	var g := MoatGame.new()
+	g.name = "MoatGame"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--moat-auto="):   # dev autopilot: --moat-auto=speed[,fail_round]
+			var v := a.get_slice("=", 1).split(",")
+			g.auto_speed = float(v[0])
+			if v.size() > 1 and int(flags.get("moat_round", 0)) == 0:
+				g.auto_fail_round = int(v[1]) - 1   # only on the first go
+	add_child(g)
+	var done: int = await g.play(int(flags.get("moat_round", 0)))
+	g.queue_free()
+	var won := done >= MoatGame.ROUNDS
+	flags["won_moat"] = won
+	flags["moat_round"] = 0 if won else done
+	if won and not flags.get("built_moat", false):
+		flags["built_moat"] = true
+		_build_moat()
+
+
+## "@ get_pink_shell": her prize goes into Joshpyn's items (has_pink_shell).
+func cue_get_pink_shell(_args: Array) -> void:
+	var model := Node3D.new()
+	model.add_child(GoldShell.make(1.0, GoldShell.PINK))
+	showcase.show_item(model, Vector3(deg_to_rad(50), 0, 0))
+	model.free()
+	Sound.play("pickup")
+	inventory.append({"name": PINK_SHELL_ITEM, "description": PINK_SHELL_DESC, "icon": PINK_SHELL_ICON})
+	_update_items()
+	flags["has_pink_shell"] = true
+	await get_tree().create_timer(0.6, false).timeout
+
+
+## The finished moat round her sandcastle: a ring of dark wet sand with sea
+## water in it, following the ground.
+func _build_moat() -> void:
+	if has_node("Moat"):
+		return
+	var root := Node3D.new()
+	root.name = "Moat"
+	add_child(root)
+	var c := SANDCASTLE_AT
+	# [radius x, radius z, width, height above the sand, colour]
+	for layer in [[0.7, 0.6, 0.24, 0.012, Color(0.6, 0.47, 0.32)], [0.7, 0.6, 0.13, 0.022, Color(0.32, 0.62, 0.78)]]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n := 32
+		var ring: Array[Vector3] = []
+		for i in n + 1:
+			var a := TAU * i / n
+			var d := Vector3(cos(a) * layer[0], 0, sin(a) * layer[1])
+			var k := d.normalized()
+			for side in [-0.5, 0.5]:
+				var p: Vector3 = c + d + k * layer[2] * side
+				p.y = _ground_y(p) + layer[3]
+				ring.append(p)
+		for i in n:
+			var a0 := ring[i * 2]
+			var a1 := ring[i * 2 + 1]
+			var b0 := ring[i * 2 + 2]
+			var b1 := ring[i * 2 + 3]
+			for v in [a0, b0, a1, a1, b0, b1]:
+				st.add_vertex(v)
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = PS1Materials.CUTOUT   # two-sided
+		m.set_shader_parameter("albedo_color", layer[4])
+		if layer[3] > 0.02:
+			m.set_shader_parameter("emission_color", Color(0.2, 0.45, 0.6))
+			m.set_shader_parameter("emission_energy", 0.3)
+		mi.material_override = m
+		root.add_child(mi)
 
 
 # ------------------------------------------------------------ last night's bonfire

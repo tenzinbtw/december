@@ -22,6 +22,7 @@ extends Node
 ##   @ sleep_until_morning fade out on the beach chair, wake up in Lone Cove the next morning
 ##   @ take_item Gold Sea Shell   remove an item from Joshpyn's items (by its name)
 ##   @ buy Kelp Chips      pay beads for a snack (scripts/snacks.gd): sets the flag
+##   @ trade Jawbreaker    swap an item for it (Snacks.TRADES): sets traded / cant_trade
 ##                         "bought" if he could pay, "cant_afford" if not
 ##
 ## An area script can add its own: "@ eel_shock" calls cue_eel_shock(args) on the
@@ -29,7 +30,7 @@ extends Node
 ## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy", "trade"]
 
 @onready var game: Node3D = get_parent()
 
@@ -105,6 +106,7 @@ func run(cue: String, args: Array) -> void:
 					break
 			game._update_items()
 		"buy": _buy(" ".join(args))
+		"trade": _trade(" ".join(args))
 		_:
 			if game.has_method("cue_" + cue):
 				await game.call("cue_" + cue, args)
@@ -125,6 +127,29 @@ func _buy(item_name: String) -> void:
 		Sound.play("pickup")
 		game.inventory.append({"name": item_name, "description": s.description, "icon": s.icon})
 		game._update_items()
+
+
+## "@ trade <item>": swap the item Snacks.TRADES asks for, for this one.
+func _trade(item_name: String) -> void:
+	var t: Dictionary = Snacks.TRADES.get(item_name, {})
+	if t.is_empty():
+		push_warning("@ trade: nothing called '%s' in Snacks.TRADES" % item_name)
+		return
+	var idx := -1
+	for i in game.inventory.size():
+		if game.inventory[i].name == t["for"]:
+			idx = i
+			break
+	game.flags["traded"] = idx >= 0
+	game.flags["cant_trade"] = idx < 0
+	if idx < 0:
+		return
+	game.inventory.remove_at(idx)
+	game.flags[Snacks.flag_for(t["for"])] = false
+	game.flags[Snacks.flag_for(item_name)] = true
+	Sound.play("pickup")
+	game.inventory.append({"name": item_name, "description": t.description, "icon": t.icon})
+	game._update_items()
 
 
 # ------------------------------------------------------------ first person
