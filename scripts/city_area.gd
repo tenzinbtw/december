@@ -90,9 +90,26 @@ func _area_process(_delta: float) -> void:
 	leaves.global_position = player.global_position + Vector3(0, 5.0, 0)
 
 
+## Dev switches that skip the opening speech (they'd fight it for the camera).
+const DEV_ARGS := ["--area-capture=", "--talk-test", "--militia-check", "--ladder-test", "--capture=", "--no-speech"]
+
 func _start() -> void:
 	fade.color.a = 0.0
 	player.frozen = false
+	var dev := false
+	for a in OS.get_cmdline_user_args():
+		for d: String in DEV_ARGS:
+			if a.begins_with(d):
+				dev = true
+		if a.begins_with("--speech-test"):
+			GameState.flags.erase(GreenSpeech.FLAG)
+			dev = false
+			add_child(load("res://scripts/speech_test.gd").new())
+	# the first time here: the general's speech in the plaza (green_speech.gd)
+	if GreenSpeech.should_play() and not dev:
+		speech = GreenSpeech.new(self)
+		add_child(speech)
+		speech.play()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--area-capture="):
 			add_child(load("res://scripts/area_capture.gd").new())
@@ -243,6 +260,46 @@ func _tank_exhaust(at: Vector3) -> void:
 	p.color_ramp = g
 	p.position = at   # before it joins the tree, so preprocessed puffs start here
 	add_child(p)
+
+
+# ------------------------------------------------------------ the general's speech
+
+## The opening cutscene's stage directions (see green_speech.gd and the
+## green_speech block in dialogue/green_district.txt).
+var speech: GreenSpeech
+
+func cue_crowd_gathers(_args: Array) -> void:
+	if speech:
+		await speech.crowd_gathers()
+
+func cue_wait_for_crowd(_args: Array) -> void:
+	if speech:
+		await speech.wait_for_crowd()
+
+func cue_shot(args: Array) -> void:
+	if speech and args.size():
+		speech.cut(args[0])
+
+func cue_general_pose(args: Array) -> void:
+	if speech:
+		speech.general_pose(args[0] if args.size() else "idle")
+
+func cue_soldiers_salute(_args: Array) -> void:
+	if speech:
+		await speech.soldiers_salute()
+
+func cue_soldiers_cheer(_args: Array) -> void:
+	if speech:
+		await speech.soldiers_cheer()
+
+func cue_crowd_disperses(_args: Array) -> void:
+	if speech:
+		await speech.finish()
+
+## "@ beat 1.5": a pause in a cutscene that holding E skips.
+func cue_beat(args: Array) -> void:
+	if speech:
+		await speech.beat(float(args[0]) if args.size() else 1.0)
 
 
 ## "@ give_snack": Joshpyn hands the veteran the first snack in his items (from the

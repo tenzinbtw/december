@@ -14,6 +14,8 @@ var inventory: Array[Dictionary]:
 	get: return GameState.inventory
 var dialogue: DialogueScript
 var busy := false
+## A cutscene being skipped (see green_speech.gd): the block playing stops at once.
+var skipping := false
 
 @onready var player: Player = $Player
 @onready var rig: Node3D = $CameraRig
@@ -220,7 +222,7 @@ func play_block(block_name: String) -> void:
 	help_label.hide()
 	box.open(_speakers())
 	var current := block_name
-	while current != "" and current != "end":
+	while current != "" and current != "end" and not skipping:
 		if not dialogue.blocks.has(current):
 			push_error("No dialogue block '%s' in %s" % [current, dialogue_file])
 			break
@@ -240,6 +242,8 @@ func play_block(block_name: String) -> void:
 ## Runs one block's steps. Returns the block to go to next ("" = conversation over).
 func _run_steps(steps: Array) -> String:
 	for st: Dictionary in steps:
+		if skipping:
+			return ""
 		match st.type:
 			"line":
 				if not box.visible:

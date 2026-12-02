@@ -21,6 +21,26 @@
 #   Nothing gives Joshpyn a gun: has_gun stays off (the eel in Lone Cove wants one).
 # ============================================================================
 
+# THE GENERAL'S SPEECH (the first time Joshpyn arrives; the block is just under the voices)
+#   Block "green_speech" plays once, by itself, as the opening cutscene. Rewrite the
+#   lines freely; the @ lines are the camera and the acting, and can be moved,
+#   copied or deleted:
+#      @ crowd_gathers        townsfolk walk up, the soldiers march in and halt
+#                             (the lines after it carry on while they walk)
+#      @ wait_for_crowd       wait until everyone is in place
+#      @ shot NAME            cut the camera to: wide, march, general_low, general_close,
+#                             over_general, soldiers, front_rank, townsfolk,
+#                             townsfolk_north, veteran, joshpyn, rebels, rebel_leader, tree
+#      @ general_pose NAME    orate (jabbing a paw at them), rally (fist in the air),
+#                             salute, idle
+#      @ soldiers_salute      stamp to attention, salute
+#      @ soldiers_cheer       fists up, a big "hoo-rah" (most townsfolk cheer too)
+#      @ beat 1.5             a pause (seconds)
+#      @ crowd_disperses      fade out; everyone back to normal, Joshpyn can walk
+#   "Soldiers" has no portrait. Players can hold E to skip it.
+#   Flag: heard_speech (on once it has played or been skipped).
+# ============================================================================
+
 voice: Joshpyn | pitch: 1.2 | timbre: soft
 voice: General | pitch: 0.8 | timbre: buzzy
 voice: Sentry | pitch: 1.0 | timbre: buzzy
@@ -29,6 +49,53 @@ voice: Trooper | pitch: 0.75 | timbre: buzzy | volume: 0.6
 voice: Sergeant | pitch: 0.9 | timbre: buzzy | volume: 0.6
 voice: Scout | pitch: 1.1 | timbre: buzzy | volume: 0.6
 voice: J. Otter | pitch: 1.35 | timbre: chirpy
+voice: Soldiers | pitch: 0.7 | timbre: buzzy
+
+# --- the general's speech: the opening cutscene, first time in the district ---
+
+=== green_speech | sets: heard_speech
+@ shot wide
+@ fade_in 1.5
+@ crowd_gathers
+@ beat 2.5
+@ shot march
+@ wait_for_crowd
+@ shot townsfolk_north
+@ beat 1.5
+@ shot over_general
+@ beat 1.2
+@ shot general_low
+@ general_pose orate
+General [angry]: (PLACEHOLDER) Soldiers! Citizens of the Green District!
+General [neutral]: (PLACEHOLDER) Look around you. Every vine, every brick, every bed of beans. We held all of it.
+@ shot townsfolk
+General [angry]: (PLACEHOLDER) And still, up on the rooftops, there are those who would take it from you.
+@ shot rebels
+@ general_pose orate
+General [angry]: (PLACEHOLDER) The "rebels". Masks over their faces and stolen rifles in their paws.
+@ shot rebel_leader
+General [neutral]: (PLACEHOLDER) They call it freedom. I call it what it is. The enemy.
+@ shot general_close
+@ general_pose idle
+General [sad]: (PLACEHOLDER) I have buried better turtles than me for this district. I will not bury it as well.
+@ shot veteran
+@ beat 1.2
+@ shot soldiers
+@ general_pose orate
+General [angry]: (PLACEHOLDER) So hear me. A war is coming. Not a scuffle. Not a patrol. A war.
+General [inquisitive]: (PLACEHOLDER) When it comes, will you stand?
+@ shot front_rank
+@ soldiers_salute
+Soldiers: (PLACEHOLDER) *muffled* YES, GENERAL!
+@ shot general_low
+@ general_pose rally
+General [happy]: (PLACEHOLDER) Then for the Green District!
+@ shot over_general
+@ soldiers_cheer
+Soldiers: (PLACEHOLDER) HOO-RAH! HOO-RAH!
+@ shot joshpyn
+Joshpyn [surprised]: (PLACEHOLDER) ...A war? I only just got here.
+@ crowd_disperses
 
 # --- the general at her map table ---
 
