@@ -54,6 +54,7 @@ static func spawn(game: Node3D) -> void:
 	var rim_y := _ground_y(game, FOUNTAIN.x + 2.6, FOUNTAIN.y)
 	var roof_y := _ground_y(game, ROOF_PROBE.x, ROOF_PROBE.y)
 
+	_fix_rebel_roof(game)
 	_garden(root, game)
 	var easel_at := _easel(root, game)
 	var lib := _on_rim(LIBRARIAN_DIR, LIBRARIAN_R)
@@ -74,6 +75,8 @@ static func spawn(game: Node3D) -> void:
 	_plant_collector(root, game)
 	_rebel_camp(root, game, roof_y)
 	_graffiti(root, game)
+	_tagger(root, game)
+	_cleanup_crew(root, game)
 	PS1Materials.apply(root)
 
 
@@ -537,8 +540,9 @@ static func _rebel_camp(root: Node3D, game: Node3D, ry: float) -> void:
 	fl2.rotation.y = PI
 
 	var rebels := [
-		# the leader at the corner of the roof, arms folded, watching the plaza and the militia beyond
-		{"id": "rebel-leader", "name": "Rebel Leader", "x": -12.9, "z": -42.9, "look": [0.0, -52.0], "anim": "crossed", "y": ry + 2.0},
+		# the leader back from the roof's edge by the lean-to, arms folded, keeping out of sight of
+		# the street (Tenzin, v.0044: he was too easy to spot at the corner)
+		{"id": "rebel-leader", "name": "Rebel Leader", "x": -18.2, "z": -40.6, "look": [-12.0, -45.0], "anim": "crossed", "y": ry + 2.0},
 		# on watch behind the sandbags over the main street
 		{"id": "rebel-badger", "name": "Rebel", "x": -9.25, "z": -35.3, "look": [0.0, -35.3], "anim": "watch", "y": ry + 2.0},
 		# warming up at the drum
@@ -610,147 +614,239 @@ static func _smoke(parent: Node3D, at: Vector3) -> void:
 	parent.add_child(p)
 
 
-# ------------------------------------------------------------ rebel graffiti (v.0043)
+# ------------------------------------------------------------ rebel graffiti (v.0043, v.0044)
 
-## Spray paint the rebels left around the district (Tenzin, v.0043). All original
-## marks: their broken ring (the one on their flag), a masked face stencil, the
-## militia's star sprayed out with a red cross, and a ring with an arrow pointing up
-## at the rooftops. Each entry: [street point x, z, direction to look for a wall,
-## height of the middle, size in metres, mark]. A ray from the street point finds the
-## wall, so the marks sit on whatever the building there actually is.
+## Spray paint the rebels left around the district (Tenzin). All original marks: their
+## broken ring (the one on their flag), a masked face stencil, the militia's star
+## sprayed out with a red cross, and "REBEL!" in chunky letters (v.0044, replacing the
+## ring with an arrow). Shaded like the rest of the world (v.0044): dithered darker
+## paint toward the bottom, a lit top edge, worn spots where the wall shows through,
+## and overspray speckles round the edges.
+## Each entry: [street point x, z, direction to look for a wall, height of the middle,
+## height in metres (width follows the mark's shape), mark]. A ray from the street point
+## finds the wall, so the marks sit on whatever the building there actually is.
 const GRAFFITI := [
 	[3.0, -30.0, Vector2(1, 0), 2.0, 2.4, "ring"],
 	[-3.0, -21.0, Vector2(-1, 0), 1.9, 2.0, "mask"],
-	[-3.0, -36.0, Vector2(-1, 0), 2.1, 2.2, "up"],
+	[-3.0, -36.0, Vector2(-1, 0), 2.0, 1.3, "rebel"],
 	[3.0, -79.0, Vector2(1, 0), 2.0, 2.4, "star_out"],
 	[-3.0, -95.0, Vector2(-1, 0), 2.1, 2.6, "ring"],
-	[-14.5, -50.0, Vector2(0, 1), 2.0, 2.2, "up"],
+	[-14.5, -50.0, Vector2(0, 1), 2.0, 1.2, "rebel"],
 	[22.0, -50.0, Vector2(0, -1), 1.6, 1.5, "mask"],
 	[31.0, -54.0, Vector2(0, 1), 2.0, 2.4, "star_out"],
 	[-31.0, -54.0, Vector2(0, -1), 2.1, 2.6, "ring"],
 	[-36.0, -50.0, Vector2(0, 1), 1.9, 2.0, "mask"],
 ]
 
+static var _graffiti_mats := {}
+
 
 static func _graffiti(root: Node3D, game: Node3D) -> void:
-	var space := game.get_world_3d().direct_space_state
 	var holder := Node3D.new()
 	holder.name = "RebelGraffiti"
 	root.add_child(holder)
-	var mats := {}
 	for g: Array in GRAFFITI:
-		var mark: String = g[5]
-		if not mats.has(mark):
-			var m := _mat("", _graffiti_tex(mark))
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			m.alpha_scissor_threshold = 0.5
-			mats[mark] = m
-		var dir := Vector3(g[2].x, 0, g[2].y)
-		var from := Vector3(g[0], g[3], g[1])
-		var q := PhysicsRayQueryParameters3D.create(from, from + dir * 12.0, 1)
-		var hit := space.intersect_ray(q)
-		if not hit or absf(hit.normal.y) > 0.3:
-			push_warning("graffiti %s: no wall from %s" % [mark, from])
-			continue
-		var n: Vector3 = hit.normal
-		n.y = 0
-		n = n.normalized()
-		var spot := Node3D.new()
-		holder.add_child(spot)
-		spot.position = hit.position + n * 0.04
-		spot.look_at(spot.position - n, Vector3.UP)   # -Z into the wall, so the quad (+Z) faces the street
-		var size: float = g[4]
-		var qd := _quad(spot, Vector2(size, size), Vector3.ZERO, mats[mark])
-		qd.name = "Graffiti_" + mark
-		if "--npc-check" in OS.get_cmdline_user_args() or "--graffiti-check" in OS.get_cmdline_user_args():
-			print("graffiti %s at %s facing %s (%s)" % [mark, spot.position, n, hit.collider.name if hit.collider else "?"])
+		var at := Vector2(g[0], g[1])
+		var dir: Vector2 = g[2]
+		var spot := graffiti_on_wall(holder, game, at, dir, g[3], g[4], g[5])
+		if spot and ("--npc-check" in OS.get_cmdline_user_args() or "--graffiti-check" in OS.get_cmdline_user_args()):
+			print("graffiti %s at %s" % [g[5], spot.global_position])
 
 
-## 32 x 32 spray-paint marks: chunky pixels, a dark outline, a few drips.
-static func _graffiti_tex(mark: String) -> ImageTexture:
-	var s := 32
-	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var red := Color("#c4302a")
-	var black := Color("#1c1a1a")
-	var olive := Color("#8a9050")
-	var white := Color("#e8e2d4")
+## Finds the wall from street point `at` looking along `dir` and sprays `mark` on it,
+## `height` m tall, its middle `y` up. Returns the mark's node (its +Z out of the wall),
+## or null if there's no wall there. Also used by the tagger and the clean-up crew.
+static func graffiti_on_wall(parent: Node3D, game: Node3D, at: Vector2, dir: Vector2, y: float, height: float,
+		mark: String, tex: Texture2D = null) -> MeshInstance3D:
+	var space := game.get_world_3d().direct_space_state
+	var d3 := Vector3(dir.x, 0, dir.y).normalized()
+	var from := Vector3(at.x, y, at.y)
+	var q := PhysicsRayQueryParameters3D.create(from, from + d3 * 12.0, 1)
+	var hit := space.intersect_ray(q)
+	if not hit or absf(hit.normal.y) > 0.3:
+		push_warning("graffiti %s: no wall from %s" % [mark, from])
+		return null
+	var n: Vector3 = hit.normal
+	n.y = 0
+	n = n.normalized()
+	var spot := Node3D.new()
+	parent.add_child(spot)
+	spot.position = hit.position + n * 0.04
+	spot.look_at(spot.position - n, Vector3.UP)   # -Z into the wall, so the quad (+Z) faces the street
+	var t: Texture2D = tex if tex else graffiti_tex(mark)
+	var qd := _quad(spot, Vector2(height * t.get_width() / t.get_height(), height), Vector3.ZERO, _graffiti_mat(mark, t))
+	qd.name = "Graffiti_" + mark
+	return qd
+
+
+static func _graffiti_mat(mark: String, t: Texture2D) -> Material:
+	var key := [mark, t]
+	if not _graffiti_mats.has(key):
+		var m := _mat("", t)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+		_graffiti_mats[key] = m
+	return _graffiti_mats[key]
+
+
+static var _graffiti_imgs := {}
+
+## The mark as a texture (cached).
+static func graffiti_tex(mark: String) -> ImageTexture:
+	if not _graffiti_imgs.has(mark):
+		_graffiti_imgs[mark] = ImageTexture.create_from_image(graffiti_image(mark))
+	return _graffiti_imgs[mark]
+
+
+const PAINT_RED := Color("#b8382c")
+const PAINT_INK := Color("#221e1e")
+const PAINT_WHITE := Color("#ddd6c6")
+const PAINT_OLIVE := Color("#7e8448")
+const PAINT_OUTLINE := Color("#1e1a1a")
+
+## "REBEL!" letters (5 x 7, drawn at double size with thick strokes).
+const TAG_GLYPHS := {
+	"R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+	"E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+	"B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+	"L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+	"!": ["1", "1", "1", "1", "1", "0", "1"],
+}
+
+
+## The mark's pixels: paint first, then an outline, shading, wear and overspray.
+static func graffiti_image(mark: String) -> Image:
+	var img: Image
 	var c := Vector2(15.5, 14.5)
 	match mark:
-		"ring", "up":
-			# the rebels' broken ring: a thick ring with a gap cut through it at the top right
-			for y in s:
-				for x in s:
+		"rebel":
+			img = Image.create(80, 26, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+			var x := 3
+			var word := "REBEL!"
+			for i in word.length():
+				var g: Array = TAG_GLYPHS[word[i]]
+				var cols: int = String(g[0]).length()
+				var lift: int = [2, 0, 3, 1, 2, 0][i]   # letters bounce up and down a little
+				var lean := 0
+				for gy in 7:
+					for gx in cols:
+						if String(g[gy])[gx] != "1":
+							continue
+						# double size, plus one more pixel right and down: chunky marker strokes
+						lean = (6 - gy) / 3   # the tops lean right (fast, sprayed on the run)
+						for py in 3:
+							for px in 3:
+								var xx := x + gx * 2 + px + lean
+								var yy := 3 + lift + gy * 2 + py
+								if xx < img.get_width() and yy < img.get_height():
+									img.set_pixel(xx, yy, PAINT_RED)
+				x += cols * 2 + 3
+		"ring":
+			img = _blank32()
+			for y in 32:
+				for x in 32:
 					var d := Vector2(x, y).distance_to(c)
 					var a := atan2(y - c.y, x - c.x)
 					var gap := a > -1.25 and a < -0.55
 					if d > 7.0 and d < 11.5 and not gap:
-						img.set_pixel(x, y, red)
-			if mark == "up":
-				# an arrow up out of the middle: "up on the roofs"
-				for y in range(4, 22):
-					for x in range(14, 18):
-						img.set_pixel(x, y, white)
-				for k in 6:
-					for x in range(15 - k - 1, 17 + k + 1):
-						img.set_pixel(x, 3 + k, white)
+						img.set_pixel(x, y, PAINT_RED)
 		"mask":
-			# a balaclava'd face stencil: the head, an eye slit, the knit band
-			for y in s:
-				for x in s:
+			img = _blank32()
+			for y in 32:
+				for x in 32:
 					var dx := (x - 15.5) / 9.5
 					var dy := (y - 14.5) / 12.0
 					if dx * dx + dy * dy < 1.0:
-						img.set_pixel(x, y, black)
+						img.set_pixel(x, y, PAINT_INK)
 			for y in range(11, 16):
 				for x in range(8, 24):
-					img.set_pixel(x, y, white)
+					img.set_pixel(x, y, PAINT_WHITE)
 			for p in [[11, 13], [12, 13], [19, 13], [20, 13], [11, 12], [20, 12]]:
-				img.set_pixel(p[0], p[1], red)
+				img.set_pixel(p[0], p[1], PAINT_RED)
 			for x in range(9, 23):
-				img.set_pixel(x, 21, red)
+				img.set_pixel(x, 21, PAINT_RED)
 		"star_out":
-			# the militia's star in its own olive, sprayed out with a big red cross
+			img = _blank32()
 			var pts: Array[Vector2] = []
 			for k in 10:
 				var r := 12.0 if k % 2 == 0 else 5.0
 				var a := -PI / 2.0 + k * PI / 5.0
 				pts.append(c + Vector2(cos(a), sin(a)) * r)
-			for y in s:
-				for x in s:
+			for y in 32:
+				for x in 32:
 					if _in_poly(Vector2(x + 0.5, y + 0.5), pts):
-						img.set_pixel(x, y, olive)
+						img.set_pixel(x, y, PAINT_OLIVE)
 			for i in range(3, 28):
 				for w in range(-1, 2):
-					img.set_pixel(clampi(i + w, 0, s - 1), i, red)
-					img.set_pixel(clampi(s - 1 - i + w, 0, s - 1), i, red)
-	# a dark outline round the paint, then drips running down from the lowest paint
-	var out := img.duplicate() as Image
-	for y in s:
-		for x in s:
-			if img.get_pixel(x, y).a > 0.5:
-				continue
-			for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
-				var nx: int = x + o[0]
-				var ny: int = y + o[1]
-				if nx >= 0 and ny >= 0 and nx < s and ny < s and img.get_pixel(nx, ny).a > 0.5:
-					# black paint gets a pale outline (it'd vanish on the dark walls), the rest a dark one
-					out.set_pixel(x, y, white if img.get_pixel(nx, ny) == black else black.lightened(0.05))
-					break
+					img.set_pixel(clampi(i + w, 0, 31), i, PAINT_RED)
+					img.set_pixel(clampi(31 - i + w, 0, 31), i, PAINT_RED)
+		_:
+			img = _blank32()
+	return _spray_finish(img, mark.hash())
+
+
+static func _blank32() -> Image:
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	return img
+
+
+## Outline, dithered shading (lit from the top left, like the world's textures), a lit
+## top edge, worn spots, drips and overspray.
+static func _spray_finish(src: Image, seed: int) -> Image:
+	var w := src.get_width()
+	var h := src.get_height()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = mark.hash()
-	for k in 4:
-		var x := rng.randi_range(8, 23)
+	rng.seed = seed
+	var paint := func(x: int, y: int) -> bool:
+		return x >= 0 and y >= 0 and x < w and y < h and src.get_pixel(x, y).a > 0.5
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0, 0, 0, 0))
+	for y in h:
+		for x in w:
+			if paint.call(x, y):
+				var col := src.get_pixel(x, y)
+				# shade: darker toward the bottom right, in a 4x4 ordered dither
+				var shade := float(x) / w * 0.35 + float(y) / h * 0.65
+				if FishingGame._bayer(x, y) < (shade - 0.42) * 1.6:
+					col = col.darkened(0.28)
+				# a lit edge along the top of each stroke
+				elif not paint.call(x, y - 1):
+					col = col.lightened(0.22)
+				# worn: the wall shows through here and there
+				if rng.randf() < 0.035:
+					continue
+				out.set_pixel(x, y, col)
+			else:
+				# outline: any painted neighbour (black paint gets a pale one, or it'd vanish)
+				for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+					if paint.call(x + o[0], y + o[1]):
+						var nb := src.get_pixel(x + o[0], y + o[1])
+						out.set_pixel(x, y, PAINT_WHITE.darkened(0.1) if nb.get_luminance() < 0.15 else PAINT_OUTLINE)
+						break
+	# drips down from the bottom of a few strokes
+	for k in maxi(3, w / 12):
+		var x := rng.randi_range(2, w - 3)
 		var bottom := -1
-		for y in s:
-			if img.get_pixel(x, y).a > 0.5:
+		for y in h:
+			if paint.call(x, y):
 				bottom = y
 		if bottom < 0:
 			continue
-		var col := img.get_pixel(x, bottom)
-		for y in range(bottom + 2, mini(s, bottom + 3 + rng.randi_range(2, 6))):
+		var col := src.get_pixel(x, bottom).darkened(0.2)
+		for y in range(bottom + 2, mini(h, bottom + 3 + rng.randi_range(1, 5))):
 			out.set_pixel(x, y, col)
-	return ImageTexture.create_from_image(out)
+	# overspray: a few loose specks of paint just outside the outline
+	for y in h:
+		for x in w:
+			if out.get_pixel(x, y).a > 0.5:
+				continue
+			for o in [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]]:
+				if paint.call(x + o[0], y + o[1]) and rng.randf() < 0.1:
+					out.set_pixel(x, y, src.get_pixel(x + o[0], y + o[1]).darkened(0.15))
+					break
+	return out
 
 
 ## Even-odd point-in-polygon (for the star).
@@ -764,3 +860,249 @@ static func _in_poly(p: Vector2, pts: Array[Vector2]) -> bool:
 			inside = not inside
 		j = i
 	return inside
+
+
+# ------------------------------------------------------------ the rebel roof flicker (v.0044)
+
+## The rebels' roof is two floor slabs at exactly the same height (7.35) that overlap
+## in the middle, so their tops fought over every pixel there (the striped "stutter"
+## Tenzin saw). Take both tops out of the drawn mesh (collision is already built and
+## stays) and lay one roof in their place: same material, same texture mapping, cut
+## into 1 m squares so the PS1 vertex snap can't tilt a huge face through anything.
+const ROOF_TOP_Y := 7.35
+const ROOF_AREA := Rect2(-24.0, -45.0, 17.0, 13.0)   # x, z: around both slabs
+
+static func _fix_rebel_roof(game: Node3D) -> void:
+	var mi := game.get_node_or_null("City/col_floor_slab") as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return
+	var arr := mi.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	if idx.is_empty() or uv.is_empty():
+		return
+	var xf := mi.global_transform
+	var keep := PackedInt32Array()
+	var rects: Array[Rect2] = []
+	var uv_map: Array = []   # [origin xz, uv at origin, d(uv)/dx, d(uv)/dz] from the first top
+	for t in range(0, idx.size(), 3):
+		var i0 := idx[t]
+		var i1 := idx[t + 1]
+		var i2 := idx[t + 2]
+		var a := xf * v[i0]
+		var b := xf * v[i1]
+		var c := xf * v[i2]
+		var flat := absf(a.y - ROOF_TOP_Y) < 0.01 and absf(b.y - ROOF_TOP_Y) < 0.01 and absf(c.y - ROOF_TOP_Y) < 0.01
+		var mid := Vector2((a.x + b.x + c.x) / 3.0, (a.z + b.z + c.z) / 3.0)
+		if flat and ROOF_AREA.has_point(mid):
+			var r := Rect2(Vector2(a.x, a.z), Vector2.ZERO).expand(Vector2(b.x, b.z)).expand(Vector2(c.x, c.z))
+			rects.append(r)
+			if uv_map.is_empty():
+				# solve uv = uv0 + ux * dx + uz * dz from the triangle's three corners
+				var e1 := Vector2(b.x - a.x, b.z - a.z)
+				var e2 := Vector2(c.x - a.x, c.z - a.z)
+				var det := e1.x * e2.y - e1.y * e2.x
+				if absf(det) > 0.0001:
+					var du1 := uv[i1] - uv[i0]
+					var du2 := uv[i2] - uv[i0]
+					var ux := (du1 * e2.y - du2 * e1.y) / det
+					var uz := (du2 * e1.x - du1 * e2.x) / det
+					uv_map = [Vector2(a.x, a.z), uv[i0], ux, uz]
+			continue
+		keep.append_array([i0, i1, i2])
+	if rects.is_empty() or uv_map.is_empty():
+		return
+	var mat := mi.get_surface_override_material(0)
+	if mat == null:
+		mat = mi.mesh.surface_get_material(0)
+	arr[Mesh.ARRAY_INDEX] = keep
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_material(0, mi.mesh.surface_get_material(0))
+	mi.mesh = m
+	mi.set_surface_override_material(0, mat)
+	# the new roof: 1 m squares over the union of the old tops
+	var bound := rects[0]
+	for r in rects:
+		bound = bound.merge(r)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var inv := xf.affine_inverse()
+	var x0 := bound.position.x
+	while x0 < bound.end.x - 0.001:
+		var x1 := minf(x0 + 1.0, bound.end.x)
+		var z0 := bound.position.y
+		while z0 < bound.end.y - 0.001:
+			var z1 := minf(z0 + 1.0, bound.end.y)
+			var centre := Vector2((x0 + x1) * 0.5, (z0 + z1) * 0.5)
+			var covered := false
+			for r in rects:
+				if r.grow(0.001).has_point(centre):
+					covered = true
+					break
+			if covered:
+				var q := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
+				for k in [0, 1, 2, 0, 2, 3]:
+					var p: Vector2 = q[k]
+					var d: Vector2 = p - uv_map[0]
+					st.set_uv(uv_map[1] + uv_map[2] * d.x + uv_map[3] * d.y)
+					st.add_vertex(inv * Vector3(p.x, ROOF_TOP_Y, p.y))
+			z0 = z1
+		x0 = x1
+	var roof := MeshInstance3D.new()
+	roof.name = "RebelRoofTop"
+	roof.mesh = st.commit()
+	roof.set_surface_override_material(0, mat)
+	mi.add_child(roof)
+
+
+# ------------------------------------------------------------ the tagger and the clean-up crew (v.0044)
+
+## The rebels' tagger (Tenzin, v.0044): a lemur in the quiet west end of the cross
+## street, spraying "REBEL!" on the wall letter by letter, glancing back over his
+## shoulder now and then. Placeholder name plate "Tagger".
+const TAGGER_WALL := Vector2(-4.0, -77.0)       # street point (north main street); the wall is west of it
+const TAGGER_TIME := 45.0                       # seconds to spray the whole word
+## The militia's clean-up crew (Tenzin, v.0044): two troopers on the main street by the
+## way in from the beach, one scrubbing the rebels' ring off, one rolling paint over it.
+const CLEANUP_WALL := Vector2(4.0, -24.0)       # street point; the wall is east of it
+
+
+static func _tagger(root: Node3D, game: Node3D) -> void:
+	var holder := Node3D.new()
+	holder.name = "Tagger"
+	root.add_child(holder)
+	# the word starts blank and fills in as he sprays
+	var full := graffiti_image("rebel")
+	var work := Image.create(full.get_width(), full.get_height(), false, Image.FORMAT_RGBA8)
+	work.fill(Color(0, 0, 0, 0))
+	var tex := ImageTexture.create_from_image(work)
+	var mark := graffiti_on_wall(holder, game, TAGGER_WALL, Vector2(-1, 0), 1.75, 1.15, "tagger_rebel", tex)
+	if mark == null:
+		return
+	var spot := mark.get_parent() as Node3D
+	var out := spot.global_basis.z            # out of the wall
+	var along := spot.global_basis.x          # along it, left to right as you face it
+	var w := 1.15 * full.get_width() / full.get_height()
+	# he stands a step back from the wall, a little left of the word's middle, facing it
+	var feet := spot.global_position + out * 0.75 - along * 0.2
+	feet.y = _ground_y(game, feet.x, feet.z, 3.0)
+	var who := AreaNPCs.spawn(game, [{"id": "rebel-lemur", "name": "Tagger", "x": feet.x, "z": feet.z,
+		"look": [spot.global_position.x, spot.global_position.z], "anim": "spray", "y": 3.0}])
+	var t: NPC = who[0]
+	var can := Node3D.new()
+	_cyl(can, 0.035, 0.13, Vector3.ZERO, _mat("#2e3a5e"), 8)
+	_cyl(can, 0.026, 0.03, Vector3(0, 0.08, 0), _mat("#c4302a"), 8)
+	_box(can, Vector3(0.012, 0.012, 0.02), Vector3(0, 0.1, 0.02), _mat("#d8d0c0"))
+	IndustryIsland._hold(t, "spray", "arm_R", can, Vector3(0, -0.02, 0.06), Vector3(-1.2, 0, 0))
+	# a can on the ground and a backpack by his feet
+	var bag_at := feet - along * 0.5
+	_box(holder, Vector3(0.3, 0.32, 0.18), Vector3(bag_at.x, feet.y + 0.16, bag_at.z), _mat("", _dither_tex("#3a4a5a", "#2a3644", 8, 8, 0.3, 31)), spot.global_rotation.y)
+	_cyl(holder, 0.035, 0.13, feet + along * 0.45 + Vector3(0, 0.065, 0), _mat("#c4302a"), 8)
+	# spray: a fine mist at the column being filled in
+	var mist := CPUParticles3D.new()
+	mist.amount = 10
+	mist.lifetime = 0.5
+	mist.local_coords = false
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.05, 0.05)
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.albedo_color = Color(0.72, 0.22, 0.17, 0.5)
+	qm.material = mm
+	mist.mesh = qm
+	mist.direction = -out
+	mist.spread = 25.0
+	mist.initial_velocity_min = 0.15
+	mist.initial_velocity_max = 0.35
+	mist.gravity = Vector3.ZERO
+	holder.add_child(mist)
+	# fill the word in a column at a time, left to right
+	var timer := Timer.new()
+	timer.wait_time = 0.2
+	timer.autostart = true
+	holder.add_child(timer)
+	var state := {"t": TAGGER_TIME * 0.35}   # already a couple of letters in when you arrive
+	var cols := full.get_width()
+	timer.timeout.connect(func() -> void:
+		if game.busy:
+			mist.emitting = false
+			return   # (cutscenes, conversations: he freezes too)
+		state.t += timer.wait_time
+		var k := clampf(state.t / TAGGER_TIME, 0.0, 1.0)
+		var upto := int(k * cols)
+		for x in upto:
+			for y in full.get_height():
+				work.set_pixel(x, y, full.get_pixel(x, y))
+		tex.update(work)
+		var mid := spot.global_position + along * ((float(upto) / cols - 0.5) * w)
+		mist.global_position = mid + out * 0.15
+		mist.emitting = k < 1.0
+		if k >= 1.0:
+			# done: steps back to admire it, then starts touching it up again a while later
+			if t.rest_anim == "spray":
+				t.rest_anim = "crossed"
+				t.model.play_anim("crossed")
+			if state.t > TAGGER_TIME + 25.0:
+				state.t = TAGGER_TIME * 0.6
+				t.rest_anim = "spray"
+				t.model.play_anim("spray"))
+
+
+static func _cleanup_crew(root: Node3D, game: Node3D) -> void:
+	var holder := Node3D.new()
+	holder.name = "CleanupCrew"
+	root.add_child(holder)
+	var mark := graffiti_on_wall(holder, game, CLEANUP_WALL, Vector2(1, 0), 1.9, 2.2, "ring")
+	if mark == null:
+		return
+	var spot := mark.get_parent() as Node3D
+	var out := spot.global_basis.z
+	var along := spot.global_basis.x
+	# fresh paint rolled over the left half of it (a flat wall colour, dithered at the
+	# ragged edge the roller hasn't reached yet)
+	var cover := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	cover.fill(Color(0, 0, 0, 0))
+	var fresh := Color("#a39a84")   # the militia's drab paint, a shade off the wall
+	for y in 24:
+		for x in 24:
+			var edge := 11 + int(2.0 * sin(y * 0.9))
+			if x < edge or (x < edge + 3 and FishingGame._bayer(x, y) < 0.5):
+				cover.set_pixel(x, y, fresh if (x + y) % 5 else fresh.darkened(0.06))
+	var cm := _mat("", ImageTexture.create_from_image(cover))
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var patch := _quad(spot, Vector2(2.2, 2.2), Vector3(-0.25, 0, 0.012), cm)
+	patch.name = "FreshPaint"
+	var y0 := _ground_y(game, CLEANUP_WALL.x, CLEANUP_WALL.y)
+	var scrub_at := spot.global_position + out * 0.7 + along * 0.55
+	var roll_at := spot.global_position + out * 0.85 - along * 0.75
+	var crew := AreaNPCs.spawn(game, [
+		{"id": "gasmask-trooper", "name": "Trooper", "x": scrub_at.x, "z": scrub_at.z,
+			"look": [scrub_at.x - out.x, scrub_at.z - out.z], "anim": "scrub", "y": 3.0},
+		{"id": "gasmask-trooper", "name": "Trooper", "x": roll_at.x, "z": roll_at.z,
+			"look": [roll_at.x - out.x, roll_at.z - out.z], "anim": "roll", "y": 3.0},
+	])
+	# a scrubbing brush
+	var brush := Node3D.new()
+	_box(brush, Vector3(0.12, 0.04, 0.06), Vector3.ZERO, _mat("#6a4a2a"))
+	_box(brush, Vector3(0.11, 0.03, 0.05), Vector3(0, -0.035, 0), _mat("#d8c070"))
+	IndustryIsland._hold(crew[0], "scrub", "arm_R", brush, Vector3(0, 0, 0.05), Vector3.ZERO)
+	# a roller on a pole, held in both paws
+	var roller := Node3D.new()
+	var pole := _cyl(roller, 0.014, 1.1, Vector3(0, 0.45, 0), _mat("#5a4a3a"), 6)
+	pole.name = "Pole"
+	var drum := _cyl(roller, 0.045, 0.24, Vector3(0, 1.02, 0), _mat("#d8ccb0"), 8)
+	drum.rotation.z = PI / 2
+	IndustryIsland._hold(crew[1], "roll", "arm_R", roller, Vector3(0, 0, 0.05), Vector3(0.5, 0, 0))
+	# buckets, a paint tray, a few drips on the pavement
+	var b1 := scrub_at + along * 0.35 + out * 0.1
+	_cyl(holder, 0.14, 0.26, Vector3(b1.x, y0 + 0.13, b1.z), _mat("#7a7e80"), 8)
+	_cyl(holder, 0.12, 0.02, Vector3(b1.x, y0 + 0.25, b1.z), _mat("#8ab0c0"), 8)   # soapy water
+	var b2 := roll_at - along * 0.4 + out * 0.15
+	_cyl(holder, 0.14, 0.28, Vector3(b2.x, y0 + 0.14, b2.z), _mat("#c8c0a8"), 8)
+	_box(holder, Vector3(0.36, 0.04, 0.28), Vector3(b2.x, y0 + 0.02, b2.z) + along * 0.4, _mat("#9a9488"), spot.global_rotation.y)
+	PS1Materials.apply(holder)
