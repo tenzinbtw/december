@@ -50,6 +50,8 @@ func _run() -> void:
 				break
 			if i == 0 and shots != "" and p.ladder and p.global_position.y > l.foot.y + 1.5 and p.global_position.y < l.foot.y + 1.6:
 				await shot("climbing")
+				await wait(0.17)
+				await shot("climbing_b")
 		Input.action_release("move_forward")
 		await wait(0.6)
 		var on_roof := p.ladder == null and absf(p.global_position.y - l.top) < 0.4 and p.is_on_floor()

@@ -16,6 +16,7 @@ func _ready() -> void:
 	var ap: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
 	for an in ap.get_animation_list():
 		CharacterModel.make_stepped(ap.get_animation(an), CharacterModel.CLIP_FPS.get(an, 12.0))
+	NpcPoses.add_to(m)   # the clips built in code (march, climb, ...: npc_poses.gd)
 	print("anims: ", ap.get_animation_list())
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -29,6 +30,8 @@ func _ready() -> void:
 		ap.play(anim)
 		ap.pause()
 		var n := 8 if anim in ["walk", "warm"] else (4 if anim != "peer" else 2)
+		if NpcPoses.CLIPS.has(anim):
+			n = NpcPoses.CLIPS[anim][2].size()
 		var length := ap.get_animation(anim).length
 		for v in views:
 			cam.position = views[v]

@@ -70,18 +70,16 @@ func _area_ambience() -> void:
 ## Townsfolk (see AreaNPCs): people getting on with life in the overgrown city.
 ## Names are placeholders: Tenzin names them in dialogue/green_district.txt and
 ## here (the name plate = the speaker name in the dialogue file).
+## The gardener, plant collector, painter, librarian and veteran are placed with
+## their gardens, easel and so on by GreenDistrictLife (green_district_life.gd).
 const TOWNSFOLK := [
-	{"id": "hen", "name": "Gardener", "x": -13.5, "z": -47.0, "look": [-15.5, -44.5], "anim": "idle", "y": 3.0},
-	{"id": "koala", "name": "Plant Collector", "x": 5.6, "z": -24.0, "look": [8.5, -24.5], "anim": "idle", "y": 3.0},
-	{"id": "porcupine", "name": "Veteran", "x": 3.6, "z": -56.2, "look": [0.0, -52.0], "anim": "idle", "y": 3.0},
-	{"id": "poodle", "name": "Painter", "x": -4.4, "z": -70.0, "look": [-10.0, -72.0], "anim": "idle", "y": 3.0},
 	{"id": "boar", "name": "Camp Cook", "x": 58.0, "z": -40.5, "look": [62.0, -45.0], "anim": "idle", "y": 3.0},
-	{"id": "sloth", "name": "Librarian", "x": -26.0, "z": -49.0, "look": [-26.0, -44.0], "anim": "idle", "y": 3.0},
 ]
 
 
 func _area_after_ground() -> void:
 	AreaNPCs.spawn(self, TOWNSFOLK)
+	GreenDistrictLife.spawn(self)
 	Militia.spawn(self)
 
 
@@ -152,6 +150,16 @@ func capture_plan() -> Dictionary:
 	return {
 		"cams": [
 			["cam_aerial", Vector3(-30, 70, 30), Vector3(20, 0, -55)],
+			["cam_plaza_top", Vector3(0.5, 40, -51.5), Vector3(0, 0, -52)],
+			["cam_plaza_sw", Vector3(-14, 9, -34), Vector3(0, 0, -50)],
+			["cam_roof_camp", Vector3(-4, 16, -30), Vector3(-15, 7, -39)],
+			["cam_rebels", Vector3(-7.5, 10.2, -45.5), Vector3(-15, 7.6, -39)],
+			["cam_rebels_back", Vector3(-22.5, 9.6, -33.5), Vector3(-13, 7.4, -41)],
+			["cam_garden", Vector3(-6.5, 2.6, -43.0), Vector3(-9.5, 0.4, -47.5)],
+			["cam_librarian", Vector3(-4.0, 1.9, -45.5), Vector3(-1.65, 0.9, -49.5)],
+			["cam_veteran", Vector3(4.8, 1.7, -46.2), Vector3(2.3, 0.4, -49.2)],
+			["cam_rebel_leader", Vector3(-11.0, 9.0, -41.0), Vector3(-12.9, 8.2, -42.9)],
+			["cam_painter", Vector3(3.8, 2.4, -64.6), Vector3(6.0, 1.0, -67.4)],
 			["cam_camp", Vector3(45, 26, -22), Vector3(72, 0, -54)],
 			["cam_gate", Vector3(47.5, 2.6, -47.0), Vector3(53.0, 1.0, -50.0)],
 			["cam_mess", Vector3(57.5, 2.2, -46.5), Vector3(61.0, 0.6, -43.5)],
@@ -231,6 +239,19 @@ func _tank_exhaust(at: Vector3) -> void:
 	p.color_ramp = g
 	p.position = at   # before it joins the tree, so preprocessed puffs start here
 	add_child(p)
+
+
+## "@ give_snack": Joshpyn hands the veteran the first snack in his items (from the
+## walrus's stand). Flag gave_snack says whether he had one to give.
+func cue_give_snack(_args: Array) -> void:
+	flags["gave_snack"] = false
+	for i in inventory.size():
+		if Snacks.MENU.has(inventory[i].name):
+			flags["gave_snack"] = true
+			inventory.remove_at(i)
+			_update_items()
+			Sound.play("pickup", 0.05, -4.0)
+			break
 
 
 ## "@ grab_gun": he reaches into the rifle rack.

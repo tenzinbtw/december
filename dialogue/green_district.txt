@@ -132,12 +132,34 @@ Plant Collector [neutral]: (PLACEHOLDER) Still no purple fern. Keep an eye out?
 
 # --- Veteran (the old porcupine by the fountain) ---
 
+# He sits against the fountain begging for food. Joshpyn can give him a snack
+# from the walrus's stand ("@ give_snack" hands over the first one he has).
+
+=== veteran_fed | talk: veteran | needs: fed_veteran
+Veteran [happy]: (PLACEHOLDER) Still thinking about that snack. You're a good kid.
+
 === veteran_first | talk: veteran | needs: !met_veteran | sets: met_veteran
-Veteran [neutral]: (PLACEHOLDER) Hm. A new face. Don't see many of those.
-Veteran [sad]: (PLACEHOLDER) This square used to be full, back before the vines.
+Veteran [sad]: (PLACEHOLDER) Spare a bite, friend? Haven't eaten since yesterday.
+Veteran [neutral]: (PLACEHOLDER) Served twenty years. Now look at me, sat by a dry fountain.
+-> veteran_ask
 
 === veteran_again | talk: veteran
-Veteran [neutral]: (PLACEHOLDER) Sit a while, if you like. The fountain still sings.
+Veteran [sad]: (PLACEHOLDER) Anything at all. A crust. I'm not fussy.
+-> veteran_ask
+
+=== veteran_ask
+? Here, have something to eat. -> veteran_give
+? Sorry, I've got nothing. -> end
+
+=== veteran_give
+@ give_snack
+-> veteran_thanks | needs: gave_snack
+Joshpyn [sad]: (PLACEHOLDER) Oh... I don't actually have any food on me.
+Veteran [neutral]: (PLACEHOLDER) Walrus down on the beach sells snacks. If you're ever passing.
+
+=== veteran_thanks | sets: fed_veteran
+Veteran [surprised]: (PLACEHOLDER) For me? You mean it?
+Veteran [happy]: (PLACEHOLDER) Bless you. First kindness I've had in a week.
 
 # --- Painter (the poodle with the paint-spattered apron) ---
 
@@ -166,3 +188,23 @@ Librarian [inquisitive]: (PLACEHOLDER) The library's roof fell in, so I read out
 === librarian_again | talk: librarian
 Librarian [happy]: (PLACEHOLDER) Chapter twelve. It's getting good.
 
+
+# ================================================================ THE REBELS
+# Tenzin (2026-12-02): a rebellion camped on the flat roof at the plaza's south-west
+# corner (up the ladders from the cross street or the main street). Masked, in
+# ordinary clothes, armed. They never come down off the rooftops. Names, story and
+# lines are Tenzin's to write; these are placeholders.
+
+voice: Rebel Leader | pitch: 0.95 | timbre: soft
+voice: Rebel | pitch: 0.85 | timbre: buzzy | volume: 0.6
+
+=== rebel_leader_first | talk: rebel leader | needs: !met_rebel_leader | sets: met_rebel_leader
+Rebel Leader [surprised]: (PLACEHOLDER) Easy. Nobody climbs up here by accident.
+Rebel Leader [inquisitive]: (PLACEHOLDER) You're not one of the general's. No mask, no uniform. Who are you?
+Rebel Leader [neutral]: (PLACEHOLDER) Down there the militia own the streets. Up here, the roofs are ours.
+
+=== rebel_leader_again | talk: rebel leader
+Rebel Leader [neutral]: (PLACEHOLDER) Keep your head down when you go back to the street.
+
+=== rebel_idle | talk: rebel
+Rebel [neutral]: (PLACEHOLDER) We don't go down there. Not till it's time.

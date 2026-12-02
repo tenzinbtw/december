@@ -339,6 +339,7 @@ func _grab_ladder(l: Ladder, y: float) -> void:
 	global_position = l.hold_point(y)
 	face_towards(global_position - l.out)
 	model.airborne = false
+	model.animate_climb(0.0)
 	_rung_t = 0.0
 
 
@@ -356,7 +357,7 @@ func _climb(delta: float, input: Vector2, space: bool) -> void:
 	var l := ladder
 	velocity = Vector3.ZERO
 	if frozen:
-		model.animate_walk(delta, 0.0)
+		model.animate_climb(0.0)
 		return
 	if space:
 		_let_go_ladder()
@@ -375,7 +376,7 @@ func _climb(delta: float, input: Vector2, space: bool) -> void:
 		return
 	global_position = l.hold_point(y)
 	face_towards(global_position - l.out)
-	model.animate_walk(delta, absf(c))
+	model.animate_climb(absf(c))
 	if absf(c) > 0.2:
 		_rung_t += delta
 		if _rung_t >= 0.32:

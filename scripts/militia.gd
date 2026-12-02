@@ -60,14 +60,15 @@ static func spawn(game: Node3D) -> void:
 		var e := p.duplicate()
 		e.x = p.route[0][0]
 		e.z = p.route[0][1]
-		e.anim = "walk"
+		e.anim = "march"
 		var nxt: Array = p.route[1]
 		e.look = [nxt[0], nxt[1]]
 		walkers.append(e)
 	var npcs := AreaNPCs.spawn(game, walkers)
 	for i in npcs.size():
 		var p: Dictionary = PATROLS[i]
-		Patrol.attach(npcs[i], game, p.route, p.get("loop", false), p.get("speed", 1.1))
+		# marching (Tenzin, 2026-12-02): stiff kicked-out steps, arms swinging high
+		Patrol.attach(npcs[i], game, p.route, p.get("loop", false), p.get("speed", 1.1), "march")
 	# the fox sentry listens to J. Otter, hands going
 	var sentry := game.get_node_or_null("Sentry") as NPC
 	if sentry:

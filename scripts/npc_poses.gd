@@ -57,6 +57,14 @@ extends RefCounted
 ## Joshpyn fishing (the fishing minigame, 2026-12-01):
 ##   rod    standing, both paws forward on the rod, now and then a little twitch
 ##   reel   standing, rod up, winding the reel hard, leaning back
+## The Green District (2026-12-02):
+##   march  the militia patrols: stiff legs kicked out, arms swinging high, chin up
+##   climb  hand over hand up a ladder, knees up (Joshpyn; paused mid-step while he hangs still)
+##   read   sitting, a book up in both paws, head bowed over it, now and then a page turned
+##   beg    sitting on the ground, one paw held out, head low; now and then looks up at passers-by
+##   tend   bent over the vegetable bed, both paws busy; now and then straightens up and stretches
+##   paint  dabbing at the easel, palette paw out in front; steps back to squint at it
+##   pick   bent right down over a plant, plucks it, pops it in the satchel at the side
 ## (In practice a POSITIVE Z brings an arm in across the body, as in "crossed".)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
@@ -336,6 +344,69 @@ const CLIPS := {
 		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, 0]},
 		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, -14]},
 	]],
+	# The Green District (2026-12-02)
+	"march": [5.0, false, [
+		{"leg_L": [-34, 0], "leg_R": [22, 0], "foot_L": [18, 0], "arm_L": [34, 4], "arm_R": [-56, 2], "spine": [-3, 0], "head": [-4, 0]},
+		{"leg_L": [-6, 0], "leg_R": [4, 0], "arm_L": [8, 4], "arm_R": [-14, 4], "spine": [-3, 0], "head": [-4, 0]},
+		{"leg_R": [-34, 0], "leg_L": [22, 0], "foot_R": [18, 0], "arm_R": [34, 4], "arm_L": [-56, 2], "spine": [-3, 0], "head": [-4, 0]},
+		{"leg_R": [-6, 0], "leg_L": [4, 0], "arm_R": [8, 4], "arm_L": [-14, 4], "spine": [-3, 0], "head": [-4, 0]},
+	]],
+	"climb": [6.0, false, [
+		{"arm_L": [-176, -4], "arm_R": [-112, -8], "leg_L": [-58, 0], "foot_L": [40, 0], "leg_R": [6, 0], "spine": [6, 0], "head": [-16, 0]},
+		{"arm_L": [-150, -6], "arm_R": [-138, -6], "leg_L": [-30, 0], "foot_L": [22, 0], "leg_R": [-22, 0], "foot_R": [16, 0], "spine": [6, 0], "head": [-12, 0]},
+		{"arm_R": [-176, -4], "arm_L": [-112, -8], "leg_R": [-58, 0], "foot_R": [40, 0], "leg_L": [6, 0], "spine": [6, 0], "head": [-16, 0]},
+		{"arm_R": [-150, -6], "arm_L": [-138, -6], "leg_R": [-30, 0], "foot_R": [22, 0], "leg_L": [-22, 0], "foot_L": [16, 0], "spine": [6, 0], "head": [-12, 0]},
+	]],
+	"read": [1.0, true, [
+		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
+		{"arm": [-62, -20], "head": [20, 0, 4], "spine": [6, 0]},
+		{"arm": [-62, -20], "head": [21, 0, -3], "spine": [6, 0]},
+		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
+		{"arm_L": [-62, -20], "arm_R": [-76, 10], "head": [20, 0, -6], "spine": [6, 0]},   # turns the page
+		{"arm_L": [-62, -20], "arm_R": [-66, -6], "head": [18, 0], "spine": [6, 0]},
+		{"arm": [-62, -20], "head": [20, 0, 4], "spine": [6, 0]},
+		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
+	]],
+	"beg": [1.2, true, [
+		{"arm_R": [-56, -6], "arm_L": [-24, 16], "head": [20, 0], "spine": [10, 0]},
+		{"arm_R": [-56, -6], "arm_L": [-24, 16], "head": [22, 0, 6], "spine": [10, 0]},
+		{"arm_R": [-56, -6], "arm_L": [-24, 16], "head": [20, 0], "spine": [10, 0]},
+		{"arm_R": [-72, -10], "arm_L": [-24, 16], "head": [-2, 0, -10], "spine": [4, 0]},   # looks up, paw out to a passer-by
+		{"arm_R": [-74, -10], "arm_L": [-24, 16], "head": [-2, 0, 8], "spine": [4, 0]},
+		{"arm_R": [-56, -6], "arm_L": [-24, 16], "head": [16, 0], "spine": [8, 0]},
+		{"arm_R": [-30, 6], "arm_L": [-24, 16], "head": [24, 0], "spine": [12, 0]},      # gives up, paw back in the lap
+	]],
+	"tend": [3.0, false, [
+		{"arm_L": [-42, -8], "arm_R": [-26, -6], "spine": [34, 0], "head": [16, 0]},
+		{"arm_L": [-28, -6], "arm_R": [-44, -8], "spine": [36, 0], "head": [18, 0, 6]},
+		{"arm_L": [-42, -8], "arm_R": [-26, -6], "spine": [34, 0], "head": [16, 0]},
+		{"arm_L": [-28, -6], "arm_R": [-44, -8], "spine": [36, 0], "head": [18, 0, -6]},
+		{"arm_L": [-42, -8], "arm_R": [-26, -6], "spine": [34, 0], "head": [16, 0]},
+		{"arm_L": [-28, -6], "arm_R": [-44, -8], "spine": [36, 0], "head": [18, 0]},
+		{"arm_L": [-10, 6], "arm_R": [-150, -18], "spine": [-4, 0], "head": [-6, 0]},    # straightens up, wipes the brow
+		{"arm_L": [-10, 6], "arm_R": [-150, -18], "spine": [-6, 0], "head": [-8, 0, 8]},
+		{"arm": [-6, 6], "spine": [0, 0], "head": [6, 0, -10]},                          # admires the bed
+	]],
+	"paint": [2.0, false, [
+		{"arm_L": [-52, -24], "arm_R": [-86, -8], "head": [2, 0, 6]},
+		{"arm_L": [-52, -24], "arm_R": [-80, -4], "head": [2, 0, 6]},
+		{"arm_L": [-52, -24], "arm_R": [-90, -12], "head": [0, 0, 6]},
+		{"arm_L": [-52, -24], "arm_R": [-80, -4], "head": [2, 0, 4]},
+		{"arm_L": [-52, -24], "arm_R": [-60, -14], "head": [6, 0]},                     # brush to the palette
+		{"arm_L": [-52, -24], "arm_R": [-86, -8], "head": [2, 0, 6]},
+		{"arm_L": [-52, -24], "arm_R": [-80, -4], "head": [2, 0, 6]},
+		{"arm_L": [-40, -20], "arm_R": [-34, 4], "spine": [-6, 0], "head": [-4, 0, -12]}, # leans back and squints at it
+		{"arm_L": [-40, -20], "arm_R": [-34, 4], "spine": [-6, 0], "head": [-4, 0, -12]},
+	]],
+	"pick": [3.0, false, [
+		{"arm_L": [-20, 4], "arm_R": [-34, -8], "spine": [40, 0], "head": [20, 0]},
+		{"arm_L": [-20, 4], "arm_R": [-26, -10], "spine": [42, 0], "head": [22, 0]},
+		{"arm_L": [-20, 4], "arm_R": [-40, -8], "spine": [40, 0], "head": [20, 0, 6]},
+		{"arm_L": [-20, 4], "arm_R": [-26, -10], "spine": [42, 0], "head": [22, 0]},
+		{"arm_L": [-16, 4], "arm_R": [-70, -14], "spine": [8, 0], "head": [10, 0]},     # looks at what he's got
+		{"arm_L": [-16, 4], "arm_R": [-14, 18], "spine": [4, 0], "head": [6, 0, -14]},  # into the satchel
+		{"arm": [-6, 6], "spine": [0, 0], "head": [0, 0]},
+	]],
 	"sit": [3.0, true, [
 		{"arm": [-8, 18], "head": [0, 0]},
 		{"arm": [-8, 18], "head": [3, 0], "spine": [2, 0]},
@@ -389,7 +460,7 @@ const CLIPS := {
 
 
 ## Adds the clips to a townsperson's model (call once it's in the tree).
-static func add_to(model: CharacterModel) -> void:
+static func add_to(model: Node3D) -> void:
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var skel := model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if ap == null or skel == null or skel.find_bone("hips") < 0 or not ap.has_animation("idle"):
