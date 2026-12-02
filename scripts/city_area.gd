@@ -58,6 +58,7 @@ func _area_setup() -> void:
 		player.ladders.append(Ladder.from_marker(n))
 	player.climbed_rung.connect(func(): Sound.step("metal"))
 	_setup_camp()
+	StockpileGuns.spawn(self, city)
 	$BeachExit.body_entered.connect(_on_beach_exit)
 	$YardsExit.body_entered.connect(_on_yards_exit)
 	$NeonExit.body_entered.connect(_on_neon_exit)
@@ -155,6 +156,9 @@ func capture_plan() -> Dictionary:
 			["cam_roof_camp", Vector3(-4, 16, -30), Vector3(-15, 7, -39)],
 			["cam_rebels", Vector3(-7.5, 10.2, -45.5), Vector3(-15, 7.6, -39)],
 			["cam_rebels_back", Vector3(-22.5, 9.6, -33.5), Vector3(-13, 7.4, -41)],
+			["cam_guns", Vector3(80.2, 2.0, -42.4), Vector3(84.0, 0.6, -37.0)],
+			["cam_guns_rack", Vector3(82.6, 1.2, -39.6), Vector3(82.6, 0.6, -37.9)],
+			["cam_guns_table", Vector3(85.0, 1.6, -41.6), Vector3(86.5, 0.7, -40.0)],
 			["cam_garden", Vector3(-6.5, 2.6, -43.0), Vector3(-9.5, 0.4, -47.5)],
 			["cam_librarian", Vector3(-4.0, 1.9, -45.5), Vector3(-1.65, 0.9, -49.5)],
 			["cam_veteran", Vector3(4.8, 1.7, -46.2), Vector3(2.3, 0.4, -49.2)],
