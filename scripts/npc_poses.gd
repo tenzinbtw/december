@@ -65,6 +65,10 @@ extends RefCounted
 ##   tend   bent over the vegetable bed, both paws busy; now and then straightens up and stretches
 ##   paint  dabbing at the easel, palette paw out in front; steps back to squint at it
 ##   pick   bent right down over a plant, plucks it, pops it in the satchel at the side
+## The general's speech (2026-12-02):
+##   orate  the general on her crates: chin up, one paw jabbing out at the crowd, then a
+##          sweep across them, the other paw behind her back
+##   rally  fist punched up into the air, again and again (and the soldiers' answer)
 ## (In practice a POSITIVE Z brings an arm in across the body, as in "crossed".)
 
 const BONES := ["root", "hips", "spine", "head", "arm_L", "arm_R", "leg_L", "leg_R", "foot_L", "foot_R"]
@@ -345,6 +349,20 @@ const CLIPS := {
 		{"arm_R": [-24, 16], "arm_L": [-30, 34], "spine": [-3, 0], "head": [-2, 0, -14]},
 	]],
 	# The Green District (2026-12-02)
+	"orate": [3.0, false, [
+		{"arm_R": [-70, -18], "arm_L": [14, 24], "head": [-8, 0], "spine": [-4, 0]},
+		{"arm_R": [-86, -10], "arm_L": [14, 24], "head": [-4, 0], "spine": [2, 0]},
+		{"arm_R": [-86, -10], "arm_L": [14, 24], "head": [-2, 0], "spine": [4, 0]},
+		{"arm_R": [-64, -34, 20], "arm_L": [14, 24], "head": [-6, 0, 14], "spine": [-2, 0, 6]},
+		{"arm_R": [-64, -40, -24], "arm_L": [14, 24], "head": [-6, 0, -14], "spine": [-2, 0, -6]},
+		{"arm_R": [-30, -12], "arm_L": [14, 24], "head": [-8, 0], "spine": [-4, 0]},
+	]],
+	"rally": [4.0, false, [
+		{"arm_R": [-176, -10], "arm_L": [-10, 8], "head": [-14, 0], "spine": [-6, 0]},
+		{"arm_R": [-176, -10], "arm_L": [-10, 8], "head": [-14, 0], "spine": [-6, 0]},
+		{"arm_R": [-140, -18], "arm_L": [-10, 8], "head": [-8, 0], "spine": [-2, 0]},
+		{"arm_R": [-176, -10], "arm_L": [-10, 8], "head": [-14, 0], "spine": [-6, 0]},
+	]],
 	"march": [5.0, false, [
 		{"leg_L": [-34, 0], "leg_R": [22, 0], "foot_L": [18, 0], "arm_L": [34, 4], "arm_R": [-56, 2], "spine": [-3, 0], "head": [-4, 0]},
 		{"leg_L": [-6, 0], "leg_R": [4, 0], "arm_L": [8, 4], "arm_R": [-14, 4], "spine": [-3, 0], "head": [-4, 0]},
