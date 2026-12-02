@@ -27,6 +27,9 @@ const PAINTER := Vector2(6.3, -67.6)
 ## the librarian on the rim, the veteran on the ground against it (directions out from the tree)
 const LIBRARIAN_DIR := Vector2(-0.55, 0.83)
 const VETERAN_DIR := Vector2(0.62, 0.78)
+## How far out from the middle the librarian sits: on top of the wall, near its outer edge
+## (the wall's outer face is ~3.04 out), legs hanging over the plaza.
+const LIBRARIAN_R := 2.82
 
 ## The plant collector's round (a loop) and where he stops to pick (route index -> plant).
 const COLLECTOR_ROUTE := [[-6.5, -42.5], [11.0, -47.0], [10.8, -55.0], [10.8, -62.8], [4.5, -62.8],
@@ -46,12 +49,14 @@ static func spawn(game: Node3D) -> void:
 	root.name = "GreenDistrictLife"
 	game.add_child(root)
 	var plaza_y := _ground_y(game, FOUNTAIN.x + 6.0, FOUNTAIN.y + 6.0)
-	var rim_y := _ground_y(game, FOUNTAIN.x + 3.05, FOUNTAIN.y)
+	# the rim is a solid 10-sided wall (flat sides ~3.04 from the middle, top at 0.85):
+	# probe well inside it, a probe near the edge can miss and land on the plaza
+	var rim_y := _ground_y(game, FOUNTAIN.x + 2.6, FOUNTAIN.y)
 	var roof_y := _ground_y(game, ROOF_PROBE.x, ROOF_PROBE.y)
 
 	_garden(root, game)
 	var easel_at := _easel(root, game)
-	var lib := _on_rim(LIBRARIAN_DIR, 3.0)
+	var lib := _on_rim(LIBRARIAN_DIR, LIBRARIAN_R)
 	var vet := _on_rim(VETERAN_DIR, 3.62)
 	_books(root, lib, LIBRARIAN_DIR, rim_y)
 	_beggar_things(root, vet, VETERAN_DIR, plaza_y)
@@ -61,13 +66,14 @@ static func spawn(game: Node3D) -> void:
 		{"id": "hen", "name": "Gardener", "x": g_stand.x, "z": g_stand.y, "look": [g_stand.x, GARDEN.y], "anim": "tend", "y": 3.0},
 		{"id": "poodle", "name": "Painter", "x": PAINTER.x, "z": PAINTER.y, "look": [easel_at.x, easel_at.y], "anim": "paint", "y": 3.0},
 		{"id": "sloth", "name": "Librarian", "x": lib.x, "z": lib.y, "look": [lib.x + LIBRARIAN_DIR.x, lib.y + LIBRARIAN_DIR.y],
-			"anim": "read", "talk_anim": "sit", "turn": false, "seat": rim_y},
+			"anim": "read", "talk_anim": "sit", "turn": false, "seat": rim_y + 0.01},
 		{"id": "porcupine", "name": "Veteran", "x": vet.x, "z": vet.y, "look": [vet.x + VETERAN_DIR.x, vet.y + VETERAN_DIR.y],
 			"anim": "beg", "talk_anim": "beg", "turn": false, "at_y": plaza_y},
 	]
 	AreaNPCs.spawn(game, folk)
 	_plant_collector(root, game)
 	_rebel_camp(root, game, roof_y)
+	_graffiti(root, game)
 	PS1Materials.apply(root)
 
 
@@ -381,46 +387,59 @@ static func _beggar_things(root: Node3D, at: Vector2, dir: Vector2, y: float) ->
 	# a cardboard sign propped against the rim beside him
 	var sp := at - t * 0.62 - d * 0.05
 	var s := _spot(root, Vector3(sp.x, y, sp.y), sp + d)
-	var sign := _quad(s, Vector2(0.52, 0.36), Vector3(0, 0.19, 0), _mat("", _sign_tex()))
-	sign.rotation.x = -0.28
-	sign.rotation.y = PI   # quads face -Z: turn it to face out from the tree
-	var back := _box(s, Vector3(0.52, 0.36, 0.01), Vector3(0, 0.19, -0.03), _mat("#a8885a"))
-	back.rotation.x = -0.28
+	# (s's +Z points out from the tree; a QuadMesh faces +Z, so the writing faces the
+	# plaza as it is. A tilt node leans the top back against the rim, and the plain
+	# cardboard back sits just behind the writing, never in front of it.)
+	var lean := Node3D.new()
+	s.add_child(lean)
+	lean.position = Vector3(0, 0.0, 0.0)
+	lean.rotation.x = -0.26
+	var sign := _quad(lean, Vector2(0.54, 0.36), Vector3(0, 0.2, 0.006), _mat("", _sign_tex()))
+	sign.name = "SignFront"
+	var back := _box(lean, Vector3(0.54, 0.36, 0.01), Vector3(0, 0.2, 0.0), _mat("#a8885a"))
+	back.name = "SignBack"
 
 
-## "HUNGRY / ANYTHING / HELPS" in a 3x5 pixel hand on cardboard.
+## "HUNGRY / ANYTHING / HELPS" hand-lettered in marker on cardboard (5x7 letters,
+## big enough to read from where Joshpyn stands).
 const GLYPHS := {
-	"A": ["010", "101", "111", "101", "101"], "E": ["111", "100", "110", "100", "111"],
-	"G": ["011", "100", "101", "101", "011"], "H": ["101", "101", "111", "101", "101"],
-	"I": ["111", "010", "010", "010", "111"], "L": ["100", "100", "100", "100", "111"],
-	"N": ["101", "111", "111", "111", "101"], "P": ["110", "101", "110", "100", "100"],
-	"R": ["110", "101", "110", "101", "101"], "S": ["011", "100", "010", "001", "110"],
-	"T": ["111", "010", "010", "010", "010"], "U": ["101", "101", "101", "101", "111"],
-	"Y": ["101", "101", "010", "010", "010"],
+	"A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+	"E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+	"G": ["01110", "10001", "10000", "10111", "10001", "10001", "01111"],
+	"H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+	"I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+	"L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+	"N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+	"P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+	"R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+	"S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+	"T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+	"U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+	"Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
 }
 
 
 static func _sign_tex() -> ImageTexture:
-	var w := 36
-	var h := 24
+	var w := 56
+	var h := 36
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var card := Color("#c8a46a")
 	var card2 := Color("#b08c56")
 	for y in h:
 		for x in w:
-			img.set_pixel(x, y, card2 if (x * 7 + y * 3) % 11 == 0 or x == 0 or y == 0 or x == w - 1 or y == h - 1 else card)
-	var ink := Color("#2a2420")
+			img.set_pixel(x, y, card2 if (x * 7 + y * 3) % 13 == 0 or x == 0 or y == 0 or x == w - 1 or y == h - 1 else card)
+	var ink := Color("#241c18")
 	var lines := ["HUNGRY", "ANYTHING", "HELPS"]
 	for li in lines.size():
 		var word: String = lines[li]
-		var x0 := (w - word.length() * 4 + 1) / 2
-		var y0 := 2 + li * 7
+		var x0 := (w - word.length() * 6 + 1) / 2
+		var y0 := 3 + li * 11
 		for ci in word.length():
 			var g: Array = GLYPHS[word[ci]]
-			for gy in 5:
-				for gx in 3:
+			for gy in 7:
+				for gx in 5:
 					if g[gy][gx] == "1":
-						img.set_pixel(x0 + ci * 4 + gx, y0 + gy + (1 if ci % 3 == 1 else 0), ink)
+						img.set_pixel(x0 + ci * 6 + gx, y0 + gy, ink)
 	return ImageTexture.create_from_image(img)
 
 
@@ -589,3 +608,159 @@ static func _smoke(parent: Node3D, at: Vector3) -> void:
 	p.color_ramp = g
 	p.position = at
 	parent.add_child(p)
+
+
+# ------------------------------------------------------------ rebel graffiti (v.0043)
+
+## Spray paint the rebels left around the district (Tenzin, v.0043). All original
+## marks: their broken ring (the one on their flag), a masked face stencil, the
+## militia's star sprayed out with a red cross, and a ring with an arrow pointing up
+## at the rooftops. Each entry: [street point x, z, direction to look for a wall,
+## height of the middle, size in metres, mark]. A ray from the street point finds the
+## wall, so the marks sit on whatever the building there actually is.
+const GRAFFITI := [
+	[3.0, -30.0, Vector2(1, 0), 2.0, 2.4, "ring"],
+	[-3.0, -21.0, Vector2(-1, 0), 1.9, 2.0, "mask"],
+	[-3.0, -36.0, Vector2(-1, 0), 2.1, 2.2, "up"],
+	[3.0, -79.0, Vector2(1, 0), 2.0, 2.4, "star_out"],
+	[-3.0, -95.0, Vector2(-1, 0), 2.1, 2.6, "ring"],
+	[-14.5, -50.0, Vector2(0, 1), 2.0, 2.2, "up"],
+	[22.0, -50.0, Vector2(0, -1), 1.6, 1.5, "mask"],
+	[31.0, -54.0, Vector2(0, 1), 2.0, 2.4, "star_out"],
+	[-31.0, -54.0, Vector2(0, -1), 2.1, 2.6, "ring"],
+	[-36.0, -50.0, Vector2(0, 1), 1.9, 2.0, "mask"],
+]
+
+
+static func _graffiti(root: Node3D, game: Node3D) -> void:
+	var space := game.get_world_3d().direct_space_state
+	var holder := Node3D.new()
+	holder.name = "RebelGraffiti"
+	root.add_child(holder)
+	var mats := {}
+	for g: Array in GRAFFITI:
+		var mark: String = g[5]
+		if not mats.has(mark):
+			var m := _mat("", _graffiti_tex(mark))
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.5
+			mats[mark] = m
+		var dir := Vector3(g[2].x, 0, g[2].y)
+		var from := Vector3(g[0], g[3], g[1])
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * 12.0, 1)
+		var hit := space.intersect_ray(q)
+		if not hit or absf(hit.normal.y) > 0.3:
+			push_warning("graffiti %s: no wall from %s" % [mark, from])
+			continue
+		var n: Vector3 = hit.normal
+		n.y = 0
+		n = n.normalized()
+		var spot := Node3D.new()
+		holder.add_child(spot)
+		spot.position = hit.position + n * 0.04
+		spot.look_at(spot.position - n, Vector3.UP)   # -Z into the wall, so the quad (+Z) faces the street
+		var size: float = g[4]
+		var qd := _quad(spot, Vector2(size, size), Vector3.ZERO, mats[mark])
+		qd.name = "Graffiti_" + mark
+		if "--npc-check" in OS.get_cmdline_user_args() or "--graffiti-check" in OS.get_cmdline_user_args():
+			print("graffiti %s at %s facing %s (%s)" % [mark, spot.position, n, hit.collider.name if hit.collider else "?"])
+
+
+## 32 x 32 spray-paint marks: chunky pixels, a dark outline, a few drips.
+static func _graffiti_tex(mark: String) -> ImageTexture:
+	var s := 32
+	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var red := Color("#c4302a")
+	var black := Color("#1c1a1a")
+	var olive := Color("#8a9050")
+	var white := Color("#e8e2d4")
+	var c := Vector2(15.5, 14.5)
+	match mark:
+		"ring", "up":
+			# the rebels' broken ring: a thick ring with a gap cut through it at the top right
+			for y in s:
+				for x in s:
+					var d := Vector2(x, y).distance_to(c)
+					var a := atan2(y - c.y, x - c.x)
+					var gap := a > -1.25 and a < -0.55
+					if d > 7.0 and d < 11.5 and not gap:
+						img.set_pixel(x, y, red)
+			if mark == "up":
+				# an arrow up out of the middle: "up on the roofs"
+				for y in range(4, 22):
+					for x in range(14, 18):
+						img.set_pixel(x, y, white)
+				for k in 6:
+					for x in range(15 - k - 1, 17 + k + 1):
+						img.set_pixel(x, 3 + k, white)
+		"mask":
+			# a balaclava'd face stencil: the head, an eye slit, the knit band
+			for y in s:
+				for x in s:
+					var dx := (x - 15.5) / 9.5
+					var dy := (y - 14.5) / 12.0
+					if dx * dx + dy * dy < 1.0:
+						img.set_pixel(x, y, black)
+			for y in range(11, 16):
+				for x in range(8, 24):
+					img.set_pixel(x, y, white)
+			for p in [[11, 13], [12, 13], [19, 13], [20, 13], [11, 12], [20, 12]]:
+				img.set_pixel(p[0], p[1], red)
+			for x in range(9, 23):
+				img.set_pixel(x, 21, red)
+		"star_out":
+			# the militia's star in its own olive, sprayed out with a big red cross
+			var pts: Array[Vector2] = []
+			for k in 10:
+				var r := 12.0 if k % 2 == 0 else 5.0
+				var a := -PI / 2.0 + k * PI / 5.0
+				pts.append(c + Vector2(cos(a), sin(a)) * r)
+			for y in s:
+				for x in s:
+					if _in_poly(Vector2(x + 0.5, y + 0.5), pts):
+						img.set_pixel(x, y, olive)
+			for i in range(3, 28):
+				for w in range(-1, 2):
+					img.set_pixel(clampi(i + w, 0, s - 1), i, red)
+					img.set_pixel(clampi(s - 1 - i + w, 0, s - 1), i, red)
+	# a dark outline round the paint, then drips running down from the lowest paint
+	var out := img.duplicate() as Image
+	for y in s:
+		for x in s:
+			if img.get_pixel(x, y).a > 0.5:
+				continue
+			for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+				var nx: int = x + o[0]
+				var ny: int = y + o[1]
+				if nx >= 0 and ny >= 0 and nx < s and ny < s and img.get_pixel(nx, ny).a > 0.5:
+					# black paint gets a pale outline (it'd vanish on the dark walls), the rest a dark one
+					out.set_pixel(x, y, white if img.get_pixel(nx, ny) == black else black.lightened(0.05))
+					break
+	var rng := RandomNumberGenerator.new()
+	rng.seed = mark.hash()
+	for k in 4:
+		var x := rng.randi_range(8, 23)
+		var bottom := -1
+		for y in s:
+			if img.get_pixel(x, y).a > 0.5:
+				bottom = y
+		if bottom < 0:
+			continue
+		var col := img.get_pixel(x, bottom)
+		for y in range(bottom + 2, mini(s, bottom + 3 + rng.randi_range(2, 6))):
+			out.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(out)
+
+
+## Even-odd point-in-polygon (for the star).
+static func _in_poly(p: Vector2, pts: Array[Vector2]) -> bool:
+	var inside := false
+	var j := pts.size() - 1
+	for i in pts.size():
+		var a := pts[i]
+		var b := pts[j]
+		if (a.y > p.y) != (b.y > p.y) and p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x:
+			inside = not inside
+		j = i
+	return inside

@@ -71,25 +71,29 @@ func _ready() -> void:
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board.draw.connect(_draw)
 	add_child(_board)
-	var title := _label(Vector2(PANEL.position.x + 14, PANEL.position.y + 8), Vector2(150, 20),
-		16, Color(1, 0.94, 0.78), DialogueBox.TEXT_FONT)
+	# Readable text (Tenzin, v.0043): only sizes that land on whole screen pixels:
+	# Press Start at 8 / 16 for names and headings, Pixelify at 11 for sentences.
+	var title := _label(Vector2(PANEL.position.x + 12, PANEL.position.y + 11), Vector2(180, 20),
+		16, Color(1, 0.94, 0.78), DialogueBox.NAME_FONT)
 	title.text = "Snack Stand"
-	_beads = _label(Vector2(PANEL.end.x - 70, PANEL.position.y + 12), Vector2(54, 14), 11, Color(1, 0.92, 0.6), DialogueBox.HUD_FONT)
+	_beads = _label(Vector2(PANEL.end.x - 50, PANEL.position.y + 12), Vector2(34, 14), 11, Color(1, 0.92, 0.6), DialogueBox.TEXT_FONT)
 	_beads.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for i in _names.size():
 		var y := _row_rect(i).position.y
-		var l := _label(Vector2(ROW_X + 30, y + 3), Vector2(120, 14), 14, INK, DialogueBox.TEXT_FONT, false)
+		var l := _label(Vector2(ROW_X + 30, y + 5), Vector2(140, 12), 8, INK, DialogueBox.NAME_FONT, false)
 		l.text = _names[i]
 		_labels.append(l)
-		var p := _label(Vector2(ROW_X + 42, y + 17), Vector2(80, 12), 11, Color8(120, 74, 30), DialogueBox.HUD_FONT, false)
+		var p := _label(Vector2(ROW_X + 42, y + 16), Vector2(80, 12), 11, Color8(110, 64, 24), DialogueBox.TEXT_FONT, false)
 		var price := int(Snacks.MENU[_names[i]].price)
 		p.text = "%d bead%s" % [price, "" if price == 1 else "s"]
 		_prices.append(p)
 	_desc = _label(Vector2(PANEL.position.x + 14, _row_rect(_names.size()).position.y + 2), Vector2(PANEL.size.x - 28, 34),
-		9, Color(0.98, 0.94, 0.84), DialogueBox.HUD_FONT)
+		11, Color(1, 0.97, 0.9), DialogueBox.TEXT_FONT)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_msg = _label(Vector2(PANEL.position.x + 14, LEAVE.position.y + 2), Vector2(180, 14), 11, Color(1, 1, 0.9), DialogueBox.HUD_FONT)
-	var hint := _label(Vector2(0, 252), Vector2(W, 14), 11, Color(1, 1, 0.95), DialogueBox.HUD_FONT)
+	_msg = _label(Vector2(PANEL.position.x + 14, LEAVE.position.y + 2), Vector2(180, 14), 11, Color(1, 1, 0.9), DialogueBox.TEXT_FONT)
+	var hint := _label(Vector2(0, 252), Vector2(W, 14), 11, Color(1, 1, 0.95), DialogueBox.TEXT_FONT)
+	hint.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03))
+	hint.add_theme_constant_override("outline_size", 2)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.text = "W/S choose   E buy   Q leave"
 
@@ -269,7 +273,7 @@ func _draw() -> void:
 		c.draw_rect(Rect2(x, aw.position.y, minf(8.0, aw.end.x - x), 4), Color8(196, 58, 50) if i % 2 == 0 else Color8(242, 236, 224))
 	PixelUI.mask_corners(c, Rect2(PANEL.position.x + 2, PANEL.position.y + 2, PANEL.size.x - 2, 8), WOOD_HI, 6)
 	# the bead purse, top right
-	var purse := Rect2(PANEL.end.x - 86, PANEL.position.y + 10, 72, 18)
+	var purse := Rect2(PANEL.end.x - 66, PANEL.position.y + 10, 54, 18)
 	PixelUI.round_rect(c, purse.grow(1), WOOD_EDGE, 5)
 	PixelUI.round_rect(c, purse, Color8(70, 44, 26), 4)
 	c.draw_texture_rect(_bead_tex, Rect2(purse.position.x + 5, purse.position.y + 4, 10, 10), false)
@@ -321,9 +325,9 @@ func _draw() -> void:
 
 ## Centred text on a button (drawn, so it sits on top of the button).
 func _text(c: Control, s: String, r: Rect2, col: Color) -> void:
-	var f: Font = DialogueBox.HUD_FONT
-	var size := 11
+	var f: Font = DialogueBox.NAME_FONT
+	var size := 8
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var pos := Vector2(roundf(r.position.x + (r.size.x - w) * 0.5), r.position.y + 12)
+	var pos := Vector2(roundf(r.position.x + (r.size.x - w) * 0.5), roundf(r.position.y + (r.size.y - 8) * 0.5) + 8)
 	c.draw_string(f, pos + Vector2(1, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.1, 0.06, 0.03))
 	c.draw_string(f, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

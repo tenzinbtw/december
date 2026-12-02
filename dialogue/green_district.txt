@@ -54,6 +54,10 @@ voice: Soldiers | pitch: 0.7 | timbre: buzzy
 # --- the general's speech: the opening cutscene, first time in the district ---
 
 === green_speech | sets: heard_speech
+# The general's victory speech (v.0043): the militia believes it wiped the rebels out.
+# (It didn't: they're lying low on their roof.) No rebels on screen. The district's
+# townsfolk listen but don't cheer. Shots: wide, march, townsfolk, townsfolk_north,
+# over_general, general_low, general_close, soldiers, front_rank, veteran, joshpyn, tree.
 @ shot wide
 @ fade_in 1.5
 @ crowd_gathers
@@ -66,35 +70,37 @@ voice: Soldiers | pitch: 0.7 | timbre: buzzy
 @ beat 1.2
 @ shot general_low
 @ general_pose orate
-General [angry]: (PLACEHOLDER) Soldiers! Citizens of the Green District!
-General [neutral]: (PLACEHOLDER) Look around you. Every vine, every brick, every bed of beans. We held all of it.
+General [happy]: (PLACEHOLDER) Soldiers! Citizens of the Green District!
+General [neutral]: (PLACEHOLDER) For months the rebels hid on our rooftops and fired on our patrols.
 @ shot townsfolk
-General [angry]: (PLACEHOLDER) And still, up on the rooftops, there are those who would take it from you.
-@ shot rebels
-@ general_pose orate
-General [angry]: (PLACEHOLDER) The "rebels". Masks over their faces and stolen rifles in their paws.
-@ shot rebel_leader
-General [neutral]: (PLACEHOLDER) They call it freedom. I call it what it is. The enemy.
+General [angry]: (PLACEHOLDER) Last night we went up after them. Every roof. Every stairwell.
+@ shot general_close
+General [happy]: (PLACEHOLDER) Not one of them came back down. The rebellion is over.
+@ shot townsfolk_north
+@ beat 1.2
+General [neutral]: (PLACEHOLDER) You can walk your own streets again without looking up.
 @ shot general_close
 @ general_pose idle
-General [sad]: (PLACEHOLDER) I have buried better turtles than me for this district. I will not bury it as well.
+General [sad]: (PLACEHOLDER) Some of ours did not come home. Remember their names.
 @ shot veteran
 @ beat 1.2
 @ shot soldiers
 @ general_pose orate
-General [angry]: (PLACEHOLDER) So hear me. A war is coming. Not a scuffle. Not a patrol. A war.
-General [inquisitive]: (PLACEHOLDER) When it comes, will you stand?
+General [happy]: (PLACEHOLDER) The Green District is safe. Because of these soldiers.
+General [inquisitive]: (PLACEHOLDER) And if anyone ever thinks of picking up a rifle against us again?
 @ shot front_rank
 @ soldiers_salute
-Soldiers: (PLACEHOLDER) *muffled* YES, GENERAL!
+Soldiers: (PLACEHOLDER) *muffled* WE'LL BE WAITING, GENERAL!
 @ shot general_low
 @ general_pose rally
-General [happy]: (PLACEHOLDER) Then for the Green District!
+General [happy]: (PLACEHOLDER) For the Green District!
 @ shot over_general
 @ soldiers_cheer
 Soldiers: (PLACEHOLDER) HOO-RAH! HOO-RAH!
+@ shot townsfolk
+@ beat 1.6
 @ shot joshpyn
-Joshpyn [surprised]: (PLACEHOLDER) ...A war? I only just got here.
+Joshpyn [inquisitive]: (PLACEHOLDER) ...Nobody else is cheering.
 @ crowd_disperses
 
 # --- the general at her map table ---
