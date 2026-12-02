@@ -12,14 +12,22 @@ var route: PackedVector2Array
 var loop := false          # true: last point leads back to the first
 var speed := 1.1
 var end_wait := 2.5        # seconds at each end (and each loop corner = 0)
+var walk_anim := "walk"    # "march" for the militia (npc_poses.gd)
+## Optional jobs along the way: route index -> {anim, time}. At that point they stop
+## and play anim for time seconds (the plant collector picking), and `stopped`
+## fires with the index when they start.
+var stops := {}
+signal stopped(i: int)
+var _stop_anim := ""
 var _i := 1
 var _dir := 1
 var _wait := 0.0
 var _state := ""           # "walk", "wait", "blocked", "paused"
 var _ray := PhysicsRayQueryParameters3D.new()
+var _state_before_pause := ""
 
 
-static func attach(n: NPC, g: Node3D, pts: Array, is_loop: bool, spd: float) -> Patrol:
+static func attach(n: NPC, g: Node3D, pts: Array, is_loop: bool, spd: float, anim := "walk", jobs := {}) -> Patrol:
 	var p := Patrol.new()
 	p.name = "Patrol"
 	p.npc = n
@@ -29,6 +37,8 @@ static func attach(n: NPC, g: Node3D, pts: Array, is_loop: bool, spd: float) -> 
 	p.loop = is_loop
 	p.speed = spd
 	p.end_wait = 0.0 if is_loop else 2.5
+	p.walk_anim = anim
+	p.stops = jobs
 	n.add_child(p)
 	return p
 
@@ -44,16 +54,24 @@ func _go(s: String) -> void:
 	if s == _state:
 		return
 	_state = s
-	npc.model.play_anim("walk" if s == "walk" else "idle")
+	if s == "walk":
+		npc.model.play_anim(walk_anim)
+	elif s == "job":
+		npc.model.play_anim(_stop_anim)
+	else:
+		npc.model.play_anim("idle")
 
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(game) or game.busy or GameState.changing:
+		if _state != "paused":
+			_state_before_pause = _state if _state in ["wait", "job"] else ""
 		_state = "paused"   # NPC.attend()/rest() handle the anim while talking
 		return
 	if _state == "paused":
+		var back := _state_before_pause
 		_state = ""
-		_go("wait" if _wait > 0.0 else "walk")
+		_go(back if _wait > 0.0 and back != "" else ("wait" if _wait > 0.0 else "walk"))
 	if _wait > 0.0:
 		_wait -= delta
 		if _wait <= 0.0:
@@ -84,6 +102,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _next() -> void:
+	if stops.has(_i) and _state != "job":
+		var st: Dictionary = stops[_i]
+		_stop_anim = st.anim
+		_wait = st.time
+		_go("job")
+		stopped.emit(_i)
+		_advance()
+		return
+	_advance()
+
+
+func _advance() -> void:
 	var last := route.size() - 1
 	if loop:
 		_i = (_i + 1) % route.size()

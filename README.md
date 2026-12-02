@@ -138,6 +138,17 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
   Sounds for it: `python3 tools/make_sfx_quest.py`.
 
 ## The Green District (area 1)
+- Townsfolk at work (v.0041, `scripts/green_district_life.gd`): the Gardener tends two raised vegetable
+  beds in the plaza's south-west corner, the Plant Collector walks a loop round the plaza picking wild
+  herbs (each grows back after 30 s), the Painter paints the tree at her easel at the top of the plaza,
+  the Librarian reads on the fountain rim, and the Veteran sits against the fountain begging for food
+  (give him a snack from the walrus's stand: `@ give_snack`).
+- The rebels (v.0041): a band in balaclavas and bandanas, ordinary clothes, AK-style rifles and pistols, camped on the flat roof at the plaza's
+  south-west corner (ladders from the cross street and the main street). Leader = maned wolf, rebels =
+  skunk, badger, magpie (the magpie walks the roof's edge). They never come down.
+- The militia's gun stockpile shows real-looking guns (`scripts/stockpile_guns.gd`: AK-style rifles,
+  Makarov-style pistols on a table, drum-magazine SMGs, pump shotguns; the baked rifle cards are hidden).
+- Militia patrols march (`march` in `scripts/npc_poses.gd`); Joshpyn climbs ladders hand over hand (`climb`).
 - Walk into the fog on the cliff top (past the stairs) to go to the city. A loading screen
   (`scripts/game_state.gd`) covers the trip; the fog at the city's south end takes you back.
 - Golden afternoon (the city opens after Joshpyn sleeps; that sleep scene isn't written yet, so the

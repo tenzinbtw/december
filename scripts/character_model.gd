@@ -199,6 +199,23 @@ func _head_delta() -> Transform3D:
 	return skel.global_transform * d * skel.global_transform.affine_inverse()
 
 
+## On a ladder (Tenzin, 2026-12-02): hand over hand while he climbs (amount =
+## climb speed 0..1), held mid-step while he hangs still. The clip is built in
+## code from the rig's bones (NpcPoses "climb"); unrigged models just stand.
+func animate_climb(amount: float) -> void:
+	if _anim == null or _dive_stage != 0:
+		return
+	if not _anim.has_animation("climb"):
+		NpcPoses.add_to(self)
+		if not _anim.has_animation("climb"):
+			return
+	_in_air_pose = false
+	if _anim.current_animation != "climb" or not _anim.is_playing():
+		_anim.play("climb")
+		_anim.seek(1.0 / 6.0, true)   # a rung in each hand
+	_anim.speed_scale = clampf(amount * 1.2, 0.0, 1.2)
+
+
 ## Call every frame with the current walk speed (0..1).
 var hold_pose := false
 var airborne := false   # mid-jump: freeze on the walk's in-the-air frame
