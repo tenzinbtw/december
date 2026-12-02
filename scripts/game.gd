@@ -309,7 +309,7 @@ var _bead_label: Label
 var _bead_plus: Label
 var _bead_plus_tween: Tween
 
-## Top left, under the items: a yellow bead and the total. A "+5" pops up
+## Top left, under the items: the total as words ("12 beads"). A "+5" pops up
 ## next to it for a moment when one is picked up.
 func _add_bead_counter() -> void:
 	bead_hud = Control.new()
@@ -317,14 +317,7 @@ func _add_bead_counter() -> void:
 	bead_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UI.add_child(bead_hud)
 	$UI.move_child(bead_hud, items_label.get_index() + 1)
-	var icon := TextureRect.new()
-	icon.texture = ImageTexture.create_from_image(Bead._core_image(Bead.VALUES[10]))
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.position = Vector2(7, 20)
-	icon.size = Vector2(10, 10)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bead_hud.add_child(icon)
-	_bead_label = _hud_label(Vector2(20, 17), Color(0.95, 0.88, 0.7))
+	_bead_label = _hud_label(Vector2(6, 17), Color(0.95, 0.88, 0.7))
 	_bead_plus = _hud_label(Vector2(70, 17), Color(1, 1, 1))
 	_bead_plus.hide()
 	_show_beads()
@@ -345,7 +338,7 @@ func _hud_label(pos: Vector2, col: Color) -> Label:
 
 
 func _show_beads() -> void:
-	_bead_label.text = "Beads: %d" % GameState.beads
+	_bead_label.text = "%d bead%s" % [GameState.beads, "" if GameState.beads == 1 else "s"]
 
 
 func _on_beads_changed(_total: int, added: int) -> void:
@@ -353,7 +346,7 @@ func _on_beads_changed(_total: int, added: int) -> void:
 	_bead_plus.text = "%+d" % added
 	var col: Color = Bead.VALUES.get(added, Color(1, 0.55, 0.5) if added < 0 else Color.WHITE)
 	_bead_plus.add_theme_color_override("font_color", col.lightened(0.3))
-	_bead_plus.position.x = 24.0 + _bead_label.get_minimum_size().x
+	_bead_plus.position.x = 10.0 + _bead_label.get_minimum_size().x
 	_bead_plus.position.y = 17
 	_bead_plus.modulate.a = 1.0
 	_bead_plus.show()
