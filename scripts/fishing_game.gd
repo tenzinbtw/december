@@ -21,6 +21,9 @@ extends CanvasLayer
 ##
 ## TUNING: the constants just below, and each fish's diff / moves in fish.gd.
 
+## Seconds the result card ignores Space after a catch (or a miss), so a player still
+## mashing from the reel can read what they caught before casting again.
+const RESULT_LOCK := 1.4
 ## Seconds the "!" stays up before the fish lets go.
 const BITE_WINDOW := 1.1
 ## Seconds before a bite (random between these).
@@ -42,6 +45,8 @@ const CATCH_DRAIN_PER_DIFF := 0.0011
 
 const W := 480
 const H := 270
+## The catch card (the result board in the middle of the screen).
+const CARD := Rect2(126, 52, 228, 160)
 ## The meter: a water column on the right of the screen.
 const TRACK_X := 404.0
 const TRACK_Y := 40.0
@@ -131,15 +136,19 @@ func _ready() -> void:
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board.draw.connect(_draw)
 	add_child(_board)
-	_title = _label(Vector2(0, 4), 16, Color(1, 0.96, 0.84), DialogueBox.TEXT_FONT)
-	_hint = _label(Vector2(0, 246), 11, Color(1, 1, 0.95), DialogueBox.HUD_FONT)
-	_card_name = _label(Vector2(140, 124), 14, Color(1, 0.96, 0.84), DialogueBox.TEXT_FONT)
-	_card_beads = _label(Vector2(140, 142), 11, Color(0.75, 1.0, 0.7), DialogueBox.HUD_FONT)
-	_card_text = _label(Vector2(140, 158), 9, Color(0.92, 0.9, 0.84), DialogueBox.HUD_FONT)
+	# Readable text (Tenzin, v.0043): only sizes that land on whole screen pixels:
+	# Press Start at 8 (1x) / 16 (2x) for headings, Pixelify at 11 for sentences
+	# (smaller sizes smeared its letters), with a dark outline over the bright sea.
+	_title = _label(Vector2(0, 8), 16, Color(1, 0.96, 0.84), DialogueBox.NAME_FONT)
+	_hint = _label(Vector2(0, 246), 11, Color(1, 1, 0.95), DialogueBox.TEXT_FONT)
+	_card_name = _label(Vector2(CARD.position.x + 8, CARD.position.y + 62), 8, Color(1, 0.96, 0.84), DialogueBox.NAME_FONT)
+	_card_beads = _label(Vector2(CARD.position.x + 8, CARD.position.y + 76), 11, Color(0.75, 1.0, 0.7), DialogueBox.TEXT_FONT)
+	_card_text = _label(Vector2(CARD.position.x + 8, CARD.position.y + 92), 11, Color(0.96, 0.94, 0.88), DialogueBox.TEXT_FONT)
 	for l: Label in [_card_name, _card_beads, _card_text]:
-		l.size.x = 200
+		l.size.x = CARD.size.x - 16
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_text.size.y = 40
+	_card_text.add_theme_constant_override("line_spacing", 1)
 
 
 func _label(pos: Vector2, size: int, col: Color, font: Font) -> Label:
@@ -154,6 +163,8 @@ func _label(pos: Vector2, size: int, col: Color, font: Font) -> Label:
 	l.add_theme_color_override("font_shadow_color", Color(0.06, 0.1, 0.16))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_color_override("font_outline_color", Color(0.06, 0.1, 0.16))
+	l.add_theme_constant_override("outline_size", 2 if size >= 11 else 0)
 	add_child(l)
 	return l
 
@@ -218,7 +229,7 @@ func play() -> Array[String]:
 		_set_card(got)
 		_result_at = _t
 		_state = RESULT
-		_hint.text = "Space: cast again      Q: put the rod down"
+		_hint.text = ""   # the keys show once RESULT_LOCK is up (see _process)
 		var again: bool = await _next
 		if not again:
 			break
@@ -315,7 +326,9 @@ func _input(event: InputEvent) -> void:
 			if press:
 				_next.emit(true)
 		RESULT:
-			if press:
+			if _t - _result_at < RESULT_LOCK:
+				pass   # still reading the card
+			elif press:
 				_next.emit(true)
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode in [KEY_Q, KEY_BACKSPACE]:
@@ -367,6 +380,8 @@ func _process(delta: float) -> void:
 				_acc -= 1.0 / 60.0
 				_step_reel(1.0 / 60.0)
 		RESULT:
+			if _hint.text == "" and _t - _result_at >= RESULT_LOCK:
+				_hint.text = "Space: cast again      Q: put the rod down"
 			if auto_skill >= 0.0 and _t - _result_at > 2.5:
 				auto_skill = -1.0   # the autopilot plays one fish, then stops
 				_next.emit(false)
@@ -550,15 +565,15 @@ func _draw_meter(c: Control) -> void:
 
 
 func _draw_card(c: Control) -> void:
-	var r := Rect2(140, 64, 200, 140)
+	var r := CARD
 	_frame(c, r)
 	PixelUI.round_rect(c, r.grow(-3), Color8(34, 52, 70), INNER_R + 1)
 	# the fish on a little patch of water
-	var pool := Rect2(r.position.x + 40, r.position.y + 10, 120, 46)
+	var pool := Rect2(r.position.x + (r.size.x - 120) * 0.5, r.position.y + 10, 120, 46)
 	PixelUI.round_rect(c, pool, Color8(52, 92, 120), 5)
 	c.draw_rect(Rect2(pool.position.x, pool.position.y + 38, 120, 8), Color8(44, 80, 106))
 	PixelUI.mask_corners(c, pool, Color8(34, 52, 70), 5)
-	Fish.draw_sprite(c, _fish, Vector2(r.position.x + 100, r.position.y + 33), 3.0, _t)
+	Fish.draw_sprite(c, _fish, Vector2(r.position.x + r.size.x * 0.5, r.position.y + 33), 3.0, _t)
 
 
 ## A wooden board with pixel-stepped round corners (PixelUI) and rope ties.

@@ -49,8 +49,11 @@ func _run() -> void:
 		GameState.flags["saw_reflection"] = true
 	await tree.create_timer(2.5).timeout
 	await shot("gather_start")
-	await tree.create_timer(3.0).timeout
-	await shot("gather_mid")
+	for k in 6:   # the march in
+		await tree.create_timer(1.3).timeout
+		if game.box.visible:
+			break
+		await shot("gather_%d" % k)
 	var lines := 0
 	var t := 0.0
 	while is_inside_tree() and t < 120.0:
@@ -80,6 +83,9 @@ func _run() -> void:
 		GameState.flags.get(GreenSpeech.FLAG, false), game.busy, game.player.frozen,
 		tree.get_nodes_in_group("npc").size()])
 	print("general at ", game.general.global_position, " player at ", game.player.global_position)
+	for x: NPC in tree.get_nodes_in_group("npc"):
+		if x.display_name in ["Librarian", "Gardener", "Painter", "Plant Collector", "Rebel", "Rebel Leader"]:
+			print("  ", x.display_name, " at ", x.global_position, " visible=", x.visible)
 	var before: Vector3 = game.player.global_position
 	Input.action_press("move_forward")
 	await tree.create_timer(1.0).timeout

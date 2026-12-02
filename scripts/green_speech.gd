@@ -2,22 +2,26 @@ class_name GreenSpeech
 extends Node
 ## The Green District's opening cutscene (Tenzin, 2026-12-02): the first time
 ## Joshpyn arrives, the turtle general stands on a stack of crates by the
-## fountain and rallies her soldiers against the rebels for the coming "war",
-## with the townsfolk gathered round. Plays once (flag heard_speech).
+## fountain and declares victory over the rebels (the militia believes it killed
+## them all; it didn't, they're lying low on their roof). Only the district's own
+## townsfolk come to listen, and they don't cheer. Plays once (flag heard_speech).
+## (v.0043: no rebels on screen, victory speech, soldiers march in down the main
+## street from the north, crowd = the Green District's own folk, uneasy.)
 ##
 ## The speech itself, and when each camera shot and bit of acting happens, is
 ## the block "green_speech" in dialogue/green_district.txt, so Tenzin can
 ## rewrite it and move the shots around without code. The stage directions it
 ## can use (city_area.gd passes them on to this script):
 ##
-##   @ crowd_gathers        the townsfolk walk up and the soldiers march in, three files
-##                          from the camp end of the cross street, halt and face her
+##   @ crowd_gathers        the townsfolk walk up and the soldiers march in, four files
+##                          down the main street from the north, wheel round the
+##                          fountain, halt and face her
 ##                          (starts them off; the lines after it carry on meanwhile)
 ##   @ wait_for_crowd       wait until they're all in place
 ##   @ shot NAME            cut the camera to one of SHOTS below (it drifts slowly)
 ##   @ general_pose NAME    what the general does: orate, rally, salute, idle
 ##   @ soldiers_salute      the ranks stamp to attention and salute
-##   @ soldiers_cheer       the ranks punch the air and roar; most townsfolk cheer too
+##   @ soldiers_cheer       the ranks punch the air and roar; the townsfolk don't join in
 ##   @ crowd_disperses      fade out, everyone goes back to what they were doing, and
 ##                          Joshpyn is free to walk (also happens after the last line)
 ##
@@ -25,8 +29,8 @@ extends Node
 ##
 ## Layout (Godot x, z): the fountain + big tree at (0, -52). The general's crates on
 ## its east side at PODIUM, facing east down the cross street toward her camp. The
-## soldiers in three files of four in front of her; the townsfolk either side; the
-## rebels watching from their roof on the plaza's south-west corner.
+## soldiers in three rows of four in front of her; the townsfolk either side. The
+## rebels (and their roof camp) are hidden for the whole scene.
 
 const FLAG := "heard_speech"
 
@@ -37,9 +41,15 @@ const PODIUM_SIZE := Vector2(1.6, 2.2)   # x (depth toward the ranks), z (width)
 ## Soldier slots: files along z, ranks along x (front rank nearest the general).
 const FILES := [-50.3, -52.0, -53.7]
 const RANKS := [8.0, 9.5, 11.0, 12.5]
-## Where each file's column starts (they march in from the east, behind the halt line).
-const MARCH_FROM := 17.0
-const MARCH_SPACING := 1.5
+## They march in down the main street from the north (Tenzin, v.0043: a different street
+## from the camp's): one column per rank, in lanes on the road, south to WHEEL_Z, across
+## the top of the plaza (clear of the fountain and the general's flags) to their rank's
+## line, then down it to their place. The column's leader goes to the south-most file.
+const MARCH_LANES := [0.5, 1.9, 3.3, 4.7]
+const MARCH_FROM := -69.0      # z of each column's leader at the start
+const WHEEL_Z := -60.0
+const WHEEL_TO_Z := -58.5
+const MARCH_SPACING := 1.7
 const MARCH_SPEED := 1.6
 ## Which soldier stands where: one sergeant at the front of the middle file, scouts at the back.
 const SOLDIER_IDS := [
@@ -48,24 +58,16 @@ const SOLDIER_IDS := [
 	["gasmask-trooper", "gasmask-trooper", "gasmask-scout", "gasmask-trooper"],
 ]
 
-## Townsfolk who come to listen (only here for the speech): where they stand, where they
-## walk in from, and how they take the cheering (cheer = arms up, else they stay put).
+## The Green District's own townsfolk come to listen (Tenzin, v.0043: nobody from other
+## areas), by their name plate: where they stand, where they walk in from, and how they
+## take the soldiers' cheering (nobody cheers: mope = head down, crossed = arms folded,
+## watch = staring). They're put back at their jobs afterwards.
 const CROWD := [
-	# south side of the ranks
-	{"id": "capybara", "at": [7.2, -47.6], "from": [7.0, -40.5], "react": "cheer"},
-	{"id": "duck", "at": [8.6, -47.2], "from": [8.4, -40.5], "react": "cheer"},
-	{"id": "mole", "at": [10.1, -47.5], "from": [10.2, -40.8], "react": "mope"},
-	{"id": "goose", "at": [11.5, -47.0], "from": [11.3, -40.5], "react": "cheer"},
-	{"id": "rat", "at": [6.0, -48.6], "from": [5.0, -41.0], "react": "crossed"},
-	# north side
-	{"id": "opossum", "at": [7.0, -56.6], "from": [6.0, -63.0], "react": "cheer"},
-	{"id": "chipmunk", "at": [8.5, -56.9], "from": [8.0, -63.5], "react": "cheer"},
-	{"id": "frog", "at": [10.0, -56.5], "from": [10.5, -63.0], "react": "crossed"},
-	{"id": "beaver", "at": [11.6, -57.0], "from": [11.0, -63.5], "react": "cheer"},
-	{"id": "hamster", "at": [6.0, -55.6], "from": [3.5, -62.5], "react": "cheer"},
+	{"name": "Gardener", "at": [8.6, -47.2], "from": [8.4, -40.5], "react": "mope"},
+	{"name": "Painter", "at": [10.1, -47.5], "from": [10.2, -40.8], "react": "crossed"},
+	{"name": "Librarian", "at": [8.5, -56.9], "from": [8.0, -63.5], "react": "crossed"},
+	{"name": "Plant Collector", "at": [10.0, -56.5], "from": [10.5, -63.0], "react": "mope"},
 ]
-## The plant collector stops his round and listens here.
-const COLLECTOR_AT := Vector2(12.8, -55.8)
 ## Joshpyn at the back of the crowd, south-east corner.
 const JOSHPYN_AT := Vector2(13.6, -47.4)
 
@@ -73,7 +75,7 @@ const JOSHPYN_AT := Vector2(13.6, -47.4)
 const DRIFT_TIME := 12.0
 const SHOTS := {
 	"wide": [Vector3(25.0, 7.0, -50.0), Vector3(6.0, 0.6, -52.0), Vector3(-3.0, -1.0, -1.0), 55.0],
-	"march": [Vector3(7.0, 0.7, -48.4), Vector3(16.0, 1.0, -52.6), Vector3(-0.8, 0.0, 0.4), 60.0],
+	"march": [Vector3(-0.6, 0.7, -57.4), Vector3(4.0, 1.0, -68.0), Vector3(0.8, 0.0, 0.3), 60.0],
 	"general_low": [Vector3(7.4, 0.55, -50.9), Vector3(4.7, 1.55, -52.0), Vector3(0.0, 0.0, -0.6), 50.0],
 	"general_close": [Vector3(6.25, 1.58, -51.55), Vector3(4.75, 1.5, -52.0), Vector3(-0.25, 0.0, 0.0), 45.0],
 	"over_general": [Vector3(2.7, 2.6, -52.9), Vector3(11.0, 0.7, -51.6), Vector3(0.0, 0.0, 1.0), 55.0],
@@ -83,8 +85,6 @@ const SHOTS := {
 	"townsfolk_north": [Vector3(5.4, 1.3, -54.4), Vector3(9.5, 0.9, -56.8), Vector3(0.0, 0.0, -0.5), 55.0],
 	"veteran": [Vector3(3.4, 0.7, -47.6), Vector3(2.3, 0.5, -49.2), Vector3(0.0, 0.3, 0.0), 50.0],
 	"joshpyn": [Vector3(11.4, 1.0, -46.1), Vector3(13.6, 0.75, -47.4), Vector3(0.0, 0.0, 0.4), 50.0],
-	"rebels": [Vector3(-17.0, 9.5, -39.0), Vector3(2.0, 1.5, -50.5), Vector3(0.8, 0.0, -0.4), 50.0],
-	"rebel_leader": [Vector3(-10.4, 8.7, -45.0), Vector3(-12.9, 8.3, -42.9), Vector3(0.0, 0.0, 0.3), 45.0],
 	"tree": [Vector3(15.0, 2.0, -60.0), Vector3(0.0, 4.5, -52.0), Vector3(0.0, 1.5, 2.0), 60.0],
 }
 
@@ -98,7 +98,7 @@ var _soldiers: Array[NPC] = []
 var _crowd: Array[NPC] = []
 var _reacts: Array[String] = []
 var _walkers: Array[Dictionary] = []   # {npc, pts: Array[Vector2], i, speed, anim, look}
-var _hidden: Array[Node3D] = []        # patrolling soldiers kept out of the way
+var _hidden: Array[Node3D] = []        # patrolling soldiers + the rebels kept out of sight
 var _moved: Array = []                 # [npc, global position, model yaw] to put back
 var _drift: Tween
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -154,47 +154,51 @@ func _set_stage() -> void:
 	gen.model.play_anim("idle")
 	# the patrols stand down for it (they'd be frozen mid-step in the shots)
 	# (the veteran stays sat against the fountain, at her feet)
+	# the rebels are nowhere to be seen (the militia thinks they're dead): they and
+	# their roof camp are hidden until it's over
+	var by_name := {}
 	for n: NPC in get_tree().get_nodes_in_group("npc"):
-		if n.display_name.begins_with("Rebel") and n.rest_anim != "sit":
-			# up on their roof, watching her
-			_moved.append([n, n.global_position, n.model.rotation.y])
-			_face(n, Vector3(PODIUM.x, n.global_position.y, PODIUM.y))
-			n.model.play_anim("crossed" if n.display_name == "Rebel Leader" else "watch")
-		elif n.display_name == "Plant Collector":
-			_moved.append([n, n.global_position, n.model.rotation.y])
-			n.global_position = _on_ground(COLLECTOR_AT)
-			_face(n, Vector3(PODIUM.x, 0, PODIUM.y))
-			n.model.play_anim("idle")
-		elif n.has_node("Patrol"):
+		if n.display_name.begins_with("Rebel") or n.has_node("Patrol") and n.display_name != "Plant Collector":
 			n.hide()
 			_hidden.append(n)
+		else:
+			by_name[n.display_name] = n
+	var camp := game.get_node_or_null("GreenDistrictLife/RebelCamp") as Node3D
+	if camp and camp.visible:
+		camp.hide()
+		_hidden.append(camp)
 	# soldiers in their columns out in the cross street, ready to march in
+	# (one column per rank; the f-th soldier in a column ends up in file f)
 	var list := []
 	for f in FILES.size():
 		for r in RANKS.size():
-			var start := Vector2(MARCH_FROM + r * MARCH_SPACING, FILES[f])
+			var start := Vector2(MARCH_LANES[r], MARCH_FROM - f * MARCH_SPACING)
 			list.append({"id": SOLDIER_IDS[f][r], "name": "Soldier", "x": start.x, "z": start.y,
-				"look": [start.x - 1.0, start.y], "anim": "idle", "y": 3.0})
+				"look": [start.x, start.y + 1.0], "anim": "idle", "y": 3.0})
 	_soldiers = _spawn(list)
 	var k := 0
 	for f in FILES.size():
 		for r in RANKS.size():
 			var s := _soldiers[k]
 			k += 1
-			var to := Vector2(RANKS[r], FILES[f])
-			_walkers.append({"npc": s, "pts": [to], "i": 0, "speed": MARCH_SPEED, "anim": "march",
+			var pts: Array[Vector2] = [Vector2(MARCH_LANES[r], WHEEL_Z), Vector2(RANKS[r], WHEEL_TO_Z),
+				Vector2(RANKS[r], FILES[f])]
+			_walkers.append({"npc": s, "pts": pts, "i": 0, "speed": MARCH_SPEED, "anim": "march",
 				"look": Vector3(PODIUM.x, 0, FILES[f]), "end_anim": "idle"})
-	# townsfolk at the edges of the plaza, ready to walk up
-	list = []
+	# the district's townsfolk leave their jobs and wait at the edges of the plaza
 	for c: Dictionary in CROWD:
-		list.append({"id": c.id, "name": "Townsperson", "x": c.from[0], "z": c.from[1],
-			"look": c.at, "anim": "idle", "y": 3.0})
-	_crowd = _spawn(list)
-	for i in _crowd.size():
-		var c: Dictionary = CROWD[i]
+		var n: NPC = by_name.get(c.name)
+		if n == null:
+			continue
+		_moved.append([n, n.global_position, n.model.rotation.y])
+		NpcPoses.add_to(n.model)
+		n.global_position = _on_ground(Vector2(c.from[0], c.from[1]))
+		_face(n, Vector3(c.at[0], 0, c.at[1]))
+		n.model.play_anim("idle")
+		_crowd.append(n)
 		_reacts.append(c.react)
-		_walkers.append({"npc": _crowd[i], "pts": [Vector2(c.at[0], c.at[1])], "i": 0,
-			"speed": randf_range(1.0, 1.3), "anim": "walk",
+		_walkers.append({"npc": n, "pts": [Vector2(c.at[0], c.at[1])], "i": 0,
+			"speed": randf_range(0.9, 1.1), "anim": "walk",
 			"look": Vector3(PODIUM.x, 0, PODIUM.y), "end_anim": "idle", "delay": randf_range(0.0, 1.4)})
 	# Joshpyn at the back
 	var p: Player = game.player
@@ -298,7 +302,8 @@ func soldiers_salute() -> void:
 	await beat(1.6)
 
 
-## "@ soldiers_cheer": the ranks punch the air and roar; the crowd mostly joins in.
+## "@ soldiers_cheer": the ranks punch the air and roar; the townsfolk don't join in
+## (they hang their heads, fold their arms).
 func soldiers_cheer() -> void:
 	Sound.play("crowd_cheer", 0.03, -3.0)
 	for s in _soldiers:
@@ -336,7 +341,8 @@ func _clean_up() -> void:
 	if _drift:
 		_drift.kill()
 	for n in _people:
-		n.get_parent().queue_free()   # each spawn's Townsfolk holder (with its look markers)
+		if is_instance_valid(n) and is_instance_valid(n.get_parent()):
+			n.get_parent().queue_free()   # each spawn's Townsfolk holder (with its look markers)
 	_people.clear()
 	_soldiers.clear()
 	_crowd.clear()

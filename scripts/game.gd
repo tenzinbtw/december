@@ -206,12 +206,20 @@ func _unhandled_input(event: InputEvent) -> void:
 ## he sees his reflection in his phone. Empty = always show it.
 const JOSHPYN_PORTRAIT_FLAG := "saw_reflection"
 
+## The NPC Joshpyn is talking to right now (null outside talk_to).
+var talking_to: NPC
+
 func _speakers() -> Dictionary:
 	var s := {}
 	if JOSHPYN_PORTRAIT_FLAG == "" or flags.get(JOSHPYN_PORTRAIT_FLAG, false):
 		s["joshpyn"] = player.model
 	for n in get_tree().get_nodes_in_group("npc"):
 		s[n.npc_id] = n.model
+	# several NPCs can share a name ("Rebel", "Trooper"): the one Joshpyn is talking to
+	# is the one who speaks, not whichever of them came last in the group (that put a
+	# different rebel's face in the portrait, walking about behind)
+	if is_instance_valid(talking_to):
+		s[talking_to.npc_id] = talking_to.model
 	return s
 
 
@@ -283,7 +291,9 @@ func talk_to(npc: NPC, who: Node3D) -> void:
 	npc.attend(who)
 	player.face_towards(npc.global_position)
 	rig.frame_conversation(player, npc)
+	talking_to = npc
 	await play_block(b)
+	talking_to = null
 	rig.end_conversation()
 	npc.rest()
 
