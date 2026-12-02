@@ -281,3 +281,16 @@ Rebel Leader [neutral]: (PLACEHOLDER) Keep your head down when you go back to th
 
 === rebel_idle | talk: rebel
 Rebel [neutral]: (PLACEHOLDER) We don't go down there. Not till it's time.
+
+# --- the rebels' tagger (v.0044): a lemur spraying "REBEL!" in the quiet west end ---
+
+voice: Tagger | pitch: 1.3 | timbre: chirpy | volume: 0.8
+
+=== tagger_first | talk: tagger | needs: !met_tagger | sets: met_tagger
+Tagger [surprised]: (PLACEHOLDER) Whoa! ...Oh. You're not a soldier.
+Tagger [inquisitive]: (PLACEHOLDER) You didn't see me. And you didn't see this.
+Joshpyn [neutral]: (PLACEHOLDER) I thought the general said the rebels were all gone.
+Tagger [happy]: (PLACEHOLDER) Yeah. She says a lot of things.
+
+=== tagger_again | talk: tagger
+Tagger [neutral]: (PLACEHOLDER) Keep walking. Act normal. Whistle or something.

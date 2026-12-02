@@ -416,6 +416,36 @@ const CLIPS := {
 		{"arm_L": [-40, -20], "arm_R": [-34, 4], "spine": [-6, 0], "head": [-4, 0, -12]}, # leans back and squints at it
 		{"arm_L": [-40, -20], "arm_R": [-34, 4], "spine": [-6, 0], "head": [-4, 0, -12]},
 	]],
+	# the rebel tagger and the militia's clean-up crew (v.0044)
+	"spray": [4.0, false, [   # can up at the wall, sweeping side to side; now and then a nervous look back
+		{"arm_R": [-112, -18], "arm_L": [-18, 8], "head": [-6, 0, 4]},
+		{"arm_R": [-114, -6], "arm_L": [-18, 8], "head": [-6, 0, 2]},
+		{"arm_R": [-112, 8], "arm_L": [-18, 8], "head": [-6, 0, -2]},
+		{"arm_R": [-108, 16], "arm_L": [-18, 8], "head": [-6, 0, -4]},
+		{"arm_R": [-104, 6], "arm_L": [-18, 8], "head": [-4, 0, -2]},
+		{"arm_R": [-104, -8], "arm_L": [-18, 8], "head": [-4, 0, 2]},
+		{"arm_R": [-108, -18], "arm_L": [-18, 8], "head": [-6, 0, 4]},
+		{"arm_R": [-112, -6], "arm_L": [-18, 8], "head": [-6, 0, 2]},
+		{"arm_R": [-112, 8], "arm_L": [-18, 8], "head": [-6, 0, -2]},
+		{"arm_R": [-60, -6], "arm_L": [-14, 8], "head": [2, 0, 70], "spine": [0, 0, 18]},   # looks back over his shoulder
+		{"arm_R": [-60, -6], "arm_L": [-14, 8], "head": [2, 0, 70], "spine": [0, 0, 18]},
+		{"arm_R": [-60, -6], "arm_L": [-14, 8], "head": [2, 0, 60], "spine": [0, 0, 14]},
+	]],
+	"scrub": [5.0, false, [   # brush on the wall in little circles, leaning in
+		{"arm_R": [-96, -10], "arm_L": [-24, 8], "spine": [8, 0], "head": [-4, 0]},
+		{"arm_R": [-104, -2], "arm_L": [-24, 8], "spine": [8, 0], "head": [-5, 0]},
+		{"arm_R": [-100, 8], "arm_L": [-24, 8], "spine": [8, 0], "head": [-4, 0]},
+		{"arm_R": [-90, 4], "arm_L": [-24, 8], "spine": [8, 0], "head": [-3, 0]},
+		{"arm_R": [-88, -6], "arm_L": [-24, 8], "spine": [8, 0], "head": [-3, 0]},
+	]],
+	"roll": [2.5, false, [    # a paint roller on a pole, up the wall and down again
+		{"arm": [-128, -8], "spine": [-4, 0], "head": [-10, 0]},
+		{"arm": [-112, -8], "spine": [-2, 0], "head": [-6, 0]},
+		{"arm": [-92, -8], "spine": [2, 0], "head": [-2, 0]},
+		{"arm": [-80, -8], "spine": [4, 0], "head": [0, 0]},
+		{"arm": [-92, -8], "spine": [2, 0], "head": [-2, 0]},
+		{"arm": [-112, -8], "spine": [-2, 0], "head": [-6, 0]},
+	]],
 	"pick": [3.0, false, [
 		{"arm_L": [-20, 4], "arm_R": [-34, -8], "spine": [40, 0], "head": [20, 0]},
 		{"arm_L": [-20, 4], "arm_R": [-26, -10], "spine": [42, 0], "head": [22, 0]},

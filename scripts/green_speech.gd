@@ -158,7 +158,8 @@ func _set_stage() -> void:
 	# their roof camp are hidden until it's over
 	var by_name := {}
 	for n: NPC in get_tree().get_nodes_in_group("npc"):
-		if n.display_name.begins_with("Rebel") or n.has_node("Patrol") and n.display_name != "Plant Collector":
+		if n.display_name.begins_with("Rebel") or n.display_name == "Tagger" \
+				or n.has_node("Patrol") and n.display_name != "Plant Collector":
 			n.hide()
 			_hidden.append(n)
 		else:
