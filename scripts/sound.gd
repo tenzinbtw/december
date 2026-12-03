@@ -4,9 +4,10 @@ extends Node
 ## saved to user://settings.cfg).
 ##
 ## Sound effects are made by tools/make_sfx.py; ambience is CC0 (see README).
+## Music (cutscenes) is ours, made by tools/make_speech_music.py.
 
-const BUSES := ["Effects", "Ambience", "Voices"]
-const DEFAULT_VOLUME := {"Effects": 0.8, "Ambience": 0.7, "Voices": 0.8}
+const BUSES := ["Music", "Effects", "Ambience", "Voices"]
+const DEFAULT_VOLUME := {"Music": 0.7, "Effects": 0.8, "Ambience": 0.7, "Voices": 0.8}
 const SETTINGS := "user://settings.cfg"
 
 var volume := DEFAULT_VOLUME.duplicate()
@@ -17,6 +18,8 @@ var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _voice_player: AudioStreamPlayer
 var _ambience: Array[Node] = []
+var _music: AudioStreamPlayer
+var _music_tween: Tween
 
 
 func _ready() -> void:
@@ -44,6 +47,9 @@ func _ready() -> void:
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.bus = "Voices"
 	add_child(_voice_player)
+	_music = AudioStreamPlayer.new()
+	_music.bus = "Music"
+	add_child(_music)
 
 
 # ------------------------------------------------------------ effects
@@ -157,6 +163,55 @@ func clear_ambience() -> void:
 		if is_instance_valid(p):
 			p.queue_free()
 	_ambience.clear()
+
+
+# ------------------------------------------------------------ music
+
+## Start a piece of music (res://assets/audio/music/<name>.ogg), fading in over
+## `fade` seconds. With loop_from (seconds) it loops back to there at the end
+## (e.g. past a fanfare that should only play once); -1 = plays once.
+func music(name: String, vol_db := 0.0, fade := 0.6, loop_from := -1.0, loop_to := -1.0) -> void:
+	var s := load("res://assets/audio/music/%s.ogg" % name) as AudioStreamOggVorbis
+	if s == null:
+		push_warning("No music '%s'" % name)
+		return
+	s = s.duplicate()
+	s.loop = loop_from >= 0.0
+	if s.loop:
+		s.loop_offset = loop_from
+	if _music_tween:
+		_music_tween.kill()
+	_music.stream = s
+	_music.volume_db = -40.0 if fade > 0.0 else vol_db
+	_music.play()
+	_music_end = loop_to
+	_music_loop_from = loop_from
+	if fade > 0.0:
+		_music_tween = create_tween()
+		_music_tween.tween_property(_music, "volume_db", vol_db, fade)
+
+
+var _music_end := -1.0
+var _music_loop_from := -1.0
+
+func _process(_delta: float) -> void:
+	# an early loop end (the file has a tail after the last bar for when it plays out)
+	if _music_end > 0.0 and _music.playing and _music.get_playback_position() >= _music_end:
+		_music.seek(_music_loop_from + (_music.get_playback_position() - _music_end))
+
+
+## Fade the music out over `fade` seconds and stop it.
+func stop_music(fade := 1.5) -> void:
+	if not _music.playing:
+		return
+	if _music_tween:
+		_music_tween.kill()
+	if fade <= 0.0:
+		_music.stop()
+		return
+	_music_tween = create_tween()
+	_music_tween.tween_property(_music, "volume_db", -40.0, fade)
+	_music_tween.tween_callback(_music.stop)
 
 
 # ------------------------------------------------------------ volume

@@ -61,6 +61,8 @@ extends RefCounted
 ##   march  the militia patrols: stiff legs kicked out, arms swinging high, chin up
 ##   climb  hand over hand up a ladder, knees up (Joshpyn; paused mid-step while he hangs still)
 ##   read   sitting, a book up in both paws, head bowed over it, now and then a page turned
+##          (the open book itself: GreenDistrictLife.give_book, held by the left paw)
+##   read_look  the same, looking up from the book (while being talked to)
 ##   beg    sitting on the ground, one paw held out, head low; now and then looks up at passers-by
 ##   tend   bent over the vegetable bed, both paws busy; now and then straightens up and stretches
 ##   paint  dabbing at the easel, palette paw out in front; steps back to squint at it
@@ -376,14 +378,19 @@ const CLIPS := {
 		{"arm_R": [-150, -6], "arm_L": [-138, -6], "leg_R": [-30, 0], "foot_R": [22, 0], "leg_L": [-22, 0], "foot_L": [16, 0], "spine": [6, 0], "head": [-12, 0]},
 	]],
 	"read": [1.0, true, [
-		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
-		{"arm": [-62, -20], "head": [20, 0, 4], "spine": [6, 0]},
-		{"arm": [-62, -20], "head": [21, 0, -3], "spine": [6, 0]},
-		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
-		{"arm_L": [-62, -20], "arm_R": [-76, 10], "head": [20, 0, -6], "spine": [6, 0]},   # turns the page
-		{"arm_L": [-62, -20], "arm_R": [-66, -6], "head": [18, 0], "spine": [6, 0]},
-		{"arm": [-62, -20], "head": [20, 0, 4], "spine": [6, 0]},
-		{"arm": [-62, -20], "head": [20, 0], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [14, 0], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [14, 0, 4], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [15, 0, -3], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [14, 0], "spine": [6, 0]},
+		{"arm_L": [-84, 10], "arm_R": [-96, 24], "head": [14, 0, -6], "spine": [6, 0]},   # turns the page
+		{"arm_L": [-84, 10], "arm_R": [-88, 16], "head": [12, 0], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [14, 0, 4], "spine": [6, 0]},
+		{"arm": [-84, 10], "head": [14, 0], "spine": [6, 0]},
+	]],
+	# the librarian looking up from her book while she talks (the book stays up in her paws)
+	"read_look": [1.0, true, [
+		{"arm": [-84, 10], "head": [-2, 0], "spine": [3, 0]},
+		{"arm": [-84, 10], "head": [-3, 0, 3], "spine": [3, 0]},
 	]],
 	"beg": [1.2, true, [
 		{"arm_R": [-56, -6], "arm_L": [-24, 16], "head": [20, 0], "spine": [10, 0]},

@@ -37,6 +37,8 @@
 #      @ soldiers_cheer       fists up, a big "hoo-rah" (most townsfolk cheer too)
 #      @ beat 1.5             a pause (seconds)
 #      @ crowd_disperses      fade out; everyone back to normal, Joshpyn can walk
+#      @ music green_speech_march   the triumphant march (a fanfare, then it loops)
+#      @ music_stop 2         fade the music out over 2 seconds
 #   "Soldiers" has no portrait. Players can hold E to skip it.
 #   Flag: heard_speech (on once it has played or been skipped).
 # ============================================================================
@@ -59,6 +61,7 @@ voice: Soldiers | pitch: 0.7 | timbre: buzzy
 # townsfolk listen but don't cheer. Shots: wide, march, townsfolk, townsfolk_north,
 # over_general, general_low, general_close, soldiers, front_rank, veteran, joshpyn, tree.
 @ shot wide
+@ music green_speech_march
 @ fade_in 1.5
 @ crowd_gathers
 @ beat 2.5
@@ -100,10 +103,121 @@ Soldiers: (PLACEHOLDER) HOO-RAH! HOO-RAH!
 @ shot townsfolk
 @ beat 1.6
 @ shot joshpyn
+@ music_stop 2.5
 Joshpyn [inquisitive]: (PLACEHOLDER) ...Nobody else is cheering.
 @ crowd_disperses
 
+
+# ================================================================ THE WAR (v.0047)
+# Tenzin (2026-12-03): a questline to take sides with the rebels or the militia.
+# Every line is a (PLACEHOLDER) for Tenzin to rewrite. The shape of it:
+#
+#   1. The REPORTER (armadillo, yellow tee, red cap) is standing right in front of
+#      Joshpyn when the speech ends, a yellow "!" over his head. He tells him the
+#      rebels aren't dead, and that both sides want people.      -> met_reporter
+#   2. "!" over the General (camp, east) and the Rebel Leader (roof, south-west).
+#      Each makes an offer. Saying yes to one:
+#         militia -> side_militia + picked_side       rebels -> side_rebels + picked_side
+#      ("picked_side" is on once he has joined either; the other side's offer is gone.)
+#   3. The job:
+#         militia: bring the general the rebels' flag as proof they're alive.
+#                  [E] "Take the flag" at their flagpole on the roof -> has_rebel_flag
+#         rebels:  steal the general's battle plans.
+#                  [E] "Take the plans" at her map table -> has_militia_plans
+#   4. Hand it over -> militia_done / rebels_done, and 25 beads.
+#      What happens after that is Tenzin's to decide.
+#
+#   Cues:  @ take_rebel_flag   the flag comes off the pole, into his items
+#          @ take_plans        the plans off the table, into his items
+#          @ take_item Rebel Flag / @ take_item Battle Plans   hand it over
+#          @ earn_beads 25     paid
+#   A "!" shows over whoever he should go to next (see scripts/green_war.gd).
+# ============================================================================
+
+voice: Reporter | pitch: 1.15 | timbre: chirpy
+
+=== reporter_done | talk: reporter | needs: militia_done
+Reporter [sad]: (PLACEHOLDER) So you really went and did it. Handed the general her proof.
+Reporter [neutral]: (PLACEHOLDER) Nothing stays quiet round here for long now. I'll be writing about this for weeks.
+
+=== reporter_done_rebels | talk: reporter | needs: rebels_done
+Reporter [surprised]: (PLACEHOLDER) Word on the roofs is the general's plans went missing.
+Reporter [inquisitive]: (PLACEHOLDER) ...Don't tell me anything. I don't want to know. Yet.
+
+=== reporter_militia | talk: reporter | needs: side_militia
+Reporter [inquisitive]: (PLACEHOLDER) Signed up with the general, huh? Careful who sees you climbing ladders.
+
+=== reporter_rebels | talk: reporter | needs: side_rebels
+Reporter [inquisitive]: (PLACEHOLDER) Running with the roof crowd now? Keep your head down near the camp.
+
+=== reporter_first | talk: reporter | needs: !met_reporter | sets: met_reporter
+Reporter [happy]: (PLACEHOLDER) Hey! You! New face. You were at the back for all that, right?
+Reporter [inquisitive]: (PLACEHOLDER) "The rebellion is over." Did that sound true to you?
+Joshpyn [inquisitive]: (PLACEHOLDER) Nobody was cheering...
+Reporter [neutral]: (PLACEHOLDER) Because nobody here believes it. The rebels aren't gone. They're just up high, keeping quiet.
+-> reporter_menu
+
+=== reporter_again | talk: reporter
+Reporter [neutral]: (PLACEHOLDER) Back again? I've got time. Ask away.
+-> reporter_menu
+
+=== reporter_menu
+? Who are the militia? -> reporter_about_militia
+? Who are the rebels? -> reporter_about_rebels
+? What do I do about it? -> reporter_about_sides
+? See you around. -> end
+
+=== reporter_about_militia
+Reporter [neutral]: (PLACEHOLDER) The general's army. Gas masks, rifles, the camp at the east end past the gate.
+Reporter [sad]: (PLACEHOLDER) They keep order. Their order. Curfews, checkpoints, nobody up on the roofs.
+-> reporter_menu
+
+=== reporter_about_rebels
+Reporter [inquisitive]: (PLACEHOLDER) Ordinary folk with masks and old rifles. They live up on the rooftops, south-west of the plaza.
+Reporter [neutral]: (PLACEHOLDER) They say the general took the district. The general says they started it. Ask either of them.
+-> reporter_menu
+
+=== reporter_about_sides
+Reporter [neutral]: (PLACEHOLDER) Everyone in this district picks a side sooner or later. Even the ones who say they haven't.
+Reporter [happy]: (PLACEHOLDER) Go and hear them both out. The general's at her map table in the camp. The rebels' leader... look up.
+-> reporter_menu
+
 # --- the general at her map table ---
+
+# --- the war: the general's side (these come first so they win over the blocks below) ---
+
+=== general_war_done | talk: general | needs: militia_done
+General [happy]: (PLACEHOLDER) My most useful hedgehog. When we go up those ladders, you'll be right behind me.
+
+=== general_war_proof | talk: general | needs: side_militia, has_rebel_flag
+Joshpyn [neutral]: (PLACEHOLDER) Here. I took it off a pole on the roof by the plaza.
+@ take_item Rebel Flag
+General [surprised]: (PLACEHOLDER) Their flag. Still flying. Over MY district.
+General [angry]: (PLACEHOLDER) Then the job isn't finished. Sergeant! Nobody sleeps tonight.
+General [neutral]: (PLACEHOLDER) You did well, hedgehog. The militia pays its own.
+@ earn_beads 25
++ militia_done
+
+=== general_war_waiting | talk: general | needs: side_militia
+General [inquisitive]: (PLACEHOLDER) Well? Rebels on the roof, you said. Bring me their flag or stop wasting my time.
+
+=== general_war_traitor | talk: general | needs: side_rebels
+General [inquisitive]: (PLACEHOLDER) You've been spending a lot of time looking up, hedgehog. I notice things.
+
+=== general_war_offer | talk: general | needs: met_reporter, !picked_side | sets: met_general
+General [neutral]: (PLACEHOLDER) The hedgehog from the back of my crowd. You didn't clap either.
+Joshpyn [neutral]: (PLACEHOLDER) Someone told me the rebels are still out there.
+General [angry]: (PLACEHOLDER) Rumours. We cleared every roof.
+General [inquisitive]: (PLACEHOLDER) ...But if you're so sure, prove it. Bring me something of theirs, and you'll have a place in my militia.
+? I'll find you proof. -> general_war_join
+? I'm not taking sides yet. -> general_war_later
+
+=== general_war_join | sets: side_militia, picked_side
+General [happy]: (PLACEHOLDER) Good. Their flag. If it still flies anywhere, it flies on a roof. Bring it to me.
+Joshpyn [neutral]: (PLACEHOLDER) The roofs it is.
+
+=== general_war_later
+General [neutral]: (PLACEHOLDER) Sooner or later everyone picks. Come back when you have.
 
 === general_first | talk: general | needs: !met_general | sets: met_general
 General [inquisitive]: (PLACEHOLDER) Hm? A hedgehog in my camp. Who let you past the gate?
@@ -149,6 +263,19 @@ Scout [neutral]: (PLACEHOLDER) *muffled* Mmf? Oh. Nothing to report. Mmf.
 
 === spotter_idle | talk: spotter
 Spotter [happy]: (PLACEHOLDER) I can see the whole district from the tower! Well, most of it.
+
+
+# --- the war: things to take (an [E] spot shows only while Joshpyn needs it) ---
+
+=== take_militia_plans
+Joshpyn [inquisitive]: (PLACEHOLDER) The general's looking the other way... just roll it up and walk.
+@ take_plans
+Joshpyn [happy]: (PLACEHOLDER) Got them. Don't run. Walking is less suspicious.
+
+=== take_rebel_flag
+Joshpyn [inquisitive]: (PLACEHOLDER) Nobody's watching the pole...
+@ take_rebel_flag
+Joshpyn [neutral]: (PLACEHOLDER) Sorry. I need this more than you do.
 
 # --- the gun stockpile ---
 
@@ -270,6 +397,40 @@ Librarian [happy]: (PLACEHOLDER) Chapter twelve. It's getting good.
 
 voice: Rebel Leader | pitch: 0.95 | timbre: soft
 voice: Rebel | pitch: 0.85 | timbre: buzzy | volume: 0.6
+
+# --- the war: the rebels' side (these come first so they win over the blocks below) ---
+
+=== rebel_war_done | talk: rebel leader | needs: rebels_done
+Rebel Leader [happy]: (PLACEHOLDER) Every move she makes, we'll know first. Because of you.
+
+=== rebel_war_plans | talk: rebel leader | needs: side_rebels, has_militia_plans
+Joshpyn [happy]: (PLACEHOLDER) Her battle plans. Straight off the map table.
+@ take_item Battle Plans
+Rebel Leader [surprised]: (PLACEHOLDER) You walked into the camp and took them? With her standing right there?
+Rebel Leader [happy]: (PLACEHOLDER) Ha. We're not done yet, then. Take these, you've earned them.
+@ earn_beads 25
++ rebels_done
+
+=== rebel_war_waiting | talk: rebel leader | needs: side_rebels
+Rebel Leader [neutral]: (PLACEHOLDER) The plans are on the general's map table, in the camp past the gate. Don't get caught.
+
+=== rebel_war_traitor | talk: rebel leader | needs: side_militia
+Rebel Leader [angry]: (PLACEHOLDER) The general's errand boy. Climb back down while you still can.
+
+=== rebel_war_offer | talk: rebel leader | needs: met_reporter, !picked_side | sets: met_rebel_leader
+Rebel Leader [surprised]: (PLACEHOLDER) Easy. Nobody climbs up here by accident.
+Joshpyn [neutral]: (PLACEHOLDER) The reporter said you weren't really gone.
+Rebel Leader [neutral]: (PLACEHOLDER) The general says what she needs the district to hear. We're still here.
+Rebel Leader [inquisitive]: (PLACEHOLDER) You can walk into her camp. We can't. Want to help us?
+? I'll help you. -> rebel_war_join
+? I'm not taking sides yet. -> rebel_war_later
+
+=== rebel_war_join | sets: side_rebels, picked_side
+Rebel Leader [happy]: (PLACEHOLDER) She keeps her battle plans on the map table in the camp. Bring them up here.
+Joshpyn [neutral]: (PLACEHOLDER) Into the camp. Right.
+
+=== rebel_war_later
+Rebel Leader [neutral]: (PLACEHOLDER) Then keep your head down when you go back to the street.
 
 === rebel_leader_first | talk: rebel leader | needs: !met_rebel_leader | sets: met_rebel_leader
 Rebel Leader [surprised]: (PLACEHOLDER) Easy. Nobody climbs up here by accident.

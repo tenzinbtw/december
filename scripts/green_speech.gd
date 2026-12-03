@@ -158,7 +158,7 @@ func _set_stage() -> void:
 	# their roof camp are hidden until it's over
 	var by_name := {}
 	for n: NPC in get_tree().get_nodes_in_group("npc"):
-		if n.display_name.begins_with("Rebel") or n.display_name == "Tagger" \
+		if n.display_name.begins_with("Rebel") or n.display_name in ["Tagger", "Reporter"] \
 				or n.has_node("Patrol") and n.display_name != "Plant Collector":
 			n.hide()
 			_hidden.append(n)
@@ -324,6 +324,7 @@ func finish() -> void:
 	game.busy = true
 	game.player.frozen = true
 	game.box.close()
+	Sound.stop_music(1.4)   # (the block stops it too; this covers a skip)
 	if game.fade.color.a < 0.99:
 		await game.cues.run("fade_out", ["0.7"])
 	_clean_up()
