@@ -67,11 +67,13 @@ static func spawn(game: Node3D) -> void:
 		{"id": "hen", "name": "Gardener", "x": g_stand.x, "z": g_stand.y, "look": [g_stand.x, GARDEN.y], "anim": "tend", "y": 3.0},
 		{"id": "poodle", "name": "Painter", "x": PAINTER.x, "z": PAINTER.y, "look": [easel_at.x, easel_at.y], "anim": "paint", "y": 3.0},
 		{"id": "sloth", "name": "Librarian", "x": lib.x, "z": lib.y, "look": [lib.x + LIBRARIAN_DIR.x, lib.y + LIBRARIAN_DIR.y],
-			"anim": "read", "talk_anim": "sit", "turn": false, "seat": rim_y + 0.01},
+			"anim": "read", "talk_anim": "read_look", "turn": false, "seat": rim_y + 0.01},
 		{"id": "porcupine", "name": "Veteran", "x": vet.x, "z": vet.y, "look": [vet.x + VETERAN_DIR.x, vet.y + VETERAN_DIR.y],
 			"anim": "beg", "talk_anim": "beg", "turn": false, "at_y": plaza_y},
 	]
-	AreaNPCs.spawn(game, folk)
+	for n in AreaNPCs.spawn(game, folk):
+		if n.display_name == "Librarian":
+			give_book(n)
 	_plant_collector(root, game)
 	_rebel_camp(root, game, roof_y)
 	_graffiti(root, game)
@@ -377,6 +379,110 @@ static func _books(root: Node3D, at: Vector2, dir: Vector2, rim_y: float) -> voi
 		b.name = "Book"
 
 
+## The librarian's open book (Tenzin, v.0047: the old one was a thin closed one that read as
+## nothing). Held up in both paws in the "read" pose: it rides on the left paw (BoneAttachment),
+## set square to her model, centred between her paws, open towards her face so the cream pages
+## show to the camera above, a red cover round the back.
+static func give_book(npc: NPC) -> void:
+	var skel := npc.model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return
+	var hands: Array[Node3D] = []
+	for side in ["L", "R"]:
+		var arm := skel.find_bone("arm_" + side)
+		var hips := skel.find_bone("hips")
+		var arm_len := (skel.get_bone_global_rest(arm).origin.y - skel.get_bone_global_rest(hips).origin.y) * 1.05
+		var att := BoneAttachment3D.new()
+		att.name = "BookHand_" + side
+		att.bone_name = "arm_" + side
+		skel.add_child(att)
+		var held := Node3D.new()
+		att.add_child(held)
+		held.position = Vector3(0, -arm_len, 0)
+		hands.append(held)
+	# once the pose is on, sit the book between the two paws, in the left paw's frame
+	npc.get_tree().create_timer(0.4).timeout.connect(func():
+		if not is_instance_valid(npc):
+			return
+		var l: Node3D = hands[0]
+		var r: Node3D = hands[1]
+		var m := npc.model as Node3D
+		var mid := (l.global_position + r.global_position) * 0.5
+		var up := m.global_basis.y.normalized()
+		var fwd := m.global_basis.z.normalized()
+		var at := mid + up * 0.06 + fwd * 0.03
+		var book := _open_book()
+		l.add_child(book)
+		# held up in front of her chest, pages facing her (tipped back a little, so the camera
+		# above sees the pages and anyone in front sees the red cover)
+		var n := (up * 0.45 - fwd * 0.9).normalized()
+		var x := m.global_basis.x.normalized()
+		var k := m.global_basis.get_scale().y
+		book.global_transform = Transform3D(Basis(x * k, n * k, x.cross(n) * k), at)
+		r.queue_free())
+
+
+## An open book, about 0.36 m across: two cream page blocks in a shallow V with ruled
+## "text", on a red cloth cover with a gold band, a darker spine down the middle.
+static func _open_book() -> Node3D:
+	var b := Node3D.new()
+	b.name = "OpenBook"
+	var cover := _mat("#a8302a")
+	var page := _mat("", _page_tex())
+	for s in [-1.0, 1.0]:
+		var half := Node3D.new()
+		b.add_child(half)
+		half.rotation.z = s * 0.14   # outer edges up a little
+		var p := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.165, 0.04, 0.22)
+		p.mesh = pm
+		pm.material = page
+		p.position = Vector3(s * 0.086, 0.0, 0.0)
+		half.add_child(p)
+		var c := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(0.18, 0.014, 0.238)
+		c.mesh = cm
+		cm.material = cover
+		c.position = Vector3(s * 0.092, -0.027, 0.0)
+		half.add_child(c)
+		var band := MeshInstance3D.new()
+		var bnd := BoxMesh.new()
+		bnd.size = Vector3(0.18, 0.004, 0.03)
+		bnd.material = _mat("#d8a838")
+		band.mesh = bnd
+		band.position = Vector3(s * 0.092, -0.035, 0.05)
+		half.add_child(band)
+	var spine := MeshInstance3D.new()
+	var sm := BoxMesh.new()
+	sm.size = Vector3(0.036, 0.024, 0.238)
+	spine.mesh = sm
+	sm.material = _mat("#7a2018")
+	spine.position = Vector3(0, -0.03, 0)
+	b.add_child(spine)
+	PS1Materials.apply(b)
+	return b
+
+
+## Cream paper with rows of grey "words" (chunky pixels; reads as print from the street).
+static func _page_tex() -> ImageTexture:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color("#f0e6cc"))
+	var ink := Color("#8a8070")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for y in [2, 4, 6, 8, 10, 12, 14]:
+		var x := 1
+		while x < 15:
+			var w := rng.randi_range(2, 4)
+			for k in w:
+				if x + k < 15:
+					img.set_pixel(x + k, y, ink)
+			x += w + 1
+	return ImageTexture.create_from_image(img)
+
+
 static func _beggar_things(root: Node3D, at: Vector2, dir: Vector2, y: float) -> void:
 	var d := dir.normalized()
 	var t := Vector2(-d.y, d.x)
@@ -536,8 +642,13 @@ static func _rebel_camp(root: Node3D, game: Node3D, ry: float) -> void:
 	_box(camp, Vector3(0.06, 3.0, 0.06), Vector3(-22.4, ry + 1.5, -35.6), pole)
 	var fl := _quad(camp, Vector2(0.95, 0.62), Vector3(-21.9, ry + 2.65, -35.6), _mat("", _flag_tex()))
 	fl.rotation.y = 0.0
+	fl.name = "RebelFlag"   # (taken down in the war questline: green_war.gd)
 	var fl2 := _quad(camp, Vector2(0.95, 0.62), Vector3(-21.9, ry + 2.65, -35.6), _mat("", _flag_tex()))
 	fl2.rotation.y = PI
+	fl2.name = "RebelFlagBack"
+	if GameState.flags.get("has_rebel_flag", false) or GameState.flags.get("militia_done", false):
+		fl.hide()
+		fl2.hide()
 
 	var rebels := [
 		# the leader back from the roof's edge by the lean-to, arms folded, keeping out of sight of

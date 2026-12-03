@@ -26,13 +26,23 @@ extends Node
 ##                         sets "bought" if he could pay, "cant_afford" if not
 ##   @ trade Jawbreaker    swap an item for it (Snacks.TRADES): sets traded / cant_trade
 ##                         "bought" if he could pay, "cant_afford" if not
+##   @ music green_speech_march   start a piece of music (assets/audio/music/, see MUSIC)
+##   @ music_stop 2        fade the music out (seconds)
+##   @ earn_beads 25       Joshpyn is paid beads (a reward)
 ##
 ## An area script can add its own: "@ eel_shock" calls cue_eel_shock(args) on the
 ## area if it has one (see beach_day_area.gd: shell_game, eel_shock,
 ## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy", "pay", "trade", "shot", "general_pose"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy", "pay", "trade", "shot", "general_pose",
+	"music", "music_stop", "earn_beads"]
+
+## Music for "@ music NAME": volume (dB), and where it loops (seconds: from, to; -1 = plays once).
+const MUSIC := {
+	# the general's speech: the fanfare once, then the march round and round (tools/make_speech_music.py)
+	"green_speech_march": {"db": -3.0, "loop": [4.286, 51.429]},
+}
 
 @onready var game: Node3D = get_parent()
 
@@ -111,6 +121,14 @@ func run(cue: String, args: Array) -> void:
 		"pay": _pay(int(args[0]) if args.size() else 0)
 		"snack_shop": await _snack_shop()
 		"trade": _trade(" ".join(args))
+		"music":
+			var m: Dictionary = MUSIC.get(args[0] if args.size() else "", {})
+			var lp: Array = m.get("loop", [-1.0, -1.0])
+			Sound.music(args[0] if args.size() else "", m.get("db", 0.0), 0.4, lp[0], lp[1])
+		"music_stop": Sound.stop_music(float(args[0]) if args.size() else 1.5)
+		"earn_beads":
+			GameState.earn_beads(int(args[0]) if args.size() else 1)
+			Sound.play("bead_10")
 		_:
 			if game.has_method("cue_" + cue):
 				await game.call("cue_" + cue, args)

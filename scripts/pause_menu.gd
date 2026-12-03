@@ -111,7 +111,7 @@ func _show_page(page: String) -> void:
 			_hint.text = "W/S pick   Enter choose   Esc resume"
 		"settings":
 			_title.text = "SETTINGS"
-			ids = ["Effects", "Ambience", "Voices", "fullscreen", "wobble", "back"]
+			ids = ["Music", "Effects", "Ambience", "Voices", "fullscreen", "wobble", "back"]
 			_hint.text = "W/S pick   A/D change   Esc back"
 		"quit":
 			_title.text = "QUIT GAME?"

@@ -82,6 +82,7 @@ func _area_after_ground() -> void:
 	AreaNPCs.spawn(self, TOWNSFOLK)
 	GreenDistrictLife.spawn(self)
 	Militia.spawn(self)
+	GreenWar.spawn(self)
 
 
 func _area_process(_delta: float) -> void:
@@ -91,7 +92,7 @@ func _area_process(_delta: float) -> void:
 
 
 ## Dev switches that skip the opening speech (they'd fight it for the camera).
-const DEV_ARGS := ["--area-capture=", "--talk-test", "--militia-check", "--ladder-test", "--capture=", "--no-speech"]
+const DEV_ARGS := ["--area-capture=", "--talk-test", "--militia-check", "--ladder-test", "--capture=", "--no-speech", "--war-test="]
 
 func _start() -> void:
 	fade.color.a = 0.0
@@ -119,6 +120,9 @@ func _start() -> void:
 			_militia_check()
 		if a == "--ladder-test":
 			add_child(load("res://scripts/ladder_test.gd").new())
+		if a.begins_with("--war-test="):
+			GameState.flags[GreenSpeech.FLAG] = true
+			add_child(load("res://scripts/war_test.gd").new())
 
 
 ## Dev only: where every soldier is now and 8 s later (patrols should have moved).
@@ -325,6 +329,15 @@ func cue_give_snack(_args: Array) -> void:
 			_update_items()
 			Sound.play("pickup", 0.05, -4.0)
 			break
+
+
+## The war questline (green_war.gd): "@ take_rebel_flag" off the rebels' pole,
+## "@ take_plans" off the general's map table.
+func cue_take_rebel_flag(_args: Array) -> void:
+	await GreenWar.take_rebel_flag(self)
+
+func cue_take_plans(_args: Array) -> void:
+	await GreenWar.take_plans(self)
 
 
 ## "@ grab_gun": he reaches into the rifle rack.

@@ -146,6 +146,14 @@ Space used to be "talk"; it's jump now, so talking moved to E (standard for walk
 - The rebels (v.0041): a band in balaclavas and bandanas, ordinary clothes, AK-style rifles and pistols, camped on the flat roof at the plaza's
   south-west corner (ladders from the cross street and the main street). Leader = maned wolf, rebels =
   skunk, badger, magpie (the magpie walks the roof's edge). They never come down.
+- The war questline (v.0047, `scripts/green_war.gd`, lines in the "THE WAR" part of
+  `dialogue/green_district.txt`): when the general's speech ends, the Reporter (armadillo, yellow tee,
+  red cap, a "!" over his head) is right in front of Joshpyn and tells him the rebels aren't gone. Then
+  the General (camp) and the Rebel Leader (roof) each make an offer. Militia: take the rebels' flag off
+  their pole and bring it to the general. Rebels: take the general's battle plans off her map table
+  and bring them up to the roof. A yellow "!" (`scripts/quest_marker.gd`) marks who or what is next.
+  Dev: `godot res://scenes/overgrown_1.tscn -- --war-test=<dir> [--rebels]` plays it through with screenshots.
+- The Librarian holds an open book up in both paws (`GreenDistrictLife.give_book`, pose `read`).
 - The militia's gun stockpile shows real-looking guns (`scripts/stockpile_guns.gd`: AK-style rifles,
   Makarov-style pistols on a table, drum-magazine SMGs, pump shotguns; the baked rifle cards are hidden).
 - Militia patrols march (`march` in `scripts/npc_poses.gd`); Joshpyn climbs ladders hand over hand (`climb`).
@@ -327,6 +335,11 @@ Fonts: Pixelify Sans and Press Start 2P, both SIL Open Font License (licences in
 | fire_loop.ogg | https://opengameart.org/content/fireplace-sound-loop | pagdev | CC0 |
 | wind_loop.ogg (not used in Lone Cove) | https://opengameart.org/content/short-wind-sound | remaxim | CC0 |
 
+- **Music** (`assets/audio/music/`): ours, written and synthesised for December by
+  `tools/make_speech_music.py` (no samples). `green_speech_march.ogg` is the triumphant march
+  under the general's speech: a fanfare, then a march that loops. Dialogue cues
+  `@ music <name>` / `@ music_stop <seconds>` start and fade it (loop points in `MUSIC` in
+  `scripts/cues.gd`). It has its own **Music** volume in the pause menu's Settings.
 - Volume levels are saved in Godot's user folder (`settings.cfg`), so they stick between plays.
 
 ## Valxendo Keep (area 1)
