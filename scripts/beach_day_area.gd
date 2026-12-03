@@ -13,6 +13,7 @@ extends "res://scripts/beach_area.gd"
 ##   shell_hop_1..4      how far the gold shell has hopped
 ##   goldfish_has_shell  the shell reached the goldfish
 ##   won_shell_game      three in a row: the goldfish hands it over
+##   bought_gold_shell   or Joshpyn bought it off him for 50 beads instead
 ##   has_gold_shell      it's in Joshpyn's items
 ##   paid_fine           the soldiers took it and stepped aside
 ##   won_moat            the Beach Kid's moat game was won (after "@ moat_game")
@@ -88,7 +89,8 @@ func _area_after_ground() -> void:
 		n.rest()
 	if flags.get("paid_fine", false):
 		_soldiers_aside(true)
-	_hold_shell(flags.get("goldfish_has_shell", false) and not flags.get("won_shell_game", false))
+	_hold_shell(flags.get("goldfish_has_shell", false) and not flags.get("won_shell_game", false) \
+			and not flags.get("bought_gold_shell", false))
 	_build_walls()
 	_add_townsfolk()
 	if flags.get("built_moat", false):

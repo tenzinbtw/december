@@ -193,11 +193,15 @@ func choose(options: Array) -> void:
 	_next.hide()
 	_text.hide()
 	var x := _text.position.x
+	# 13 px a line; squeeze the lines together when there are more than 4 so
+	# they all fit inside the 66 px box
+	var step := mini(13, int(60.0 / maxi(options.size(), 1)))
+	var top := 5 if options.size() <= 4 else 3
 	for i in options.size():
 		var lab := Label.new()
 		lab.add_theme_font_override("font", TEXT_FONT)
 		lab.add_theme_font_size_override("font_size", 11)
-		lab.position = Vector2(x, 5 + i * 13)
+		lab.position = Vector2(x, top + i * step)
 		lab.size = Vector2(_text.size.x, 13)
 		lab.text = options[i]
 		_panel.add_child(lab)

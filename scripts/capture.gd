@@ -551,6 +551,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--shell-quest"):
 		await _shell_quest()
 		return
+	if OS.get_cmdline_user_args().has("--buy-shell"):
+		await _buy_shell()
+		return
 	if OS.get_cmdline_user_args().has("--moat-test"):
 		await _moat_test()
 		return
@@ -687,6 +690,36 @@ func _play_through(label: String, wrong := false, every := 1, picks: Array = [])
 			shot_game = -10
 		elif game.cues and game.get("_flash") and game._flash.color.a > 0.0:
 			await shot("%s_zap" % label)
+
+
+func _buy_shell() -> void:
+	# dev: buy the gold shell off Bubbly Guppo: first too poor, then with 60 beads
+	await wait(0.6)
+	for f in ["woke_up", "met_tenturong", "has_phone", "saw_reflection", "tenturong_left", "slept",
+			"woke_day", "fined", "shell_hop_1", "shell_hop_2", "shell_hop_3", "shell_hop_4",
+			"goldfish_has_shell", "asked_goldfish"]:
+		GameState.flags[f] = true
+	await _play_through("morning")
+	var pl: Player = game.player
+	var gf: Node3D = game.get_node("Goldfish")
+	var g := gf.global_position
+	GameState.beads = 20
+	pl.global_position = g + Vector3(-1.25, 0.3, 0.75)
+	await wait(0.5)
+	await press_interact()
+	await _play_through("poor", false, 1, ["buy", "Pay", "Bye"])
+	print("too poor: beads ", GameState.beads, " bought_gold_shell=", GameState.flags.get("bought_gold_shell"),
+			" cant_afford=", GameState.flags.get("cant_afford"))
+	GameState.beads = 60
+	await press_interact()
+	await _play_through("rich", false, 1, ["buy", "Pay"])
+	print("bought: beads ", GameState.beads, " bought_gold_shell=", GameState.flags.get("bought_gold_shell"),
+			" has_gold_shell=", GameState.flags.get("has_gold_shell"), " items ", GameState.inventory.map(func(i): return i.name),
+			" held shell visible=", game._held_shell.visible if game._held_shell else null)
+	await closeup("guppo_after_buy", g + Vector3(-1.4, 1.1, 0.6), g + Vector3(0, 0.8, 0))
+	await press_interact()
+	await _play_through("after", false, 1, ["Bye"])
+	get_tree().quit()
 
 
 func _shell_quest() -> void:

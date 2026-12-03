@@ -19,6 +19,9 @@
 #      each hop (delete one and that hop is silent). The 4th hop lands it with
 #      the goldfish ("shell_reaches_goldfish").
 #   4. The goldfish makes him win it in a shell game: three rounds in a row.
+#      OR he buys it off the goldfish for 50 beads (block "guppo_buy"):
+#      @ pay 50              takes 50 beads; flag "bought" if he had them,
+#                            "cant_afford" if not. Change the 50 to change the price.
 #      @ shell_game          runs the game, switches on won_shell_game if he won
 #      @ eel_shock           the eels zap Joshpyn
 #      @ get_gold_shell      the shell goes into his items (has_gold_shell)
@@ -30,7 +33,7 @@
 #
 # STORY FLAGS THE GAME ITSELF CHECKS OR SETS
 #   woke_day, fined, shell_hop_1..4, goldfish_has_shell, won_shell_game,
-#   has_gold_shell, paid_fine
+#   has_gold_shell, paid_fine, bought_gold_shell
 #   (dialogue only: asked_where, asked_charge, eel_wants_gun. Nothing in the
 #   game gives Joshpyn a gun yet; a "has_gun" flag is the hook for later.)
 # ============================================================================
@@ -125,6 +128,10 @@ Joshpyn [neutral]: (PLACEHOLDER) ...Fine. Keep your shiny shell.
 Bubbly Guppo [neutral]: (PLACEHOLDER) Don't push your luck, kid. The eels are still hungry.
 -> guppo_menu
 
+=== guppo_sold | talk: bubbly guppo | needs: bought_gold_shell
+Bubbly Guppo [happy]: (PLACEHOLDER) My favourite customer. Got any more beads on you?
+-> guppo_menu
+
 # he has the shell but Joshpyn hasn't been fined yet: nothing more to say
 # until the soldiers have told him about the fine
 === guppo_mine | talk: bubbly guppo | needs: goldfish_has_shell, !fined
@@ -148,7 +155,8 @@ Bubbly Guppo [neutral]: (PLACEHOLDER) Can I help you?
 -> guppo_menu
 
 === guppo_menu
-? (PLACEHOLDER) Let's play for the shell. -> shell_game_play | needs: goldfish_has_shell, !won_shell_game
+? (PLACEHOLDER) Let's play for the shell. -> shell_game_play | needs: goldfish_has_shell, !won_shell_game, !bought_gold_shell
+? (PLACEHOLDER) Can I just buy the shell? -> guppo_buy | needs: goldfish_has_shell, !won_shell_game, !bought_gold_shell
 ? (PLACEHOLDER) Where am I? -> guppo_where
 ? (PLACEHOLDER) Can you charge my phone? -> guppo_charge | needs: has_phone, !eel_wants_gun
 ? (PLACEHOLDER) About that gun... -> guppo_gun | needs: eel_wants_gun
@@ -189,6 +197,33 @@ Eel [angry]: (PLACEHOLDER) No gun, no charge. Go find one.
 # (nothing gives Joshpyn the has_gun flag yet: this is where the trade would go)
 === guppo_gun_got
 Eel [happy]: (PLACEHOLDER) Now we're talking.
+-> guppo_menu
+
+# --- buying the shell instead of playing for it (50 beads) ---
+=== guppo_buy
+Joshpyn [inquisitive]: (PLACEHOLDER) What if I skip the game? Could I just buy the shell?
+Bubbly Guppo [inquisitive]: (PLACEHOLDER) Buy it? Now you're speaking my language.
+Bubbly Guppo [happy]: (PLACEHOLDER) Fifty beads. Not one bead less.
+Eel [angry]: (PLACEHOLDER) Boo. Buying is boring. Play the game.
+? (PLACEHOLDER) Pay 50 beads. -> guppo_buy_pay
+? (PLACEHOLDER) That's too much. -> guppo_buy_no
+
+=== guppo_buy_pay
+@ pay 50
+-> guppo_buy_done | needs: bought
+Bubbly Guppo [angry]: (PLACEHOLDER) Fifty, kid. Count them again. Come back when your pockets are heavier.
+Eel [happy]: (PLACEHOLDER) Or play the game! Pleeease play the game.
+-> guppo_menu
+
+=== guppo_buy_done | sets: bought_gold_shell
+Bubbly Guppo [happy]: (PLACEHOLDER) Pleasure doing business. Mind the edges, they're sharp.
+@ get_gold_shell
+You got the Gold Sea Shell!
+Eel [surprised]: (PLACEHOLDER) No zapping at all? Worst day ever.
+Joshpyn [happy]: (PLACEHOLDER) Time to pay that fine.
+
+=== guppo_buy_no
+Bubbly Guppo [neutral]: (PLACEHOLDER) Then you know where the coconuts are.
 -> guppo_menu
 
 === shell_game_play
