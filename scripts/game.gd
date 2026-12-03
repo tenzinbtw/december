@@ -50,6 +50,8 @@ func _ready() -> void:
 		HeadFog.attach(player.model)   # he hasn't seen himself yet
 	if footprints:
 		player.stepped.connect(footprints.add_print)
+	# one place for the controls line (every scene's label had its own copy)
+	help_label.text = "WASD move  Space jump/dive  Shift spin  E talk  I items  Esc menu"
 	for f: Label in [prompt_label, items_label, help_label]:
 		f.add_theme_font_override("font", DialogueBox.HUD_FONT)
 	_update_items()
@@ -60,6 +62,9 @@ func _ready() -> void:
 	player.jumped.connect(func(): Sound.play("jump", 0.05))
 	player.dived.connect(func(): Sound.play("dive", 0.05))
 	player.flopped.connect(func(): Sound.play("belly_flop", 0.06))
+	player.spun.connect(func(): Sound.play("spin_curl", 0.04))
+	player.uncurled.connect(func(): Sound.play("spin_pop", 0.05))
+	player.bonked.connect(func(): Sound.play("spin_bonk", 0.06))
 	player.landed.connect(func(): _landing = true)
 	_area_ambience()
 	# drop everyone onto the ground once collision exists

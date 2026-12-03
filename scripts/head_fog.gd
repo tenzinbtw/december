@@ -66,6 +66,8 @@ func _process(delta: float) -> void:
 	# centre of the head: a little behind and above the face
 	var face := model.face_point()
 	var c := face - model.face_forward() * 0.2 + Vector3(0, 0.06, 0)
+	if model.spinning and model.spin_ball:
+		c = model.spin_ball.global_position   # curled up: the fog wraps the whole ball
 	var to_cam := Vector3.ZERO
 	if cam:
 		to_cam = (cam.global_position - c).normalized()

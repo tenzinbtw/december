@@ -2,7 +2,8 @@ class_name Player
 extends CharacterBody3D
 ## Joshpyn. Walks relative to the camera, turns to face where he walks,
 ## bobs while moving. Space jumps; Space again in mid-air dives into a belly
-## flop that slides along the ground. E/Enter talks or picks things up.
+## flop that slides along the ground. Hold Shift to curl into a ball and roll
+## (spin dash). E/Enter talks or picks things up.
 
 @export var speed := 3.0
 @export var turn_speed := 12.0
@@ -24,12 +25,37 @@ extends CharacterBody3D
 @export var getup_time := 0.02    # v.0039: rest + get-up 0.11 s -> 0.05 s (was 0.51 s at first)
 ## Ladders: walk into one to grab it, W/S climb, Space lets go.
 @export var climb_speed := 1.9
+## Spin dash (Tenzin, 2026-12-03): hold Shift and he curls into a ball of
+## quills, revs up and rolls. Let go to uncurl. Tune the feel here.
+@export_group("Spin dash")
+@export var spin_top_mult := 5.0      # top speed = walking speed x this (3 x 5 = 15 m/s)
+@export var spin_accel := 14.0        # m/s gained per second while curled (~1 s to top speed)
+@export var spin_start_speed := 4.0   # the curl itself throws him forward this fast
+## Steering: how fast (radians per second) he can swing his heading. Slow at
+## top speed, quick when barely rolling, so you can still aim from a standstill.
+@export var spin_turn_top := 1.7
+@export var spin_turn_slow := 6.0
+## How quickly his actual motion follows his heading (lower = more drift/skid
+## through turns, like a ball with poor grip).
+@export var spin_grip := 5.0
+@export var spin_brake := 18.0        # pulling the stick back against the roll slows him this hard
+@export var spin_jump_speed := 3.8    # Space while rolling: a hop, still curled
+## Rolling into a wall head-on faster than this bounces him back off it.
+@export var spin_bonk_speed := 7.0
+@export var spin_bonk_bounce := 0.3   # bounce-back speed as a share of the speed he hit at
+## After letting go his leftover speed bleeds off over this long (s), so he
+## doesn't stop dead from 15 m/s.
+@export var spin_skid_time := 0.3
+@export_group("")
 
 signal jumped
 signal dived
 signal flopped   # belly hits the ground
 signal kicked(ball: RigidBody3D)
 signal landed
+signal spun          # curled into a ball
+signal uncurled
+signal bonked        # rolled into a wall too fast
 ## What the foot ray sees: the world, invisible stair ramps (8) and surface patches.
 const FOOT_MASK := 1 | 8 | Surfaces.PATCH_LAYER
 signal stepped(pos: Vector3, normal: Vector3, yaw: float, left: bool, collider: Object)
@@ -63,6 +89,13 @@ var _ladder_lock := 0.0
 var _ladder_hop := false   # climbing over the top onto the roof
 var _rung_t := 0.0
 signal climbed_rung
+## Spin dash state.
+var spinning := false
+var _spin_dir := Vector3.FORWARD   # the way he's trying to roll
+var _spin_speed := 0.0             # how fast he's trying to roll
+var _skid := Vector3.ZERO          # leftover roll speed after uncurling
+var _skid_decel := 0.0
+var _spin_loop: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -84,6 +117,13 @@ func _physics_process(delta: float) -> void:
 	if frozen and dive != Dive.NONE:
 		_end_dive()   # a cutscene or dialogue starts: stand him straight back up
 	var space := not frozen and not _jump_lock and Input.is_action_just_pressed("jump")
+	var shift := not frozen and Input.is_action_pressed("spin")
+	if spinning:
+		if shift:
+			_spin_physics(delta, dir, space)
+			return
+		_end_spin()   # let go (or a cutscene started): uncurl and walk on
+		space = false
 	if dive != Dive.NONE:
 		_dive_physics(delta, dir)
 		return
@@ -91,10 +131,15 @@ func _physics_process(delta: float) -> void:
 	if ladder:
 		_climb(delta, input, space)
 		return
+	if shift and is_on_floor():
+		_start_spin(dir)
+		_spin_physics(delta, dir, false)
+		return
 	if not frozen and _ladder_lock <= 0.0 and _try_grab_ladder(dir):
 		return
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
+	_skid = _skid.move_toward(Vector3.ZERO, _skid_decel * delta)
+	velocity.x = dir.x * speed + _skid.x
+	velocity.z = dir.z * speed + _skid.z
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 		if space and _air_t > 0.05:
@@ -202,6 +247,142 @@ func _dive_physics(delta: float, dir: Vector3) -> void:
 	_find_nearest()
 
 
+# ------------------------------------------------------------ spin dash
+
+func _start_spin(dir: Vector3) -> void:
+	if dir.length() > 0.1:
+		_spin_dir = dir.normalized()
+	else:
+		var y := model.rotation.y
+		_spin_dir = Vector3(sin(y), 0, cos(y))
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	_spin_speed = maxf(hv.length(), spin_start_speed)
+	velocity.x = _spin_dir.x * _spin_speed
+	velocity.z = _spin_dir.z * _spin_speed
+	_skid = Vector3.ZERO
+	spinning = true
+	nearest = null
+	model.set_spin(true)
+	face_towards(global_position + _spin_dir)
+	spun.emit()
+	_loop_sound(true)
+
+
+func _end_spin() -> void:
+	spinning = false
+	model.set_spin(false)
+	_loop_sound(false)
+	# keep some of the roll as a short skid so he doesn't stop dead
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	_skid = hv - hv.limit_length(speed)
+	_skid_decel = _skid.length() / maxf(spin_skid_time, 0.01)
+	if frozen:
+		_skid = Vector3.ZERO   # a cutscene or dialogue: stop right here
+		velocity.x = 0.0
+		velocity.z = 0.0
+	elif is_on_floor():
+		velocity.y = 1.6   # a little pop up onto his feet
+	_jump_lock = true    # the Space that hopped him shouldn't also jump
+	uncurled.emit()
+
+
+func _spin_physics(delta: float, dir: Vector3, space: bool) -> void:
+	var top := speed * spin_top_mult
+	var f := clampf(_spin_speed / top, 0.0, 1.0)
+	var on_floor := is_on_floor()
+	if dir.length() > 0.1:
+		var d := dir.normalized()
+		if d.dot(_spin_dir) < -0.6 and _spin_speed > 2.0:
+			_spin_speed = maxf(0.0, _spin_speed - spin_brake * delta)   # pulling back: brake
+		else:
+			var a := atan2(_spin_dir.x, _spin_dir.z)
+			var turn := lerpf(spin_turn_slow, spin_turn_top, f) * delta
+			a += clampf(angle_difference(a, atan2(d.x, d.z)), -turn, turn)
+			_spin_dir = Vector3(sin(a), 0, cos(a))
+			if on_floor:
+				_spin_speed = minf(top, _spin_speed + spin_accel * delta)
+	elif on_floor:
+		_spin_speed = minf(top, _spin_speed + spin_accel * delta)   # no stick: revs straight on
+	# his motion lags behind his heading: drifty, a bit hard to steer
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	var grip := spin_grip if on_floor else spin_grip * 0.3
+	hv = hv.lerp(_spin_dir * _spin_speed, clampf(grip * delta, 0.0, 1.0))
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if on_floor:
+		if space:
+			velocity.y = spin_jump_speed
+			jumped.emit()
+		else:
+			velocity.y = -0.5
+	else:
+		velocity.y -= _gravity * delta
+	var before := hv.length()
+	var stepped_up := _try_step_up(delta)
+	var keep := velocity
+	if stepped_up:
+		velocity.x = 0.0
+		velocity.z = 0.0
+	move_and_slide()
+	if stepped_up:
+		velocity.x = keep.x
+		velocity.z = keep.z
+	elif get_slide_collision_count() > 0:
+		_spin_wall(before)
+	_kick_things()
+	on_floor = is_on_floor()
+	if on_floor and not _was_on_floor and _air_t > 0.12:
+		landed.emit()
+	_was_on_floor = on_floor
+	_air_t = 0.0 if on_floor else _air_t + delta
+	var now := Vector3(velocity.x, 0, velocity.z)
+	if now.length() > 0.3:
+		face_towards(global_position + now)
+	model.roll(delta, now.length(), top, on_floor)
+	if _spin_loop:
+		_spin_loop.pitch_scale = 0.7 + 0.9 * clampf(now.length() / top, 0.0, 1.0)
+	nearest = null
+
+
+## Rolled into something: a hard head-on hit at speed bounces him back off it;
+## a glancing one just scrubs off speed and turns him along the wall.
+func _spin_wall(before: float) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var nrm := c.get_normal()
+		if nrm.y > 0.5:
+			continue   # floor / ramp
+		var flat := Vector3(nrm.x, 0, nrm.z).normalized()
+		if before > spin_bonk_speed and _spin_dir.dot(flat) < -0.6:
+			_spin_dir = _spin_dir.bounce(flat).normalized()
+			_spin_speed = before * spin_bonk_bounce
+			velocity.x = _spin_dir.x * _spin_speed
+			velocity.z = _spin_dir.z * _spin_speed
+			if is_on_floor():
+				velocity.y = 2.2
+			bonked.emit()
+			return
+		var hv := Vector3(velocity.x, 0, velocity.z)
+		if hv.length() > 0.5:
+			_spin_dir = hv.normalized()
+		_spin_speed = minf(_spin_speed, hv.length() + 1.0)
+		return
+
+
+func _loop_sound(on: bool) -> void:
+	if _spin_loop == null:
+		_spin_loop = AudioStreamPlayer.new()
+		_spin_loop.bus = "Effects"
+		var s := load("res://assets/audio/sfx/spin_loop.wav") as AudioStreamWAV
+		_spin_loop.stream = s
+		_spin_loop.volume_db = -8.0
+		add_child(_spin_loop)
+	if on:
+		_spin_loop.play()
+	else:
+		_spin_loop.stop()
+
+
 func _hit_wall() -> bool:
 	for i in get_slide_collision_count():
 		if get_slide_collision(i).get_normal().y < 0.5:
@@ -303,7 +484,7 @@ func _kick_things() -> void:
 			if flat.length() < 0.5:
 				flat = (b.global_position - global_position) * Vector3(1, 0, 1)
 			var dir := flat.normalized()
-			var power := clampf(flat.length() / speed, 0.4, 1.0)
+			var power := clampf(flat.length() / speed, 0.4, 2.2 if spinning else 1.0)
 			b.apply_central_impulse((dir * 3.2 + Vector3.UP * 1.8) * power * b.mass)
 			_kick_cool = 0.35
 			kicked.emit(b)
