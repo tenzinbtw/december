@@ -22,6 +22,8 @@ extends Node
 ##   @ sleep_until_morning fade out on the beach chair, wake up in Lone Cove the next morning
 ##   @ take_item Gold Sea Shell   remove an item from Joshpyn's items (by its name)
 ##   @ buy Kelp Chips      pay beads for a snack (scripts/snacks.gd): sets the flag
+##   @ pay 50              pay that many beads (for anything, e.g. Guppo's shell):
+##                         sets "bought" if he could pay, "cant_afford" if not
 ##   @ trade Jawbreaker    swap an item for it (Snacks.TRADES): sets traded / cant_trade
 ##                         "bought" if he could pay, "cant_afford" if not
 ##
@@ -30,7 +32,7 @@ extends Node
 ## get_gold_shell, soldiers_step_aside).
 
 ## Cues that happen instantly between lines; the dialogue box stays open for them.
-const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy", "trade", "shot", "general_pose"]
+const INSTANT := ["tenturong_calms", "phone_face", "take_item", "eel_face", "buy", "pay", "trade", "shot", "general_pose"]
 
 @onready var game: Node3D = get_parent()
 
@@ -106,6 +108,7 @@ func run(cue: String, args: Array) -> void:
 					break
 			game._update_items()
 		"buy": _buy(" ".join(args))
+		"pay": _pay(int(args[0]) if args.size() else 0)
 		"snack_shop": await _snack_shop()
 		"trade": _trade(" ".join(args))
 		_:
@@ -140,6 +143,16 @@ func _buy(item_name: String) -> void:
 		Sound.play("pickup")
 		game.inventory.append({"name": item_name, "description": s.description, "icon": s.icon})
 		game._update_items()
+
+
+## "@ pay <beads>": pay that many beads for something that isn't a snack (the
+## dialogue gives the thing, e.g. "@ get_gold_shell"). Sets "bought" / "cant_afford".
+func _pay(price: int) -> void:
+	var ok := GameState.spend_beads(price)
+	game.flags["bought"] = ok
+	game.flags["cant_afford"] = not ok
+	if ok:
+		Sound.play("pickup")
 
 
 ## "@ trade <item>": swap the item Snacks.TRADES asks for, for this one.
