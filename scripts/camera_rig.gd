@@ -73,7 +73,13 @@ const PITCH_SIGN := -1.0
 func _process(delta: float) -> void:
 	if target == null:
 		return
-	var k: float = clamp(follow_speed * delta, 0.0, 1.0)
+	var follow := follow_speed
+	if target is CharacterBody3D:
+		# keep up when he's going fast (the Shift spin is 5x walking speed):
+		# the lag behind him stays about the same instead of growing with speed
+		var v := Vector2(target.velocity.x, target.velocity.z).length()
+		follow *= maxf(1.0, v / 4.0)
+	var k: float = clamp(follow * delta, 0.0, 1.0)
 	if _talk_a:
 		var mid := (_talk_a.global_position + _talk_b.global_position) * 0.5
 		global_position = global_position.lerp(mid + Vector3(0, height_offset, 0), k * 0.6)

@@ -412,6 +412,62 @@ func _run() -> void:
 				await closeup("look_%d" % i, Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 			get_tree().quit()
 			return
+		if a == "--spin":
+			# dev: hold Shift: curl, rev up to top speed, steer, hop, uncurl.
+			await wait(1.5)
+			var pl: Player = game.player
+			if pl.model.has_node("HeadFog"):
+				pl.model.get_node("HeadFog").free()   # show the ball itself
+			await wait(1.5)
+			if game.busy:
+				await finish_dialogue()
+			pl.frozen = false
+			game.busy = false
+			await wait(0.3)
+			var side_cam := Camera3D.new()
+			side_cam.fov = 45
+			game.add_child(side_cam)
+			await shot("spin_0_stand")
+			Input.action_press("spin")
+			Input.action_press("move_forward")
+			var t := 0.0
+			var start := pl.global_position
+			var shots := {0.1: "spin_1_curl", 0.5: "spin_2_rev", 1.2: "spin_3_top", 1.9: "spin_5_turning"}
+			var side_shots := {0.3: "spin_side_a", 1.0: "spin_side_b"}
+			var bonks := [0]
+			pl.bonked.connect(func(): bonks[0] += 1; print("  BONK at t=%.2f" % t))
+			while t < 3.2:
+				await get_tree().physics_frame
+				t += get_physics_process_delta_time()
+				if absf(t - 1.5) < 0.009:
+					Input.action_press("move_left")   # steer while flat out
+				if absf(t - 2.4) < 0.009:
+					Input.action_release("move_left")
+					await tap("jump")
+				if int(t * 60) % 15 == 0:
+					print("t=%.2f v=%.2f pos=%s floor=%s" % [t, Vector3(pl.velocity.x, 0, pl.velocity.z).length(), pl.global_position, pl.is_on_floor()])
+				for k: float in shots:
+					if absf(t - k) < 0.009:
+						await shot(shots[k])
+				for k: float in side_shots:
+					if absf(t - k) < 0.009:
+						var fwd := Vector3(pl.velocity.x, 0, pl.velocity.z).normalized()
+						var sd := fwd.cross(Vector3.UP).normalized()
+						side_cam.global_position = pl.global_position + sd * 1.6 + Vector3.UP * 0.5
+						side_cam.look_at(pl.global_position + Vector3.UP * 0.3)
+						side_cam.make_current()
+						await shot(side_shots[k])
+						(game.rig.get_node("SpringArm3D/Camera3D") as Camera3D).make_current()
+			print("rolled %.2f m in 3.2 s, bonks=%d" % [(pl.global_position - start).length(), bonks[0]])
+			Input.action_release("spin")
+			Input.action_release("move_forward")
+			await wait(0.05)
+			await shot("spin_7_uncurl")
+			await wait(0.5)
+			print("after uncurl v=%.2f spinning=%s" % [Vector3(pl.velocity.x, 0, pl.velocity.z).length(), pl.spinning])
+			await shot("spin_8_after")
+			get_tree().quit()
+			return
 		if a == "--dive":
 			# dev: jump, dive, belly flop, slide; side-on shots of each stage
 			await wait(1.5)

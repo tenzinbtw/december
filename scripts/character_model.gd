@@ -143,6 +143,36 @@ func set_dive(stage: int) -> void:
 		_anim.pause()
 
 
+# ------------------------------------------------------------ spin ball
+## Shift (Tenzin, 2026-12-03): Joshpyn curls into a ball and rolls. The body
+## hides and a SpinBall (scripts/spin_ball.gd) shows in its place.
+var spinning := false
+var spin_ball: SpinBall
+
+
+func set_spin(on: bool) -> void:
+	spinning = on
+	if on:
+		if spin_ball == null:
+			spin_ball = SpinBall.new()
+			add_child(spin_ball)
+		_model.visible = false
+		spin_ball.show_ball()
+		return
+	_model.visible = true
+	if spin_ball:
+		spin_ball.hide_ball()
+	_in_air_pose = false
+	if _anim:
+		_anim.play("idle")
+
+
+## Every frame while curled: ground speed (m/s), his top spin speed, on the floor?
+func roll(delta: float, speed: float, top: float, grounded: bool) -> void:
+	if spin_ball:
+		spin_ball.roll(delta, speed, top, grounded)
+
+
 func set_expression(e: String) -> void:
 	if _face_mat == null:
 		return
@@ -224,7 +254,7 @@ var _last_air_left := false
 
 
 func animate_walk(delta: float, amount: float) -> void:
-	if hold_pose or _dive_stage != 0:
+	if hold_pose or _dive_stage != 0 or spinning:
 		return
 	if _anim and _anim.has_animation("walk"):
 		# rigged: stepped walk / idle clips from characters/rig/rig.py
